@@ -1,0 +1,189 @@
+export const MailIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="m22 6-10 7L2 6" />
+  </svg>
+);
+
+export const LockIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="11" width="18" height="11" rx="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+
+export const EyeIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+export const GoogleIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 25 25"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M24.5094 12.5302C24.5094 11.7234 24.4364 10.9574 24.3112 10.2119H12.5215V14.8178H19.2719C18.9693 16.3293 18.0825 17.6059 16.7679 18.474V21.5378H20.7952C23.1531 19.4034 24.5094 16.2578 24.5094 12.5302Z"
+      fill="#4285F4"
+    />
+    <path
+      d="M12.5184 24.5083C15.8988 24.5083 18.7263 23.4054 20.7921 21.5364L16.7648 18.4726C15.638 19.2079 14.2086 19.6573 12.5184 19.6573C9.25274 19.6573 6.4879 17.5024 5.49673 14.5918H1.34424V17.7475C3.39961 21.7509 7.62513 24.5083 12.5184 24.5083Z"
+      fill="#34A853"
+    />
+    <path
+      d="M5.49839 14.5949C5.23756 13.8595 5.10192 13.0732 5.10192 12.2562C5.10192 11.4391 5.24799 10.6528 5.49839 9.91744V6.76172H1.3459C0.490368 8.41618 0 10.2749 0 12.2562C0 14.2374 0.490368 16.0961 1.3459 17.7506L5.49839 14.5949Z"
+      fill="#FBBC05"
+    />
+    <path
+      d="M12.5184 4.85104C14.3651 4.85104 16.0136 5.47401 17.3177 6.68932L20.886 3.19658C18.7262 1.21531 15.8988 0 12.5184 0C7.62513 0 3.39961 2.75743 1.34424 6.76081L5.49673 9.91654C6.4879 7.00592 9.25274 4.85104 12.5184 4.85104Z"
+      fill="#EA4335"
+    />
+  </svg>
+);
+
+export const HomeIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 9.5 12 3l9 6.5" />
+    <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" />
+  </svg>
+);
+
+export const SearchIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+);
+
+export const BookingsIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </svg>
+);
+
+export const ProfileIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+  </svg>
+);
+
+export const EyeOffIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+    <path d="M6.61 6.61A18.45 18.45 0 0 0 1 12s4 8 11 8a9.87 9.87 0 0 0 5.39-1.61" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </svg>
+);
+
+export const AppleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.15 12.23c-.24.55-.52 1.06-.85 1.53-.44.63-.8 1.06-1.08 1.3-.42.39-.88.59-1.36.6-.35 0-.77-.1-1.25-.3-.49-.2-.94-.3-1.35-.3-.43 0-.9.1-1.4.3-.5.2-.9.31-1.22.32-.46.02-.92-.19-1.4-.62-.3-.26-.68-.71-1.14-1.36-.49-.69-.9-1.5-1.22-2.42C-.14 9.7-.3 8.36.13 7.16c.34-.96.87-1.7 1.6-2.24.64-.47 1.32-.7 2.02-.71.36 0 .84.11 1.43.34.59.23.97.34 1.13.34.12 0 .53-.13 1.24-.4.66-.24 1.22-.34 1.68-.3.99.08 1.74.44 2.24 1.08-.9.53-1.34 1.27-1.33 2.22.01.74.28 1.36.83 1.85.24.22.51.4.82.53-.07.19-.14.37-.22.55zM10.15 1.4c0 .58-.21 1.13-.64 1.63-.52.6-1.14.94-1.82.89a1.87 1.87 0 0 1-.02-.23c0-.56.24-1.15.68-1.63.22-.24.5-.44.83-.61.33-.16.65-.25.94-.27.01.07.03.14.03.22z" />
+  </svg>
+);
+
+export const StarBadgeIcon = () => (
+  <svg width="100%" height="100%" viewBox="0 0 36 41" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="36" height="41" rx="8" fill="#006B56" fillOpacity="0.2" />
+    <path d="M11.825 27L13.45 19.975L8 15.25L15.2 14.625L18 8L20.8 14.625L28 15.25L22.55 19.975L24.175 27L18 23.275L11.825 27V27" fill="#006B56" />
+  </svg>
+);
+
+export const DoctorsBadgeIcon = () => (
+  <svg width="100%" height="100%" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="36" height="42" rx="8" fill="#006B56" fillOpacity="0.2" />
+    <path d="M10 28C9.45 28 8.97917 27.8042 8.5875 27.4125C8.19583 27.0208 8 26.55 8 26V14C8 13.45 8.19583 12.9792 8.5875 12.5875C8.97917 12.1958 9.45 12 10 12H14V10C14 9.45 14.1958 8.97917 14.5875 8.5875C14.9792 8.19583 15.45 8 16 8H20C20.55 8 21.0208 8.19583 21.4125 8.5875C21.8042 8.97917 22 9.45 22 10V12H26C26.55 12 27.0208 12.1958 27.4125 12.5875C27.8042 12.9792 28 13.45 28 14V26C28 26.55 27.8042 27.0208 27.4125 27.4125C27.0208 27.8042 26.55 28 26 28H10V28M10 26H26V14H10V26M16 12H20V10H16V12M17 21V24H19V21H22V19H19V16H17V19H14V21H17V21" fill="#006B56" />
+  </svg>
+);
+
+export const CalendarBadgeIcon = () => (
+  <svg width="100%" height="100%" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="34" height="42" rx="8" fill="#006B56" fillOpacity="0.2" />
+    <path d="M10 28C9.45 28 8.97917 27.8042 8.5875 27.4125C8.19583 27.0208 8 26.55 8 26V12C8 11.45 8.19583 10.9792 8.5875 10.5875C8.97917 10.1958 9.45 10 10 10H11V8H13V10H21V8H23V10H24C24.55 10 25.0208 10.1958 25.4125 10.5875C25.8042 10.9792 26 11.45 26 12V26C26 26.55 25.8042 27.0208 25.4125 27.4125C25.0208 27.8042 24.55 28 24 28H10V28M10 26H24V16H10V26M10 14H24V12H10V14" fill="#006B56" />
+  </svg>
+);
+
+export const ShieldBadgeIcon = () => (
+  <svg width="100%" height="100%" viewBox="0 0 32 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="32" height="42" rx="8" fill="#006B56" fillOpacity="0.2" />
+    <path d="M14.95 21.55L20.6 15.9L19.175 14.475L14.95 18.7L12.85 16.6L11.425 18.025L14.95 21.55V21.55M16 28C13.6833 27.4167 11.7708 26.0875 10.2625 24.0125C8.75417 21.9375 8 19.6333 8 17.1V11L16 8L24 11V17.1C24 19.6333 23.2458 21.9375 21.7375 24.0125C20.2292 26.0875 18.3167 27.4167 16 28V28M16 25.9C17.7333 25.35 19.1667 24.25 20.3 22.6C21.4333 20.95 22 19.1167 22 17.1V12.375L16 10.125L10 12.375V17.1C10 19.1167 10.5667 20.95 11.7 22.6C12.8333 24.25 14.2667 25.35 16 25.9V25.9Z" fill="#006B56" />
+  </svg>
+);

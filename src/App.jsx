@@ -1,9 +1,7 @@
+import { Login } from "./features/auth/pages/Login";
+
 function App() {
-  return (
-    <div>
-      <h1 className="text-green-500">hii</h1>
-    </div>
-  );
+  return <Login />;
 }
 
 export default App;
