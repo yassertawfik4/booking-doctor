@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "react-router-dom";
 import { loginSchema } from "../schemas/loginSchema";
+import AuthTabs from "./AuthTabs";
 import {
   MailIcon,
   LockIcon,
   EyeIcon,
   EyeOffIcon,
   GoogleIcon,
-  AppleIcon,
+  FacebookIcon,
   StarBadgeIcon,
   DoctorsBadgeIcon,
   CalendarBadgeIcon,
@@ -45,8 +47,10 @@ const LoginForm = () => {
     <div className="flex min-h-screen items-stretch">
       <div className="flex flex-1 flex-col items-center justify-center bg-[#f7f9fb] px-6 py-12 lg:p-24">
         <div className="flex w-full max-w-md flex-col gap-8">
+          <AuthTabs active="login" />
+
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold text-[#191c1e]">Welcome Back</h1>
+            <h1 className="text-4xl font-bold text-[#191c1e]">Welcome Back</h1>
             <p className="text-sm text-[#3b4a44]">
               Sign in to continue booking appointments with trusted doctors.
             </p>
@@ -62,14 +66,14 @@ const LoginForm = () => {
                   Email Address
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-[17px] flex items-center text-[#6b7a74]">
+                  <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
                     <MailIcon />
                   </span>
                   <input
                     type="email"
                     placeholder="name@example.com"
                     aria-invalid={errors.email ? "true" : "false"}
-                    className={`w-full rounded-xl border bg-white py-[15px] pl-11 pr-4 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                    className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-4 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
                       errors.email
                         ? "border-red-400 focus:ring-red-100"
                         : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
@@ -87,14 +91,14 @@ const LoginForm = () => {
                   Password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-[17px] flex items-center text-[#6b7a74]">
+                  <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
                     <LockIcon />
                   </span>
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
                     aria-invalid={errors.password ? "true" : "false"}
-                    className={`w-full rounded-xl border bg-white py-[15px] pl-11 pr-11 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                    className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-11 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
                       errors.password
                         ? "border-red-400 focus:ring-red-100"
                         : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
@@ -104,7 +108,7 @@ const LoginForm = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-[17px] flex cursor-pointer items-center text-[#6b7a74] hover:text-[#3b4a44]"
+                    className="absolute inset-y-0 right-[1.0625rem] flex cursor-pointer items-center text-[#6b7a74] hover:text-[#3b4a44]"
                     tabIndex={-1}
                   >
                     {showPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -127,18 +131,18 @@ const LoginForm = () => {
                 />
                 Remember Me
               </label>
-              <a
-                href="#"
+              <Link
+                to="/forgot-password"
                 className="text-sm font-medium text-[#006b56] hover:underline"
               >
                 Forgot Password?
-              </a>
+              </Link>
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-[#34dfb7] py-[17px] text-base font-semibold text-white shadow-[0px_4px_7px_rgba(52,223,183,0.39)] transition hover:bg-[#2bc7a2] disabled:opacity-60"
+              className="w-full cursor-pointer rounded-xl bg-[#34dfb7] py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-[#2bc7a2] disabled:opacity-60"
             >
               {isSubmitting ? "Loading..." : "Sign In"}
             </button>
@@ -153,25 +157,28 @@ const LoginForm = () => {
           <div className="flex gap-4">
             <button
               type="button"
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[13px] text-base text-[#191c1e] transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[0.8125rem] text-base text-[#191c1e] transition hover:bg-gray-50"
             >
               <GoogleIcon />
               Google
             </button>
             <button
               type="button"
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[13px] text-base text-[#191c1e] transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[0.8125rem] text-base text-[#191c1e] transition hover:bg-gray-50"
             >
-              <AppleIcon />
-              Apple
+              <FacebookIcon />
+              Facebook
             </button>
           </div>
 
           <p className="text-center text-sm text-[#3b4a44]">
             {"Don't have an account? "}
-            <a href="#" className="font-medium text-[#006b56] hover:underline">
+            <Link
+              to="/register"
+              className="font-medium text-[#006b56] hover:underline"
+            >
               Create Account
-            </a>
+            </Link>
           </p>
         </div>
       </div>
@@ -207,7 +214,7 @@ const LoginForm = () => {
             {stats.map(({ Icon, lines }, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-xl border border-white/30 bg-white/70 p-[17px] shadow-[0px_8px_32px_rgba(0,0,0,0.1)] backdrop-blur-[6px]"
+                className="flex items-center gap-3 rounded-xl border border-white/30 bg-white/70 p-[1.0625rem] shadow-[0rem_0.5rem_2rem_rgba(0,0,0,0.1)] backdrop-blur-[0.375rem]"
               >
                 <div className="h-10 w-9 shrink-0">
                   <Icon />

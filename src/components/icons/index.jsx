@@ -137,6 +137,53 @@ export const ProfileIcon = () => (
   </svg>
 );
 
+export const UserIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+  </svg>
+);
+
+export const PhoneIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
+  </svg>
+);
+
+export const ArrowLeftIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M19 12H5" />
+    <path d="m12 19-7-7 7-7" />
+  </svg>
+);
+
 export const EyeOffIcon = () => (
   <svg
     width="18"
@@ -154,9 +201,9 @@ export const EyeOffIcon = () => (
   </svg>
 );
 
-export const AppleIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-    <path d="M13.15 12.23c-.24.55-.52 1.06-.85 1.53-.44.63-.8 1.06-1.08 1.3-.42.39-.88.59-1.36.6-.35 0-.77-.1-1.25-.3-.49-.2-.94-.3-1.35-.3-.43 0-.9.1-1.4.3-.5.2-.9.31-1.22.32-.46.02-.92-.19-1.4-.62-.3-.26-.68-.71-1.14-1.36-.49-.69-.9-1.5-1.22-2.42C-.14 9.7-.3 8.36.13 7.16c.34-.96.87-1.7 1.6-2.24.64-.47 1.32-.7 2.02-.71.36 0 .84.11 1.43.34.59.23.97.34 1.13.34.12 0 .53-.13 1.24-.4.66-.24 1.22-.34 1.68-.3.99.08 1.74.44 2.24 1.08-.9.53-1.34 1.27-1.33 2.22.01.74.28 1.36.83 1.85.24.22.51.4.82.53-.07.19-.14.37-.22.55zM10.15 1.4c0 .58-.21 1.13-.64 1.63-.52.6-1.14.94-1.82.89a1.87 1.87 0 0 1-.02-.23c0-.56.24-1.15.68-1.63.22-.24.5-.44.83-.61.33-.16.65-.25.94-.27.01.07.03.14.03.22z" />
+export const FacebookIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="#1877F2" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 8.05C16 3.6 12.42 0 8 0S0 3.6 0 8.05c0 4.02 2.93 7.35 6.75 7.95v-5.62H4.72V8.05h2.03V6.28c0-2.02 1.2-3.14 3.02-3.14.87 0 1.79.16 1.79.16v1.97h-1.01c-1 0-1.31.62-1.31 1.27v1.51h2.23l-.36 2.33H9.25V16C13.07 15.4 16 12.07 16 8.05Z" />
   </svg>
 );
 
