@@ -55,7 +55,7 @@ function Navbar() {
             </Link>
             <Link
               to="/register"
-              className="rounded-full bg-brand-accent px-6 py-2.5 text-sm font-bold tracking-[0.035em] text-brand-dark shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark"
+              className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-brand-dark shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark sm:px-6 sm:py-2.5 sm:text-sm"
             >
               Get Started
             </Link>
