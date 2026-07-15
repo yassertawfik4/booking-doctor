@@ -117,26 +117,26 @@ const Home = () => {
               your medical history with absolute precision.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-nowrap items-center gap-3 pt-2 sm:gap-4">
               <a
                 href="#featured-doctors"
-                className="group flex h-14 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold tracking-[0.035em] text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30"
+                className="group flex h-12 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 sm:h-14 sm:px-6 sm:text-sm"
               >
                 Book Now
                 <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
               </a>
               <a
                 href="tel:+201000000000"
-                className="group flex h-14 items-center gap-2.5 rounded-xl border border-line/50 bg-card px-5 transition-all duration-300 hover:border-brand/30 hover:bg-surface"
+                className="group flex h-12 shrink-0 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 transition-all duration-300 hover:border-brand/30 hover:bg-surface sm:h-14 sm:gap-2.5 sm:px-5"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-110">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-110 sm:size-8">
                   <PhoneIcon />
                 </span>
                 <span className="flex flex-col text-left">
-                  <span className="text-[11px] font-medium text-body">
+                  <span className="text-[10px] font-medium text-body sm:text-[11px]">
                     24/7 Support
                   </span>
-                  <span className="text-sm font-bold tracking-[0.02em] text-ink">
+                  <span className="text-xs font-bold tracking-[0.02em] whitespace-nowrap text-ink sm:text-sm">
                     +20 100 000 0000
                   </span>
                 </span>
@@ -166,7 +166,7 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center px-6 py-10 lg:py-0">
+          <div className="relative hidden flex-1 items-center justify-center px-6 py-10 lg:flex lg:py-0">
             <div className="aspect-[4/5] w-full max-w-md overflow-hidden rounded-[40px] shadow-[0_0_0_8px_rgba(255,255,255,0.5),0_25px_50px_-12px_rgba(0,0,0,0.25)]">
               <img
                 src={heroConsultation}
@@ -175,7 +175,7 @@ const Home = () => {
               />
             </div>
 
-            <div className="absolute -bottom-6 left-0 flex max-w-[240px] items-center gap-4 rounded-2xl border border-white/30 bg-card/70 p-4 shadow-xl backdrop-blur-md sm:-left-12">
+            <div className="absolute -bottom-6 left-0 hidden max-w-[240px] items-center gap-4 rounded-2xl border border-white/30 bg-card/70 p-4 shadow-xl backdrop-blur-md sm:-left-12 lg:flex">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-accent">
                 <CalendarCheckIcon />
               </span>
@@ -187,7 +187,7 @@ const Home = () => {
               </div>
             </div>
 
-            <div className="absolute top-12 right-0 flex flex-col gap-2 rounded-2xl border border-white/30 bg-card/70 p-4 shadow-xl backdrop-blur-md sm:-right-6">
+            <div className="absolute top-12 right-0 hidden flex-col gap-2 rounded-2xl border border-white/30 bg-card/70 p-4 shadow-xl backdrop-blur-md sm:-right-6 lg:flex">
               <div className="flex items-center">
                 <span className="size-8 rounded-full border-2 border-card bg-slate-200" />
                 <span className="-ml-3 size-8 rounded-full border-2 border-card bg-slate-300" />
