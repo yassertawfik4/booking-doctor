@@ -19,9 +19,9 @@ const AuthTabs = ({ active }) => {
   const atOrigin = isRegister ? "translateX(0%)" : "translateX(100%)";
 
   return (
-    <div className="relative mx-auto inline-flex w-fit items-center rounded-full bg-[#eef1f0] p-1 ">
+    <div className="relative mx-auto inline-flex w-fit items-center rounded-full bg-surface p-1 ">
       <div
-        className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out"
+        className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-sm transition-transform duration-300 ease-in-out"
         style={{ transform: settled ? atTarget : atOrigin }}
       />
       {tabs.map(({ to, key, label }) => {
@@ -32,13 +32,13 @@ const AuthTabs = ({ active }) => {
             to={to}
             className={`relative z-10 flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
               isActive
-                ? "text-[#191c1e]"
-                : "text-[#8b9a94] hover:text-[#3b4a44]"
+                ? "text-ink"
+                : "text-muted hover:text-body"
             }`}
           >
             <span
               className={`size-1.5 rounded-full transition-colors duration-300 ${
-                isActive ? "bg-[#34dfb7]" : "bg-[#c3cbc8]"
+                isActive ? "bg-brand-accent" : "bg-line"
               }`}
             />
             {label}

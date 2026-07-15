@@ -1,8 +1,91 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
+/* ---------------------------------------------------------------------------
+   Color system
+   Semantic design tokens for the whole app. Reference these through Tailwind
+   utilities (e.g. bg-brand, text-ink, border-line) instead of hardcoding hex
+   values, so the palette can be tuned in one place.
+--------------------------------------------------------------------------- */
+@theme {
+  /* Brand */
+  --color-brand: #006b56; /* primary green */
+  --color-brand-dark: #00594a; /* primary hover / pressed */
+  --color-brand-accent: #34dfb7; /* mint accent */
+  --color-brand-accent-dark: #2bc7a2; /* mint accent hover */
+  --color-brand-mint: #c9fff0; /* soft mint tint */
+
+  /* Text */
+  --color-ink: #191c1e; /* headings */
+  --color-body: #3b4a44; /* body copy */
+  --color-muted: #6b7a74; /* secondary / captions */
+
+  /* Surfaces & lines */
+  --color-line: #bacac3; /* borders & dividers */
+  --color-surface: #f2f4f6; /* subtle section background */
+  --color-page: #ffffff; /* base page background */
+  --color-card: #ffffff; /* cards, inputs, elevated panels */
+}
+
+/* Enable class-based dark mode: `dark:` utilities + `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Dark theme — re-point the same tokens, so every utility (bg-brand,
+   text-ink, border-line, bg-card, …) flips automatically. */
+:root.dark {
+  color-scheme: dark;
+
+  /* Brand — brightened so text/icons stay legible on dark surfaces */
+  --color-brand: #12a884;
+  --color-brand-dark: #0c6e5a;
+  /* mint accents already read well on dark; left as-is */
+
+  /* Text */
+  --color-ink: #eef2f1;
+  --color-body: #b7c3be;
+  --color-muted: #7e8d87;
+
+  /* Surfaces & lines */
+  --color-line: #2b3633;
+  --color-surface: #141b18;
+  --color-page: #0c110f;
+  --color-card: #171e1b;
+}
+
 body {
   font-family: "Inter", sans-serif;
   overflow-x: hidden;
 }
 
+/* Tailwind v4 no longer defaults interactive controls to a pointer cursor. */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+label[for],
+summary {
+  cursor: pointer;
+}
+
+@keyframes shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-shine {
+  animation: shine 4s linear infinite;
+}
+
+.animate-draw {
+  animation: draw 1.2s ease-out 0.3s both;
+}

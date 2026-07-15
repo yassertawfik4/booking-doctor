@@ -51,15 +51,15 @@ const RegisterForm = () => {
 
   return (
     <div className="flex min-h-screen items-stretch">
-      <div className="flex flex-1 flex-col items-center justify-center bg-[#f7f9fb] px-6 py-12 lg:p-24">
+      <div className="flex flex-1 flex-col items-center justify-center bg-surface px-6 py-12 lg:p-24">
         <div className="flex w-full max-w-md flex-col gap-8">
           <AuthTabs active="register" />
 
           <div className="flex flex-col gap-2">
-            <h1 className="text-4xl font-bold text-[#191c1e]">
+            <h1 className="text-4xl font-bold text-ink">
               Create Account
             </h1>
-            <p className="text-sm text-[#3b4a44]">
+            <p className="text-sm text-body">
               Sign up to start booking appointments with trusted doctors.
             </p>
           </div>
@@ -70,21 +70,21 @@ const RegisterForm = () => {
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[#3b4a44]">
+                <label className="text-sm font-medium text-body">
                   Full Name
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
+                  <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
                     <UserIcon />
                   </span>
                   <input
                     type="text"
                     placeholder="Ahmed Mohamed"
                     aria-invalid={errors.name ? "true" : "false"}
-                    className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-4 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                    className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-4 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
                       errors.name
                         ? "border-red-400 focus:ring-red-100"
-                        : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
+                        : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
                     }`}
                     {...register("name")}
                   />
@@ -96,21 +96,21 @@ const RegisterForm = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-[#3b4a44]">
+                  <label className="text-sm font-medium text-body">
                     Email Address
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
+                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
                       <MailIcon />
                     </span>
                     <input
                       type="email"
                       placeholder="name@example.com"
                       aria-invalid={errors.email ? "true" : "false"}
-                      className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-4 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                      className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-4 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
                         errors.email
                           ? "border-red-400 focus:ring-red-100"
-                          : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
+                          : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
                       }`}
                       {...register("email")}
                     />
@@ -123,21 +123,21 @@ const RegisterForm = () => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-[#3b4a44]">
+                  <label className="text-sm font-medium text-body">
                     Mobile Number
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
+                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
                       <PhoneIcon />
                     </span>
                     <input
                       type="tel"
                       placeholder="+20 10 1234 5678"
                       aria-invalid={errors.mobile ? "true" : "false"}
-                      className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-4 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                      className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-4 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
                         errors.mobile
                           ? "border-red-400 focus:ring-red-100"
-                          : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
+                          : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
                       }`}
                       {...register("mobile")}
                     />
@@ -152,28 +152,28 @@ const RegisterForm = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-[#3b4a44]">
+                  <label className="text-sm font-medium text-body">
                     Password
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
+                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
                       <LockIcon />
                     </span>
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       aria-invalid={errors.password ? "true" : "false"}
-                      className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-11 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                      className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-11 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
                         errors.password
                           ? "border-red-400 focus:ring-red-100"
-                          : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
+                          : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
                       }`}
                       {...register("password")}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute inset-y-0 right-[1.0625rem] flex cursor-pointer items-center text-[#6b7a74] hover:text-[#3b4a44]"
+                      className="absolute inset-y-0 right-[1.0625rem] flex cursor-pointer items-center text-muted hover:text-body"
                       tabIndex={-1}
                     >
                       {showPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -187,28 +187,28 @@ const RegisterForm = () => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-[#3b4a44]">
+                  <label className="text-sm font-medium text-body">
                     Confirm Password
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-[#6b7a74]">
+                    <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
                       <LockIcon />
                     </span>
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder="••••••••"
                       aria-invalid={errors.confirmPassword ? "true" : "false"}
-                      className={`w-full rounded-xl border bg-white py-[0.9375rem] pl-11 pr-11 text-sm text-[#191c1e] outline-none placeholder:text-[#6b7a74] focus:ring-2 ${
+                      className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-11 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
                         errors.confirmPassword
                           ? "border-red-400 focus:ring-red-100"
-                          : "border-[#bacac3] focus:border-[#34dfb7] focus:ring-[#34dfb7]/20"
+                          : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
                       }`}
                       {...register("confirmPassword")}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      className="absolute inset-y-0 right-[1.0625rem] flex cursor-pointer items-center text-[#6b7a74] hover:text-[#3b4a44]"
+                      className="absolute inset-y-0 right-[1.0625rem] flex cursor-pointer items-center text-muted hover:text-body"
                       tabIndex={-1}
                     >
                       {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -226,40 +226,40 @@ const RegisterForm = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-[#34dfb7] py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-[#2bc7a2] disabled:opacity-60"
+              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:opacity-60"
             >
               {isSubmitting ? "Loading..." : "Create Account"}
             </button>
           </form>
 
           <div className="relative flex items-center py-4">
-            <div className="h-px flex-1 border-t border-[#bacac3]" />
-            <span className="bg-[#f7f9fb] px-4 text-sm text-[#3b4a44]">OR</span>
-            <div className="h-px flex-1 border-t border-[#bacac3]" />
+            <div className="h-px flex-1 border-t border-line" />
+            <span className="bg-surface px-4 text-sm text-body">OR</span>
+            <div className="h-px flex-1 border-t border-line" />
           </div>
 
           <div className="flex gap-4">
             <button
               type="button"
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[0.8125rem] text-base text-[#191c1e] transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <GoogleIcon />
               Google
             </button>
             <button
               type="button"
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#bacac3] bg-white py-[0.8125rem] text-base text-[#191c1e] transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <FacebookIcon />
               Facebook
             </button>
           </div>
 
-          <p className="text-center text-sm text-[#3b4a44]">
+          <p className="text-center text-sm text-body">
             {"Already have an account? "}
             <Link
               to="/login"
-              className="font-medium text-[#006b56] hover:underline"
+              className="font-medium text-brand hover:underline"
             >
               Sign In
             </Link>
@@ -267,7 +267,7 @@ const RegisterForm = () => {
         </div>
       </div>
 
-      <div className="relative hidden flex-1 overflow-hidden bg-[#d8dadc] lg:block">
+      <div className="relative hidden flex-1 overflow-hidden bg-line lg:block">
         <img
           src={hero}
           alt=""
@@ -280,8 +280,8 @@ const RegisterForm = () => {
               "linear-gradient(122deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0) 100%)",
           }}
         />
-        <div className="absolute -top-24 -right-24 size-64 rounded-full bg-[#34dfb7]/20 blur-3xl" />
-        <div className="absolute top-1/2 -left-12 size-48 -translate-y-1/2 rounded-full bg-[#006b56]/10 blur-3xl" />
+        <div className="absolute -top-24 -right-24 size-64 rounded-full bg-brand-accent/20 blur-3xl" />
+        <div className="absolute top-1/2 -left-12 size-48 -translate-y-1/2 rounded-full bg-brand/10 blur-3xl" />
 
         <div className="relative flex h-full flex-col justify-end items-center p-16 xl:p-24">
           <div className="flex flex-col gap-6">
@@ -298,12 +298,12 @@ const RegisterForm = () => {
             {stats.map(({ Icon, lines }, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-xl border border-white/30 bg-white/70 p-[1.0625rem] shadow-[0rem_0.5rem_2rem_rgba(0,0,0,0.1)] backdrop-blur-[0.375rem]"
+                className="flex items-center gap-3 rounded-xl border border-white/30 bg-card/70 p-[1.0625rem] shadow-[0rem_0.5rem_2rem_rgba(0,0,0,0.1)] backdrop-blur-[0.375rem]"
               >
                 <div className="h-10 w-9 shrink-0">
                   <Icon />
                 </div>
-                <div className="text-base leading-6 font-normal text-[#191c1e]">
+                <div className="text-base leading-6 font-normal text-ink">
                   {lines.map((line, j) => (
                     <p key={j}>{line}</p>
                   ))}
