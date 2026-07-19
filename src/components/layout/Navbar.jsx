@@ -5,7 +5,7 @@ import ThemeToggle from "../theme/ThemeToggle";
 const navItems = [
   { label: "Home", to: "/", Icon: HomeIcon },
   { label: "Doctors", to: "/doctors", Icon: SearchIcon },
-  { label: "Booking", href: "#", Icon: BookingsIcon },
+  { label: "Bookings", to: "/bookings", Icon: BookingsIcon },
 ];
 
 function Navbar() {

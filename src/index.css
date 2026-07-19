@@ -25,6 +25,17 @@
   --color-surface: #f2f4f6; /* subtle section background */
   --color-page: #ffffff; /* base page background */
   --color-card: #ffffff; /* cards, inputs, elevated panels */
+
+  /* Booking cards */
+  --color-booking: #ffffff;
+  --color-booking-raised: #f3f7f5;
+  --color-booking-line: #dbe6e1;
+  --color-booking-text: #1b2421;
+  --color-booking-muted: #65756f;
+  --color-booking-hero: #006b56;
+  --color-booking-hero-action: #34dfb7;
+  --color-booking-hero-action-hover: #2bc7a2;
+  --color-booking-hero-action-text: #00594a;
 }
 
 /* Enable class-based dark mode: `dark:` utilities + `.dark` on <html>. */
@@ -50,6 +61,17 @@
   --color-surface: #141b18;
   --color-page: #0c110f;
   --color-card: #171e1b;
+
+  /* Booking cards */
+  --color-booking: #17211f;
+  --color-booking-raised: #1d2a26;
+  --color-booking-line: #2b3b36;
+  --color-booking-text: #f4faf7;
+  --color-booking-muted: #9baea8;
+  --color-booking-hero: #0a4036;
+  --color-booking-hero-action: #176f5e;
+  --color-booking-hero-action-hover: #1b806c;
+  --color-booking-hero-action-text: #f4faf7;
 }
 
 body {
@@ -88,4 +110,29 @@ summary {
 
 .animate-draw {
   animation: draw 1.2s ease-out 0.3s both;
+}
+
+@keyframes booking-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.booking-hero-card {
+  animation: booking-float 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-hero-card {
+    animation: none;
+  }
+}
+
+.compact-booking-body,
+.compact-booking-details {
+  padding: 20px;
 }

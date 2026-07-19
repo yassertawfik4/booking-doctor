@@ -10,6 +10,8 @@ import Layout from "./components/layout/Layout";
 import Loader from "./components/ui/Loader";
 import Home from "./features/home/pages/Home";
 import Doctors from "./features/doctors/pages/Doctors";
+import DoctorDetails from "./features/doctors/pages/DoctorDetails";
+import Bookings from "./features/bookings/pages/Bookings";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
 import { ForgotPassword } from "./features/auth/pages/ForgotPassword";
@@ -36,6 +38,8 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/doctors" element={<Doctors />} />
+        <Route path="/doctors/:doctorId" element={<DoctorDetails />} />
+        <Route path="/bookings" element={<Bookings />} />
       </Route>
 
       {/* Auth routes without Navbar/Footer */}

@@ -1,0 +1,592 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRightIcon,
+  BadgeCheckIcon,
+  CalendarIcon,
+  ClockIcon,
+  MapPinIcon,
+  StethoscopeIcon,
+  VideoIcon,
+} from "../../../components/icons";
+import omar from "../../../assets/doctors/omar.png";
+import layla from "../../../assets/doctors/layla.png";
+import youssef from "../../../assets/doctors/youssef.png";
+import hana from "../../../assets/doctors/hana.png";
+import khaled from "../../../assets/doctors/khaled.png";
+import { BOOKING_STORAGE_KEY } from "../data/storage";
+
+const sampleBookings = [
+  {
+    id: "HS-260722-041",
+    doctor: "Dr. Omar El-Farouk",
+    specialty: "Senior Cardiologist",
+    image: omar,
+    date: "Wednesday, July 22",
+    shortDate: "22",
+    month: "JUL",
+    time: "10:30 AM",
+    location: "New Cairo Medical Center",
+    type: "In-clinic visit",
+    status: "Upcoming",
+    fee: "350 EGP",
+    note: "Bring your latest ECG and current medication list.",
+  },
+  {
+    id: "HS-260728-118",
+    doctor: "Dr. Layla Mansour",
+    specialty: "Consultant Pediatrics",
+    image: layla,
+    date: "Tuesday, July 28",
+    shortDate: "28",
+    month: "JUL",
+    time: "04:00 PM",
+    location: "HealthSync video room",
+    type: "Video consultation",
+    status: "Upcoming",
+    fee: "300 EGP",
+    note: "The private call link will be available 15 minutes before your visit.",
+  },
+  {
+    id: "HS-260611-209",
+    doctor: "Dr. Youssef Zaki",
+    specialty: "Neurology Specialist",
+    image: youssef,
+    date: "Thursday, June 11",
+    shortDate: "11",
+    month: "JUN",
+    time: "01:15 PM",
+    location: "Smouha Care Clinic",
+    type: "In-clinic visit",
+    status: "Completed",
+    fee: "450 EGP",
+    note: "Follow-up recommended in three months.",
+  },
+  {
+    id: "HS-260519-087",
+    doctor: "Dr. Hana Selim",
+    specialty: "Dermatology & Laser",
+    image: hana,
+    date: "Tuesday, May 19",
+    shortDate: "19",
+    month: "MAY",
+    time: "11:00 AM",
+    location: "Heliopolis Skin Clinic",
+    type: "In-clinic visit",
+    status: "Completed",
+    fee: "400 EGP",
+    note: "Prescription and care instructions are available in your records.",
+  },
+  {
+    id: "HS-260406-052",
+    doctor: "Dr. Khaled Nour",
+    specialty: "Eye Care Consultant",
+    image: khaled,
+    date: "Monday, April 6",
+    shortDate: "06",
+    month: "APR",
+    time: "06:30 PM",
+    location: "Sheikh Zayed Eye Center",
+    type: "In-clinic visit",
+    status: "Cancelled",
+    fee: "350 EGP",
+    note: "This booking was cancelled by you.",
+  },
+];
+
+const filters = ["All", "Upcoming", "Completed", "Cancelled"];
+
+const statusStyles = {
+  Upcoming:
+    "bg-brand/10 text-brand dark:bg-brand-accent/10 dark:text-brand-accent",
+  Completed:
+    "bg-emerald-100 text-emerald-700 dark:bg-sky-400/10 dark:text-sky-300",
+  Cancelled:
+    "bg-red-50 text-red-600 dark:bg-red-400/10 dark:text-red-300",
+};
+
+function readBookings() {
+  try {
+    const storedBookings = window.localStorage.getItem(BOOKING_STORAGE_KEY);
+    const parsedBookings = storedBookings ? JSON.parse(storedBookings) : null;
+    return Array.isArray(parsedBookings) ? parsedBookings : sampleBookings;
+  } catch {
+    return sampleBookings;
+  }
+}
+
+function Bookings() {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [expandedBooking, setExpandedBooking] = useState(null);
+  const [pendingCancellation, setPendingCancellation] = useState(null);
+  const [bookings, setBookings] = useState(readBookings);
+
+  const visibleBookings =
+    activeFilter === "All"
+      ? bookings
+      : bookings.filter((booking) => booking.status === activeFilter);
+
+  const counts = bookings.reduce(
+    (totals, booking) => {
+      totals.All += 1;
+      totals[booking.status] += 1;
+      return totals;
+    },
+    { All: 0, Upcoming: 0, Completed: 0, Cancelled: 0 },
+  );
+
+  const nextBooking = bookings.find((booking) => booking.status === "Upcoming");
+
+  const cancelBooking = (bookingId) => {
+    setBookings((currentBookings) => {
+      const updatedBookings = currentBookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              status: "Cancelled",
+              note: "This booking was cancelled by you.",
+            }
+          : booking,
+      );
+
+      window.localStorage.setItem(
+        BOOKING_STORAGE_KEY,
+        JSON.stringify(updatedBookings),
+      );
+      return updatedBookings;
+    });
+    setPendingCancellation(null);
+  };
+
+  return (
+    <main className="min-h-[calc(100vh-5rem)] bg-page">
+      <section className="border-b border-line/20 bg-surface">
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-6 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/75 px-4 py-2 text-xs font-bold tracking-[0.1em] text-brand uppercase shadow-sm backdrop-blur-md">
+              <CalendarIcon />
+              Your care schedule
+            </span>
+
+            <h1 className="mt-7 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink sm:text-6xl">
+              Your care,
+              <br />
+              perfectly{" "}
+              <span className="relative inline-block">
+                <span className="animate-shine bg-gradient-to-r from-brand via-brand-accent to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
+                  in sync
+                </span>
+                <svg
+                  className="absolute -bottom-2 left-0 w-full text-brand-accent"
+                  viewBox="0 0 170 18"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 12C38 5 82 4 118 7c22 2 38 4 49 8"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    className="animate-draw"
+                    pathLength="1"
+                  />
+                </svg>
+                <span className="absolute -top-4 -right-5 text-base text-brand-accent">
+                  ✦
+                </span>
+              </span>
+              <span className="text-ink">.</span>
+            </h1>
+
+            <p className="mt-7 max-w-xl text-lg leading-8 text-body">
+              One calm space for every visit. See what is next, revisit past
+              consultations, and stay connected to your care journey.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <CalendarIcon />
+                </span>
+                <div>
+                  <p className="text-xl font-extrabold leading-none text-ink">
+                    {counts.Upcoming}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-body">Upcoming</p>
+                </div>
+              </div>
+              <span className="hidden h-9 w-px bg-line/40 sm:block" />
+              <div>
+                <p className="text-xl font-extrabold leading-none text-ink">
+                  {counts.All}
+                </p>
+                <p className="mt-1 text-xs font-medium text-body">Total visits</p>
+              </div>
+              <span className="hidden h-9 w-px bg-line/40 sm:block" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-brand">
+                <BadgeCheckIcon />
+                Care history up to date
+              </div>
+            </div>
+          </div>
+
+          {nextBooking ? (
+            <div className="relative mx-auto w-full max-w-[31rem] py-5 lg:mr-0">
+              <div className="absolute inset-5 -rotate-3 rounded-[2rem] border border-brand/15 bg-brand-mint/45 dark:bg-brand/10" />
+              <div className="absolute inset-5 rotate-3 rounded-[2rem] border border-brand-accent/25 bg-card/75 shadow-xl backdrop-blur-sm" />
+
+              <div className="booking-hero-card relative overflow-hidden rounded-[2rem] bg-booking-hero text-white shadow-[0_28px_60px_-20px_rgba(0,107,86,0.55)] dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)]">
+                <div className="pointer-events-none absolute -top-20 -right-16 size-52 rounded-full border-[32px] border-white/5" />
+                <div className="pointer-events-none absolute right-20 -bottom-24 size-44 rounded-full bg-brand-accent/15 blur-2xl" />
+
+                <div className="relative border-b border-white/15 p-6 sm:p-7">
+                  <div className="flex items-start justify-between gap-5">
+                    <div>
+                      <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand-mint uppercase">
+                        <span className="size-2 animate-pulse rounded-full bg-brand-accent" />
+                        Next appointment
+                      </span>
+                      <p className="mt-3 text-sm text-white/65">Coming up</p>
+                    </div>
+                    <div className="flex h-[4.75rem] w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-brand shadow-lg dark:bg-booking-raised dark:text-brand-accent">
+                      <span className="text-[10px] font-extrabold tracking-[0.15em] uppercase">
+                        {nextBooking.month}
+                      </span>
+                      <span className="text-3xl font-extrabold leading-none text-ink">
+                        {nextBooking.shortDate}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-4">
+                    <div className="size-16 shrink-0 overflow-hidden rounded-full border-2 border-brand-accent/60 bg-white/10 p-0.5">
+                      <img
+                        src={nextBooking.image}
+                        alt=""
+                        className="size-full rounded-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-xl font-bold text-white">
+                        {nextBooking.doctor}
+                      </h2>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-brand-mint">
+                        <StethoscopeIcon />
+                        {nextBooking.specialty}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative grid grid-cols-2 gap-3 p-6 sm:p-7">
+                  <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+                    <span className="text-brand-mint">
+                      <ClockIcon />
+                    </span>
+                    <p className="mt-3 text-[10px] font-bold tracking-[0.1em] text-white/55 uppercase">
+                      Time
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-white">
+                      {nextBooking.time}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+                    <span className="text-brand-mint">
+                      {nextBooking.type === "Video consultation" ? (
+                        <VideoIcon />
+                      ) : (
+                        <MapPinIcon className="size-5" />
+                      )}
+                    </span>
+                    <p className="mt-3 text-[10px] font-bold tracking-[0.1em] text-white/55 uppercase">
+                      Visit type
+                    </p>
+                    <p className="mt-1 truncate text-sm font-bold text-white">
+                      {nextBooking.type}
+                    </p>
+                  </div>
+
+                  <a
+                    href={"#" + nextBooking.id}
+                    onClick={() => setExpandedBooking(nextBooking.id)}
+                    className="group col-span-2 flex min-h-12 items-center justify-between rounded-2xl bg-booking-hero-action px-5 text-sm font-extrabold text-booking-hero-action-text shadow-lg transition hover:bg-booking-hero-action-hover"
+                  >
+                    View appointment details
+                    <span className="flex size-8 items-center justify-center rounded-full bg-brand-dark/10 dark:bg-black/15">
+                      <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="absolute -right-3 bottom-0 hidden items-center gap-3 rounded-2xl border border-line/20 bg-card/90 p-3 shadow-xl backdrop-blur-md sm:flex">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <BadgeCheckIcon />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-ink">Booking confirmed</p>
+                  <p className="mt-0.5 text-[10px] text-body">You are all set</p>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
+        <div className="flex flex-col gap-6 border-b border-line/25 pb-7 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-bold tracking-[0.1em] text-brand uppercase">
+              Appointment history
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-ink">My bookings</h2>
+            <p className="mt-1 text-sm text-body">
+              {counts.All} bookings across your complete care journey
+            </p>
+          </div>
+
+          <div
+            className="flex max-w-full gap-2 overflow-x-auto rounded-2xl bg-surface p-1.5"
+            aria-label="Filter bookings by status"
+          >
+            {filters.map((filter) => {
+              const isActive = activeFilter === filter;
+
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveFilter(filter)}
+                  className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                    isActive
+                      ? "bg-card text-brand shadow-sm ring-1 ring-line/10"
+                      : "text-body hover:text-brand"
+                  }`}
+                >
+                  {filter}
+                  <span
+                    className={`flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] ${
+                      isActive
+                        ? "bg-brand/10 text-brand"
+                        : "bg-line/20 text-muted"
+                    }`}
+                  >
+                    {counts[filter]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {visibleBookings.length > 0 ? (
+          <div className="mt-8 grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {visibleBookings.map((booking) => {
+              const isExpanded = expandedBooking === booking.id;
+              const isUpcoming = booking.status === "Upcoming";
+
+              return (
+                <article
+                  key={booking.id}
+                  id={booking.id}
+                  className="group scroll-mt-24 overflow-hidden rounded-[22px] border border-booking-line bg-booking text-booking-text shadow-[0_12px_32px_rgba(0,107,86,0.08)] transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_rgba(0,107,86,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.22)] dark:hover:border-brand-accent/35 dark:hover:shadow-[0_22px_44px_rgba(0,107,86,0.2)]"
+                >
+                  <div className="compact-booking-body">
+                    <div className="flex gap-3">
+                      <div className="h-[68px] w-[58px] shrink-0 overflow-hidden rounded-xl border border-booking-line bg-booking-raised">
+                        <img
+                          src={booking.image}
+                          alt=""
+                          className="size-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-base font-bold text-booking-text">
+                          {booking.doctor}
+                        </h3>
+                        <p className="mt-0.5 truncate text-xs text-booking-muted">
+                          {booking.specialty}
+                        </p>
+                        <div
+                          className={
+                            "mt-2 flex items-center gap-2 rounded-lg px-3 py-1.5 text-[10px] font-bold " +
+                            statusStyles[booking.status]
+                          }
+                        >
+                          <span className="size-1.5 rounded-full bg-current" />
+                          {booking.status}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="my-4 h-px bg-booking-line" />
+
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 text-xs text-booking-muted">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0 text-brand dark:text-brand-accent">
+                          <CalendarIcon />
+                        </span>
+                        <span className="truncate">{booking.date}</span>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0 text-brand dark:text-brand-accent">
+                          <MapPinIcon />
+                        </span>
+                        <span className="truncate" title={booking.location}>
+                          {booking.location}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="shrink-0 text-brand dark:text-brand-accent">
+                          <ClockIcon />
+                        </span>
+                        {booking.time}
+                      </div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0 text-brand dark:text-brand-accent">
+                          {booking.type === "Video consultation" ? (
+                            <VideoIcon />
+                          ) : (
+                            <StethoscopeIcon />
+                          )}
+                        </span>
+                        <span className="truncate">{booking.type}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-booking-line pt-4">
+                      <div>
+                        <p className="text-[9px] font-bold tracking-[0.1em] text-booking-muted uppercase">
+                          Consultation
+                        </p>
+                        <p className="mt-1 text-sm font-extrabold text-booking-text">
+                          {booking.fee}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedBooking(isExpanded ? null : booking.id)
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-brand transition hover:bg-booking-raised dark:text-brand-accent"
+                      >
+                        {isExpanded ? "Hide details" : "View details"}
+                        <ArrowRightIcon
+                          className={
+                            "transition-transform " +
+                            (isExpanded ? "rotate-90" : "")
+                          }
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded ? (
+                    <div className="compact-booking-details border-t border-booking-line bg-booking-raised">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-[9px] font-bold tracking-[0.1em] text-booking-muted uppercase">
+                            Booking reference
+                          </p>
+                          <p className="mt-1 text-xs font-semibold text-booking-text">
+                            #{booking.id}
+                          </p>
+                        </div>
+                        {isUpcoming ? (
+                          <Link
+                            to="/doctors"
+                            className="rounded-lg border border-booking-line px-3 py-2 text-xs font-bold text-brand transition hover:border-brand/30 hover:bg-booking dark:text-brand-accent dark:hover:border-brand-accent/40"
+                          >
+                            Reschedule
+                          </Link>
+                        ) : null}
+                      </div>
+                      <p className="mt-4 text-xs leading-5 text-booking-muted">
+                        {booking.note}
+                      </p>
+                      {isUpcoming && pendingCancellation !== booking.id ? (
+                        <button
+                          type="button"
+                          onClick={() => setPendingCancellation(booking.id)}
+                          className="mt-4 text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline dark:text-red-300 dark:hover:text-red-200"
+                        >
+                          Cancel booking
+                        </button>
+                      ) : null}
+                      {pendingCancellation === booking.id ? (
+                        <div
+                          className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-3"
+                          role="alert"
+                        >
+                          <p className="text-xs font-semibold text-red-700 dark:text-red-200">
+                            Are you sure you want to cancel this appointment?
+                          </p>
+                          <div className="mt-3 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPendingCancellation(null)}
+                              className="rounded-lg px-3 py-2 text-xs font-semibold text-booking-muted transition hover:bg-booking"
+                            >
+                              Keep
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => cancelBooking(booking.id)}
+                              className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-600"
+                            >
+                              Yes, cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-8 flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-line/50 bg-surface/50 px-6 text-center">
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+              <CalendarIcon />
+            </span>
+            <h3 className="mt-4 text-xl font-bold text-ink">
+              No {activeFilter.toLowerCase()} bookings
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-body">
+              When you make an appointment, it will appear here automatically.
+            </p>
+            <Link
+              to="/doctors"
+              className="mt-5 flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            >
+              Find a doctor
+              <ArrowRightIcon />
+            </Link>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-3xl border border-brand/10 bg-brand/5 p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h3 className="text-lg font-bold text-ink">Need another appointment?</h3>
+            <p className="mt-1 text-sm text-body">
+              Browse verified specialists and choose a time that works for you.
+            </p>
+          </div>
+          <Link
+            to="/doctors"
+            className="group flex shrink-0 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand/15 transition hover:bg-brand-dark"
+          >
+            Browse doctors
+            <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default Bookings;

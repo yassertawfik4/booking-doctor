@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   BadgeCheckIcon,
   CalendarCheckIcon,
@@ -8,50 +9,12 @@ import {
   ShieldCheckIcon,
 } from "../../../components/icons";
 import heroConsultation from "../../../assets/home/hero-consultation.png";
-import doctorMichaelChen from "../../../assets/home/doctor-michael-chen.jpg";
-import doctorSarahJohnson from "../../../assets/home/doctor-sarah-johnson.jpg";
-import doctorElenaRodriguez from "../../../assets/home/doctor-elena-rodriguez.jpg";
-import doctorJamesWilson from "../../../assets/home/doctor-james-wilson.jpg";
+import { featuredDoctors as doctors } from "../../doctors/data/doctors";
 
 const trustStats = [
   { value: "500+", label: "Specialists" },
   { value: "12k+", label: "Happy Patients" },
   { value: "4.9/5", label: "Patient Rating" },
-];
-
-const doctors = [
-  {
-    image: doctorMichaelChen,
-    specialty: "Cardiology",
-    name: "Dr. Michael Chen",
-    rating: "4.9",
-    reviews: 124,
-    fee: "300 EGP",
-  },
-  {
-    image: doctorSarahJohnson,
-    specialty: "Pediatrics",
-    name: "Dr. Sarah Johnson",
-    rating: "4.8",
-    reviews: 89,
-    fee: "250 EGP",
-  },
-  {
-    image: doctorElenaRodriguez,
-    specialty: "Neurology",
-    name: "Dr. Elena Rodriguez",
-    rating: "5.0",
-    reviews: 56,
-    fee: "450 EGP",
-  },
-  {
-    image: doctorJamesWilson,
-    specialty: "Mental Health",
-    name: "Dr. James Wilson",
-    rating: "4.7",
-    reviews: 210,
-    fee: "350 EGP",
-  },
 ];
 
 const Home = () => {
@@ -232,12 +195,12 @@ const Home = () => {
               or availability.
             </p>
           </div>
-          <button
-            type="button"
+          <Link
+            to="/doctors"
             className="shrink-0 text-sm font-bold tracking-[0.035em] text-brand hover:underline"
           >
             See All
-          </button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -283,12 +246,12 @@ const Home = () => {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  className="w-full rounded-xl bg-surface py-3 text-sm font-bold tracking-[0.035em] text-brand transition hover:bg-line"
+                <Link
+                  to={"/doctors/" + doctor.id}
+                  className="w-full rounded-xl bg-surface py-3 text-center text-sm font-bold tracking-[0.035em] text-brand transition hover:bg-line"
                 >
                   View Profile
-                </button>
+                </Link>
               </div>
             </div>
           ))}

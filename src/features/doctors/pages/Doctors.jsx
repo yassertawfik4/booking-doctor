@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   SearchIcon,
   ChevronDownIcon,
@@ -13,54 +14,7 @@ import {
   LockIcon,
   ArrowRightIcon,
 } from "../../../components/icons";
-import omar from "../../../assets/doctors/omar.png";
-import layla from "../../../assets/doctors/layla.png";
-import youssef from "../../../assets/doctors/youssef.png";
-import hana from "../../../assets/doctors/hana.png";
-import khaled from "../../../assets/doctors/khaled.png";
-
-const doctors = [
-  {
-    image: omar,
-    name: "Dr. Omar El-Farouk",
-    specialty: "Senior Cardiologist",
-    location: "New Cairo, Cairo",
-    rating: "4.9",
-    fee: "350 EGP",
-  },
-  {
-    image: layla,
-    name: "Dr. Layla Mansour",
-    specialty: "Consultant Pediatrics",
-    location: "Maadi, Cairo",
-    rating: "5.0",
-    fee: "300 EGP",
-  },
-  {
-    image: youssef,
-    name: "Dr. Youssef Zaki",
-    specialty: "Neurology Specialist",
-    location: "Smouha, Alexandria",
-    rating: "4.8",
-    fee: "450 EGP",
-  },
-  {
-    image: hana,
-    name: "Dr. Hana Selim",
-    specialty: "Dermatology & Laser",
-    location: "Heliopolis, Cairo",
-    rating: "4.7",
-    fee: "400 EGP",
-  },
-  {
-    image: khaled,
-    name: "Dr. Khaled Nour",
-    specialty: "Eye Care Consultant",
-    location: "Sheikh Zayed, Giza",
-    rating: "4.9",
-    fee: "350 EGP",
-  },
-];
+import { doctors } from "../data/doctors";
 
 const features = [
   {
@@ -231,9 +185,10 @@ const Doctors = () => {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doctor) => (
-            <div
+            <Link
               key={doctor.name}
-              className="relative rounded-2xl border border-line/20 bg-card p-8 transition-shadow hover:shadow-lg"
+              to={"/doctors/" + doctor.id}
+              className="group/card relative rounded-2xl border border-line/20 bg-card p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl hover:shadow-brand/10"
             >
               <span className="absolute top-6 right-6 flex items-center gap-1 rounded-full border border-brand/10 bg-brand/5 px-3 py-1">
                 <StarFillIcon className="text-brand" />
@@ -256,7 +211,7 @@ const Doctors = () => {
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-2xl font-semibold text-ink">
+                <h3 className="mt-4 text-2xl font-semibold text-ink transition-colors group-hover/card:text-brand">
                   {doctor.name}
                 </h3>
                 <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-brand">
@@ -278,14 +233,13 @@ const Doctors = () => {
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition hover:bg-brand-dark"
+              <span
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition group-hover/card:bg-brand-dark"
               >
-                Book Appointment
+                View Profile
                 <CalendarIcon />
-              </button>
-            </div>
+              </span>
+            </Link>
           ))}
         </div>
 
