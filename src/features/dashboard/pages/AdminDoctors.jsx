@@ -21,11 +21,11 @@ import { formatDateLong } from "../../../lib/format";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
-const emptyForm = { name: "", categoryId: "", bio: "", imageUrl: "", status: "ACTIVE" };
+const emptyForm = { name: "", categoryId: "", bio: "", imageFile: null, imagePreview: "", status: "ACTIVE" };
 
 export default function AdminDoctors() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -125,17 +125,17 @@ export default function AdminDoctors() {
         name: form.name,
         categoryId: form.categoryId,
         bio: form.bio || null,
-        imageUrl: form.imageUrl || null,
         status: form.status,
       };
+      if (form.imageFile) payload.imageFile = form.imageFile;
       updateMutation.mutate({ id: editing.id, payload });
     } else {
       const payload = {
         name: form.name,
         categoryId: form.categoryId,
         bio: form.bio || null,
-        imageUrl: form.imageUrl || null,
       };
+      if (form.imageFile) payload.imageFile = form.imageFile;
       createMutation.mutate(payload);
     }
   };
@@ -143,6 +143,20 @@ export default function AdminDoctors() {
   const openCreate = () => {
     setEditing(null);
     setForm({ ...emptyForm, categoryId: categoriesQuery.data?.[0]?.id || "" });
+    setFormError("");
+    setFormOpen(true);
+  };
+
+  const openEdit = (doctor) => {
+    setEditing(doctor);
+    setForm({
+      name: doctor.name || "",
+      categoryId: doctor.category?.id || "",
+      bio: doctor.bio || "",
+      imageFile: null,
+      imagePreview: doctor.imageUrl || "",
+      status: doctor.status || "ACTIVE",
+    });
     setFormError("");
     setFormOpen(true);
   };
@@ -291,7 +305,7 @@ export default function AdminDoctors() {
                           type="button"
                           onClick={() => navigate(`/admin/doctors/${d.id}`)}
                           className="rounded-lg p-1.5 text-body transition hover:bg-surface hover:text-ink"
-                          title="Manage"
+                          title="Manage services & offers"
                         >
                           <EditIcon />
                         </button>
@@ -352,7 +366,7 @@ export default function AdminDoctors() {
           setEditing(null);
           setFormError("");
         }}
-        title="Add new doctor"
+        title={editing ? "Edit doctor" : "Add new doctor"}
         size="lg"
         footer={
           <>
@@ -375,7 +389,7 @@ export default function AdminDoctors() {
             >
               {createMutation.isPending || updateMutation.isPending
                 ? "Saving…"
-                : "Create doctor"}
+                : editing ? "Save" : "Create doctor"}
             </button>
           </>
         }
@@ -407,15 +421,56 @@ export default function AdminDoctors() {
               ))}
             </Select>
           </Field>
-          <Field label="Image URL" hint="Must be an https:// URL">
-            <TextInput
-              value={form.imageUrl}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, imageUrl: e.target.value }))
-              }
-              placeholder="https://cdn.example.com/jane.jpg"
-            />
-          </Field>
+          <div className="sm:col-span-2">
+            <Field label="Image" hint="JPEG, PNG, GIF, or WebP. Max 5 MB.">
+              <div className="flex items-center gap-4">
+                {form.imagePreview ? (
+                  <img
+                    src={form.imagePreview}
+                    alt="Preview"
+                    className="size-16 rounded-full border border-line/20 object-cover"
+                  />
+                ) : (
+                  <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">
+                    {form.name?.[0]?.toUpperCase() || "?"}
+                  </span>
+                )}
+                <label className="cursor-pointer rounded-lg border border-dashed border-line/40 bg-surface px-4 py-2 text-xs font-semibold text-body transition hover:border-brand/50 hover:bg-surface/80">
+                  Choose file
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setForm((f) => ({
+                          ...f,
+                          imageFile: file,
+                          imagePreview: URL.createObjectURL(file),
+                        }));
+                      }
+                    }}
+                  />
+                </label>
+                {form.imagePreview ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        imageFile: null,
+                        imagePreview: "",
+                      }))
+                    }
+                    className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-500 transition hover:bg-red-50"
+                  >
+                    Remove
+                  </button>
+                ) : null}
+              </div>
+            </Field>
+          </div>
           <div className="sm:col-span-2">
             <Field label="Bio" hint="Up to 2000 characters">
               <Textarea

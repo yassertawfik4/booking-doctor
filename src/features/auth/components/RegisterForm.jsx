@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { registerSchema } from "../schemas/registerSchema";
 import { signUp, startSocialOAuth } from "../api/authApi";
-import { useAuth } from "../hooks/useAuth.js";
 import AuthTabs from "./AuthTabs";
 import {
   UserIcon,
@@ -34,8 +33,6 @@ const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState("");
-  const { setUser } = useAuth();
-  const navigate = useNavigate();
 
   const {
     register,
@@ -54,9 +51,9 @@ const RegisterForm = () => {
 
   const mutation = useMutation({
     mutationFn: signUp,
-    onSuccess: (data) => {
-      setUser(data?.user ?? null);
-      navigate("/doctors", { replace: true });
+    onSuccess: (_data, variables) => {
+      sessionStorage.setItem("otp-email", variables.email);
+      window.location.href = "/verify-email";
     },
     onError: (err) => {
       setServerError(
@@ -277,7 +274,10 @@ const RegisterForm = () => {
             <button
               type="button"
               onClick={() =>
-                startSocialOAuth({ provider: "google", callbackURL: "/doctors" })
+                startSocialOAuth({
+                  provider: "google",
+                  callbackURL: "/doctors",
+                })
               }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >

@@ -68,6 +68,21 @@ export async function unlinkSocial(provider) {
   return data;
 }
 
+export async function sendVerificationOtp({ email }) {
+  const { data } = await api.post(`${PREFIX}/email-otp/send-verification-otp`, {
+    email,
+  });
+  return data;
+}
+
+export async function verifyEmailOtp({ email, otp }) {
+  const { data } = await api.post(`${PREFIX}/email-otp/verify-email`, {
+    email,
+    otp,
+  });
+  return data;
+}
+
 export async function startSocialOAuth({
   provider,
   callbackURL = "/",

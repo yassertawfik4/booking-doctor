@@ -19,14 +19,28 @@ export async function getAdminDoctor(id) {
 }
 
 export async function createAdminDoctor(payload) {
-  const { data } = await api.post("/api/admin/doctors", payload);
+  const fd = new FormData();
+  fd.append("name", payload.name);
+  fd.append("categoryId", payload.categoryId);
+  if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.imageFile) fd.append("image", payload.imageFile);
+  const { data } = await api.post("/api/admin/doctors", fd, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return data?.doctor;
 }
 
 export async function updateAdminDoctor(id, payload) {
+  const fd = new FormData();
+  fd.append("name", payload.name);
+  fd.append("categoryId", payload.categoryId);
+  if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.status) fd.append("status", payload.status);
+  if (payload.imageFile) fd.append("image", payload.imageFile);
   const { data } = await api.patch(
     `/api/admin/doctors/${encodeURIComponent(id)}`,
-    payload,
+    fd,
+    { headers: { "Content-Type": "multipart/form-data" } },
   );
   return data?.doctor;
 }
