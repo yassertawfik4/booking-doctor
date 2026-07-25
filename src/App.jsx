@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -6,21 +6,38 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
 import Layout from "./components/layout/Layout";
 import Loader from "./components/ui/Loader";
 import Home from "./features/home/pages/Home";
 import Doctors from "./features/doctors/pages/Doctors";
 import DoctorDetails from "./features/doctors/pages/DoctorDetails";
 import Bookings from "./features/bookings/pages/Bookings";
+import Profile from "./features/profile/Profile";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
 import { ForgotPassword } from "./features/auth/pages/ForgotPassword";
+import AccountSuspended from "./features/auth/pages/AccountSuspended";
+import { AuthProvider } from "./features/auth/hooks/AuthContext";
+import { useAuth } from "./features/auth/hooks/useAuth";
+import ProtectedRoute from "./features/auth/hooks/ProtectedRoute";
+import { queryClient } from "./lib/queryClient";
+
+import DashboardHome from "./features/dashboard/pages/DashboardHome";
+import AdminDoctors from "./features/dashboard/pages/AdminDoctors";
+import AdminDoctorDetails from "./features/dashboard/pages/AdminDoctorDetails";
+import AdminCategories from "./features/dashboard/pages/AdminCategories";
+import AdminSlots from "./features/dashboard/pages/AdminSlots";
+import AdminAppointments from "./features/dashboard/pages/AdminAppointments";
+import AdminUsers from "./features/dashboard/pages/AdminUsers";
+import AdminReviews from "./features/dashboard/pages/AdminReviews";
+import AdminMedicalRecord from "./features/dashboard/pages/AdminMedicalRecord";
 
 function AppRoutes() {
   const location = useLocation();
   const [loadedPath, setLoadedPath] = useState(null);
+  const { isLoading } = useAuth();
 
-  // Show the loader for 1 second on every route change.
   const loading = loadedPath !== location.pathname;
 
   useEffect(() => {
@@ -28,24 +45,58 @@ function AppRoutes() {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
+  if (isLoading) {
+    return <Loader />;
+  }
+
   if (loading) {
     return <Loader />;
   }
 
   return (
     <Routes>
-      {/* Routes with shared Navbar + Footer */}
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/doctors" element={<Doctors />} />
         <Route path="/doctors/:doctorId" element={<DoctorDetails />} />
-        <Route path="/bookings" element={<Bookings />} />
+        <Route
+          path="/bookings"
+          element={
+            <ProtectedRoute>
+              <Bookings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
-      {/* Auth routes without Navbar/Footer */}
+      <Route path="/admin" element={<ProtectedRoute requireAdmin><DashboardHome /></ProtectedRoute>} />
+      <Route path="/admin/doctors" element={<ProtectedRoute requireAdmin><AdminDoctors /></ProtectedRoute>} />
+      <Route
+        path="/admin/doctors/:doctorId"
+        element={<ProtectedRoute requireAdmin><AdminDoctorDetails /></ProtectedRoute>}
+      />
+      <Route path="/admin/categories" element={<ProtectedRoute requireAdmin><AdminCategories /></ProtectedRoute>} />
+      <Route path="/admin/slots" element={<ProtectedRoute requireAdmin><AdminSlots /></ProtectedRoute>} />
+      <Route path="/admin/appointments" element={<ProtectedRoute requireAdmin><AdminAppointments /></ProtectedRoute>} />
+      <Route
+        path="/admin/appointments/:appointmentId/record"
+        element={<ProtectedRoute requireAdmin><AdminMedicalRecord /></ProtectedRoute>}
+      />
+      <Route path="/admin/users" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
+      <Route path="/admin/reviews" element={<ProtectedRoute requireAdmin><AdminReviews /></ProtectedRoute>} />
+
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/account-suspended" element={<AccountSuspended />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -54,9 +105,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }
 

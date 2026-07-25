@@ -1,6 +1,17 @@
-import { Link, useLocation } from "react-router-dom";
-import { LogoIcon, HomeIcon, SearchIcon, BookingsIcon } from "../icons";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  LogoIcon,
+  HomeIcon,
+  SearchIcon,
+  BookingsIcon,
+  ProfileIcon,
+  LogoutIcon,
+  ChevronDownIcon,
+} from "../icons";
 import ThemeToggle from "../theme/ThemeToggle";
+import { useAuth } from "../../features/auth/hooks/useAuth.js";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
 
 const navItems = [
   { label: "Home", to: "/", Icon: HomeIcon },
@@ -8,8 +19,121 @@ const navItems = [
   { label: "Bookings", to: "/bookings", Icon: BookingsIcon },
 ];
 
+function UserMenu() {
+  const { user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  if (!user) return null;
+
+  const initials = (user.name || user.email || "U")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "")
+    .join("");
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-label="Account menu"
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2 rounded-full border border-line/30 bg-card py-1 pl-1 pr-2 text-sm font-semibold text-ink transition hover:border-brand/40"
+      >
+        <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-xs font-bold text-white">
+          {user.image ? (
+            <img
+              src={user.image}
+              alt=""
+              className="size-full rounded-full object-cover"
+            />
+          ) : (
+            initials
+          )}
+        </span>
+        <span className="hidden max-w-[8rem] truncate sm:inline">
+          {user.name?.split(" ")[0] || "Account"}
+        </span>
+        <ChevronDownIcon className="hidden text-muted sm:block" />
+      </button>
+
+      {open ? (
+        <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-line/25 bg-card shadow-2xl">
+          <div className="border-b border-line/20 px-4 py-3">
+            <p className="truncate text-sm font-bold text-ink">{user.name}</p>
+            <p className="truncate text-xs text-muted">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              navigate("/profile");
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-ink transition hover:bg-surface"
+          >
+            <ProfileIcon />
+            Profile
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              navigate("/bookings");
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-ink transition hover:bg-surface"
+          >
+            <BookingsIcon />
+            My bookings
+          </button>
+          {user.role === "admin" ? (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                navigate("/admin");
+              }}
+              className="flex w-full items-center gap-2 border-t border-line/20 px-4 py-2.5 text-sm text-brand transition hover:bg-surface"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="9" />
+                <rect x="14" y="3" width="7" height="5" />
+                <rect x="14" y="12" width="7" height="9" />
+                <rect x="3" y="16" width="7" height="5" />
+              </svg>
+              Admin dashboard
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={async () => {
+              setOpen(false);
+              await signOut();
+              navigate("/");
+            }}
+            className="flex w-full items-center gap-2 border-t border-line/20 px-4 py-2.5 text-sm text-red-600 transition hover:bg-red-50"
+          >
+            <LogoutIcon />
+            Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Navbar() {
   const { pathname } = useLocation();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   return (
     <>
@@ -45,20 +169,29 @@ function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link
-              to="/login"
-              className="hidden px-4 py-2 text-sm font-medium tracking-[0.035em] text-body transition hover:text-brand sm:block"
-            >
-              Log In
-            </Link>
-            <Link
-              to="/register"
-              className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-brand-dark shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark sm:px-6 sm:py-2.5 sm:text-sm"
-            >
-              Get Started
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <NotificationBell />
+                <UserMenu />
+              </>
+            ) : isLoading ? null : (
+              <>
+                <Link
+                  to="/login"
+                  className="hidden px-4 py-2 text-sm font-medium tracking-[0.035em] text-body transition hover:text-brand sm:block"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/register"
+                  className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-brand-dark shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark sm:px-6 sm:py-2.5 sm:text-sm"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -86,6 +219,35 @@ function Navbar() {
             </a>
           );
         })}
+        {isAuthenticated ? (
+          <Link
+            to="/profile"
+            className={`flex flex-col items-center gap-1 px-5 py-1 text-[11px] font-medium transition ${
+              pathname === "/profile" ? "text-brand" : "text-body"
+            }`}
+          >
+            <ProfileIcon />
+            Profile
+          </Link>
+        ) : null}
+        {isAuthenticated && user?.role === "admin" ? (
+          <Link
+            to="/admin"
+            className={`flex flex-col items-center gap-1 px-5 py-1 text-[11px] font-medium transition ${
+              pathname.startsWith("/admin") ? "text-brand" : "text-body"
+            }`}
+          >
+            <span className="flex size-5 items-center justify-center text-current">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="9" />
+                <rect x="14" y="3" width="7" height="5" />
+                <rect x="14" y="12" width="7" height="9" />
+                <rect x="3" y="16" width="7" height="5" />
+              </svg>
+            </span>
+            Admin
+          </Link>
+        ) : null}
       </nav>
     </>
   );

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import { registerSchema } from "../schemas/registerSchema";
+import { signUp, startSocialOAuth } from "../api/authApi";
+import { useAuth } from "../hooks/useAuth.js";
 import AuthTabs from "./AuthTabs";
 import {
   UserIcon,
@@ -30,10 +33,14 @@ const stats = [
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -45,8 +52,25 @@ const RegisterForm = () => {
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
+  const mutation = useMutation({
+    mutationFn: signUp,
+    onSuccess: (data) => {
+      setUser(data?.user ?? null);
+      navigate("/doctors", { replace: true });
+    },
+    onError: (err) => {
+      setServerError(
+        err?.message || "Unable to create your account. Please try again.",
+      );
+    },
+  });
+
+  const onSubmit = (values) => {
+    setServerError("");
+    const { confirmPassword: _cp, mobile: _m, ...payload } = values;
+    void _cp;
+    void _m;
+    mutation.mutate(payload);
   };
 
   return (
@@ -56,9 +80,7 @@ const RegisterForm = () => {
           <AuthTabs active="register" />
 
           <div className="flex flex-col gap-2">
-            <h1 className="text-4xl font-bold text-ink">
-              Create Account
-            </h1>
+            <h1 className="text-4xl font-bold text-ink">Create Account</h1>
             <p className="text-sm text-body">
               Sign up to start booking appointments with trusted doctors.
             </p>
@@ -67,6 +89,7 @@ const RegisterForm = () => {
           <form
             className="flex flex-col gap-6"
             onSubmit={handleSubmit(onSubmit)}
+            noValidate
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
@@ -124,7 +147,10 @@ const RegisterForm = () => {
 
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-medium text-body">
-                    Mobile Number
+                    Mobile Number{" "}
+                    <span className="text-xs font-normal text-muted">
+                      (optional)
+                    </span>
                   </label>
                   <div className="relative">
                     <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
@@ -223,12 +249,21 @@ const RegisterForm = () => {
               </div>
             </div>
 
+            {serverError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              >
+                {serverError}
+              </p>
+            ) : null}
+
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:opacity-60"
+              disabled={mutation.isPending}
+              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? "Loading..." : "Create Account"}
+              {mutation.isPending ? "Creating account..." : "Create Account"}
             </button>
           </form>
 
@@ -241,6 +276,9 @@ const RegisterForm = () => {
           <div className="flex gap-4">
             <button
               type="button"
+              onClick={() =>
+                startSocialOAuth({ provider: "google", callbackURL: "/doctors" })
+              }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <GoogleIcon />
@@ -248,6 +286,12 @@ const RegisterForm = () => {
             </button>
             <button
               type="button"
+              onClick={() =>
+                startSocialOAuth({
+                  provider: "facebook",
+                  callbackURL: "/doctors",
+                })
+              }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <FacebookIcon />

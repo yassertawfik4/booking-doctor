@@ -1,162 +1,238 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRightIcon,
   BadgeCheckIcon,
   CalendarIcon,
   ClockIcon,
-  MapPinIcon,
   StethoscopeIcon,
-  VideoIcon,
 } from "../../../components/icons";
-import omar from "../../../assets/doctors/omar.png";
-import layla from "../../../assets/doctors/layla.png";
-import youssef from "../../../assets/doctors/youssef.png";
-import hana from "../../../assets/doctors/hana.png";
-import khaled from "../../../assets/doctors/khaled.png";
-import { BOOKING_STORAGE_KEY } from "../data/storage";
+import {
+  cancelAppointment,
+  listMyAppointments,
+  reviewAppointment,
+} from "../api/bookingsApi";
+import { useAuth } from "../../auth/hooks/useAuth.js";
+import Loader from "../../../components/ui/Loader";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import {
+  formatBookingDate,
+  formatRelative,
+  formatTime,
+  isCancelledStatus,
+  isCompletedStatus,
+  isUpcomingStatus,
+  mapAppointmentStatus,
+} from "../../../lib/format";
 
-const sampleBookings = [
-  {
-    id: "HS-260722-041",
-    doctor: "Dr. Omar El-Farouk",
-    specialty: "Senior Cardiologist",
-    image: omar,
-    date: "Wednesday, July 22",
-    shortDate: "22",
-    month: "JUL",
-    time: "10:30 AM",
-    location: "New Cairo Medical Center",
-    type: "In-clinic visit",
-    status: "Upcoming",
-    fee: "350 EGP",
-    note: "Bring your latest ECG and current medication list.",
-  },
-  {
-    id: "HS-260728-118",
-    doctor: "Dr. Layla Mansour",
-    specialty: "Consultant Pediatrics",
-    image: layla,
-    date: "Tuesday, July 28",
-    shortDate: "28",
-    month: "JUL",
-    time: "04:00 PM",
-    location: "HealthSync video room",
-    type: "Video consultation",
-    status: "Upcoming",
-    fee: "300 EGP",
-    note: "The private call link will be available 15 minutes before your visit.",
-  },
-  {
-    id: "HS-260611-209",
-    doctor: "Dr. Youssef Zaki",
-    specialty: "Neurology Specialist",
-    image: youssef,
-    date: "Thursday, June 11",
-    shortDate: "11",
-    month: "JUN",
-    time: "01:15 PM",
-    location: "Smouha Care Clinic",
-    type: "In-clinic visit",
-    status: "Completed",
-    fee: "450 EGP",
-    note: "Follow-up recommended in three months.",
-  },
-  {
-    id: "HS-260519-087",
-    doctor: "Dr. Hana Selim",
-    specialty: "Dermatology & Laser",
-    image: hana,
-    date: "Tuesday, May 19",
-    shortDate: "19",
-    month: "MAY",
-    time: "11:00 AM",
-    location: "Heliopolis Skin Clinic",
-    type: "In-clinic visit",
-    status: "Completed",
-    fee: "400 EGP",
-    note: "Prescription and care instructions are available in your records.",
-  },
-  {
-    id: "HS-260406-052",
-    doctor: "Dr. Khaled Nour",
-    specialty: "Eye Care Consultant",
-    image: khaled,
-    date: "Monday, April 6",
-    shortDate: "06",
-    month: "APR",
-    time: "06:30 PM",
-    location: "Sheikh Zayed Eye Center",
-    type: "In-clinic visit",
-    status: "Cancelled",
-    fee: "350 EGP",
-    note: "This booking was cancelled by you.",
-  },
-];
+const FILTERS = ["All", "Upcoming", "Completed", "Cancelled"];
 
-const filters = ["All", "Upcoming", "Completed", "Cancelled"];
-
-const statusStyles = {
+const STATUS_STYLES = {
   Upcoming:
     "bg-brand/10 text-brand dark:bg-brand-accent/10 dark:text-brand-accent",
-  Completed:
-    "bg-emerald-100 text-emerald-700 dark:bg-sky-400/10 dark:text-sky-300",
-  Cancelled:
-    "bg-red-50 text-red-600 dark:bg-red-400/10 dark:text-red-300",
+  Completed: "bg-emerald-100 text-emerald-700",
+  Cancelled: "bg-red-50 text-red-600",
 };
 
-function readBookings() {
-  try {
-    const storedBookings = window.localStorage.getItem(BOOKING_STORAGE_KEY);
-    const parsedBookings = storedBookings ? JSON.parse(storedBookings) : null;
-    return Array.isArray(parsedBookings) ? parsedBookings : sampleBookings;
-  } catch {
-    return sampleBookings;
-  }
+function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
+        <h3 className="text-lg font-bold text-ink">Leave a review</h3>
+        <p className="mt-1 text-sm text-body">
+          How was your visit with {appointment?.doctor?.name}?
+        </p>
+
+        <div className="mt-4 flex items-center justify-center gap-1">
+          {Array.from({ length: 5 }, (_, i) => {
+            const value = i + 1;
+            const active = value <= rating;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setRating(value)}
+                className="p-1"
+                aria-label={`${value} stars`}
+              >
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill={active ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className={active ? "text-brand" : "text-line"}
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+            );
+          })}
+        </div>
+
+        <textarea
+          rows={4}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Share your experience (optional)"
+          className="mt-4 w-full resize-none rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand"
+        />
+
+        {error ? (
+          <p className="mt-3 text-xs text-red-600">{error}</p>
+        ) : null}
+
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-3 py-2 text-xs font-semibold text-body transition hover:bg-surface"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => onSubmit({ rating, comment: comment.trim() })}
+            className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+          >
+            {isPending ? "Submitting…" : "Submit review"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Bookings() {
+  const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [activeFilter, setActiveFilter] = useState("All");
-  const [expandedBooking, setExpandedBooking] = useState(null);
-  const [pendingCancellation, setPendingCancellation] = useState(null);
-  const [bookings, setBookings] = useState(readBookings);
+  const [expandedId, setExpandedId] = useState(null);
+  const [pendingCancelId, setPendingCancelId] = useState(null);
+  const [reviewingId, setReviewingId] = useState(null);
+  const [cancelError, setCancelError] = useState("");
+  const [reviewError, setReviewError] = useState("");
 
-  const visibleBookings =
+  const appointmentsQuery = useQuery({
+    queryKey: ["my-appointments"],
+    queryFn: () => listMyAppointments({ pageSize: 50 }),
+    enabled: isAuthenticated,
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: cancelAppointment,
+    onSuccess: () => {
+      setCancelError("");
+      setPendingCancelId(null);
+      queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+    },
+    onError: (err) => {
+      setCancelError(err?.message || "Failed to cancel the appointment.");
+    },
+  });
+
+  const reviewMutation = useMutation({
+    mutationFn: ({ id, payload }) => reviewAppointment(id, payload),
+    onSuccess: () => {
+      setReviewingId(null);
+      setReviewError("");
+      queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+    },
+    onError: (err) => {
+      setReviewError(err?.message || "Failed to submit the review.");
+    },
+  });
+
+  const appointments = appointmentsQuery.data?.appointments ?? [];
+
+  const enriched = useMemo(
+    () =>
+      appointments.map((a) => {
+        const status = mapAppointmentStatus(a.status);
+        const bookingDate = formatBookingDate(a.scheduledAt);
+        return {
+          ...a,
+          displayStatus: status,
+          rawStatus: a.status,
+          ...bookingDate,
+        };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [appointmentsQuery.data],
+  );
+
+  const visible =
     activeFilter === "All"
-      ? bookings
-      : bookings.filter((booking) => booking.status === activeFilter);
+      ? enriched
+      : enriched.filter((b) => b.displayStatus === activeFilter);
 
-  const counts = bookings.reduce(
-    (totals, booking) => {
-      totals.All += 1;
-      totals[booking.status] += 1;
-      return totals;
+  const counts = enriched.reduce(
+    (acc, b) => {
+      acc.All += 1;
+      acc[b.displayStatus] = (acc[b.displayStatus] || 0) + 1;
+      return acc;
     },
     { All: 0, Upcoming: 0, Completed: 0, Cancelled: 0 },
   );
 
-  const nextBooking = bookings.find((booking) => booking.status === "Upcoming");
+  const nextBooking = enriched.find((b) =>
+    isUpcomingStatus(b.rawStatus),
+  );
 
-  const cancelBooking = (bookingId) => {
-    setBookings((currentBookings) => {
-      const updatedBookings = currentBookings.map((booking) =>
-        booking.id === bookingId
-          ? {
-              ...booking,
-              status: "Cancelled",
-              note: "This booking was cancelled by you.",
-            }
-          : booking,
-      );
+  if (authLoading || (isAuthenticated && appointmentsQuery.isLoading)) {
+    return <Loader />;
+  }
 
-      window.localStorage.setItem(
-        BOOKING_STORAGE_KEY,
-        JSON.stringify(updatedBookings),
-      );
-      return updatedBookings;
-    });
-    setPendingCancellation(null);
+  if (!isAuthenticated) {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center bg-page px-6">
+        <div className="w-full max-w-md rounded-2xl border border-line/30 bg-card p-8 text-center shadow-sm">
+          <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
+            <CalendarIcon className="size-6" />
+          </span>
+          <h2 className="text-2xl font-bold text-ink">Sign in to view bookings</h2>
+          <p className="mt-2 text-sm text-body">
+            Your appointments live in your account. Sign in to see them and
+            manage upcoming visits.
+          </p>
+          <div className="mt-5 flex justify-center gap-3">
+            <Link
+              to="/login"
+              state={{ from: "/bookings" }}
+              className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/register"
+              className="rounded-xl border border-line bg-card px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gray-50"
+            >
+              Create account
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const handleCancel = (id) => {
+    setCancelError("");
+    cancelMutation.mutate(id);
   };
+
+  const submittingReviewId = reviewMutation.isPending
+    ? reviewMutation.variables?.id
+    : null;
 
   return (
     <main className="min-h-[calc(100vh-5rem)] bg-page">
@@ -211,7 +287,7 @@ function Bookings() {
                 </span>
                 <div>
                   <p className="text-xl font-extrabold leading-none text-ink">
-                    {counts.Upcoming}
+                    {counts.Upcoming || 0}
                   </p>
                   <p className="mt-1 text-xs font-medium text-body">Upcoming</p>
                 </div>
@@ -261,19 +337,21 @@ function Bookings() {
 
                   <div className="mt-6 flex items-center gap-4">
                     <div className="size-16 shrink-0 overflow-hidden rounded-full border-2 border-brand-accent/60 bg-white/10 p-0.5">
-                      <img
-                        src={nextBooking.image}
+                      <ImageOrFallback
+                        src={nextBooking.doctor?.imageUrl}
+                        name={nextBooking.doctor?.name}
                         alt=""
                         className="size-full rounded-full object-cover"
+                        fallbackClassName="size-full rounded-full"
                       />
                     </div>
                     <div className="min-w-0">
                       <h2 className="truncate text-xl font-bold text-white">
-                        {nextBooking.doctor}
+                        {nextBooking.doctor?.name || "Doctor"}
                       </h2>
                       <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-brand-mint">
                         <StethoscopeIcon />
-                        {nextBooking.specialty}
+                        {nextBooking.doctor?.category?.name || "Specialist"}
                       </p>
                     </div>
                   </div>
@@ -288,35 +366,31 @@ function Bookings() {
                       Time
                     </p>
                     <p className="mt-1 text-sm font-bold text-white">
-                      {nextBooking.time}
+                      {formatTime(nextBooking.scheduledAt)}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
                     <span className="text-brand-mint">
-                      {nextBooking.type === "Video consultation" ? (
-                        <VideoIcon />
-                      ) : (
-                        <MapPinIcon className="size-5" />
-                      )}
+                      <StethoscopeIcon />
                     </span>
                     <p className="mt-3 text-[10px] font-bold tracking-[0.1em] text-white/55 uppercase">
                       Visit type
                     </p>
                     <p className="mt-1 truncate text-sm font-bold text-white">
-                      {nextBooking.type}
+                      Clinic visit
                     </p>
                   </div>
 
-                  <a
-                    href={"#" + nextBooking.id}
-                    onClick={() => setExpandedBooking(nextBooking.id)}
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(nextBooking.id)}
                     className="group col-span-2 flex min-h-12 items-center justify-between rounded-2xl bg-booking-hero-action px-5 text-sm font-extrabold text-booking-hero-action-text shadow-lg transition hover:bg-booking-hero-action-hover"
                   >
                     View appointment details
                     <span className="flex size-8 items-center justify-center rounded-full bg-brand-dark/10 dark:bg-black/15">
                       <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
                     </span>
-                  </a>
+                  </button>
                 </div>
               </div>
 
@@ -342,7 +416,8 @@ function Bookings() {
             </p>
             <h2 className="mt-2 text-2xl font-bold text-ink">My bookings</h2>
             <p className="mt-1 text-sm text-body">
-              {counts.All} bookings across your complete care journey
+              {counts.All} booking{counts.All === 1 ? "" : "s"} across your
+              complete care journey
             </p>
           </div>
 
@@ -350,9 +425,8 @@ function Bookings() {
             className="flex max-w-full gap-2 overflow-x-auto rounded-2xl bg-surface p-1.5"
             aria-label="Filter bookings by status"
           >
-            {filters.map((filter) => {
+            {FILTERS.map((filter) => {
               const isActive = activeFilter === filter;
-
               return (
                 <button
                   key={filter}
@@ -373,7 +447,7 @@ function Bookings() {
                         : "bg-line/20 text-muted"
                     }`}
                   >
-                    {counts[filter]}
+                    {counts[filter] || 0}
                   </span>
                 </button>
               );
@@ -381,11 +455,19 @@ function Bookings() {
           </div>
         </div>
 
-        {visibleBookings.length > 0 ? (
+        {appointmentsQuery.isError ? (
+          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {appointmentsQuery.error?.message || "Failed to load bookings."}
+          </div>
+        ) : null}
+
+        {visible.length > 0 ? (
           <div className="mt-8 grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleBookings.map((booking) => {
-              const isExpanded = expandedBooking === booking.id;
-              const isUpcoming = booking.status === "Upcoming";
+            {visible.map((booking) => {
+              const isExpanded = expandedId === booking.id;
+              const isUpcoming = isUpcomingStatus(booking.rawStatus);
+              const isCompleted = isCompletedStatus(booking.rawStatus);
+              const isCancelled = isCancelledStatus(booking.rawStatus);
 
               return (
                 <article
@@ -396,27 +478,30 @@ function Bookings() {
                   <div className="compact-booking-body">
                     <div className="flex gap-3">
                       <div className="h-[68px] w-[58px] shrink-0 overflow-hidden rounded-xl border border-booking-line bg-booking-raised">
-                        <img
-                          src={booking.image}
+                        <ImageOrFallback
+                          src={booking.doctor?.imageUrl}
+                          name={booking.doctor?.name}
                           alt=""
                           className="size-full object-cover"
+                          fallbackClassName="size-full"
                         />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-base font-bold text-booking-text">
-                          {booking.doctor}
+                          {booking.doctor?.name || "Doctor"}
                         </h3>
                         <p className="mt-0.5 truncate text-xs text-booking-muted">
-                          {booking.specialty}
+                          {booking.doctor?.category?.name || "Specialist"}
                         </p>
                         <div
                           className={
                             "mt-2 flex items-center gap-2 rounded-lg px-3 py-1.5 text-[10px] font-bold " +
-                            statusStyles[booking.status]
+                            (STATUS_STYLES[booking.displayStatus] ||
+                              STATUS_STYLES.Upcoming)
                           }
                         >
                           <span className="size-1.5 rounded-full bg-current" />
-                          {booking.status}
+                          {booking.displayStatus}
                         </div>
                       </div>
                     </div>
@@ -432,43 +517,31 @@ function Bookings() {
                       </div>
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-brand dark:text-brand-accent">
-                          <MapPinIcon />
+                          <StethoscopeIcon />
                         </span>
-                        <span className="truncate" title={booking.location}>
-                          {booking.location}
+                        <span className="truncate">
+                          Clinic visit
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="shrink-0 text-brand dark:text-brand-accent">
                           <ClockIcon />
                         </span>
-                        {booking.time}
+                        {formatTime(booking.scheduledAt)}
                       </div>
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-brand dark:text-brand-accent">
-                          {booking.type === "Video consultation" ? (
-                            <VideoIcon />
-                          ) : (
-                            <StethoscopeIcon />
-                          )}
+                          <BadgeCheckIcon />
                         </span>
-                        <span className="truncate">{booking.type}</span>
+                        <span className="truncate">#{booking.id.slice(-8)}</span>
                       </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-booking-line pt-4">
-                      <div>
-                        <p className="text-[9px] font-bold tracking-[0.1em] text-booking-muted uppercase">
-                          Consultation
-                        </p>
-                        <p className="mt-1 text-sm font-extrabold text-booking-text">
-                          {booking.fee}
-                        </p>
-                      </div>
+                    <div className="mt-5 flex items-center justify-end border-t border-booking-line pt-4">
                       <button
                         type="button"
                         onClick={() =>
-                          setExpandedBooking(isExpanded ? null : booking.id)
+                          setExpandedId(isExpanded ? null : booking.id)
                         }
                         aria-expanded={isExpanded}
                         className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-brand transition hover:bg-booking-raised dark:text-brand-accent"
@@ -491,32 +564,64 @@ function Bookings() {
                           <p className="text-[9px] font-bold tracking-[0.1em] text-booking-muted uppercase">
                             Booking reference
                           </p>
-                          <p className="mt-1 text-xs font-semibold text-booking-text">
+                          <p className="mt-1 break-all text-xs font-semibold text-booking-text">
                             #{booking.id}
                           </p>
                         </div>
                         {isUpcoming ? (
                           <Link
-                            to="/doctors"
+                            to={`/doctors/${booking.doctor?.id}`}
                             className="rounded-lg border border-booking-line px-3 py-2 text-xs font-bold text-brand transition hover:border-brand/30 hover:bg-booking dark:text-brand-accent dark:hover:border-brand-accent/40"
                           >
-                            Reschedule
+                            Book again
                           </Link>
                         ) : null}
                       </div>
-                      <p className="mt-4 text-xs leading-5 text-booking-muted">
-                        {booking.note}
-                      </p>
-                      {isUpcoming && pendingCancellation !== booking.id ? (
-                        <button
-                          type="button"
-                          onClick={() => setPendingCancellation(booking.id)}
-                          className="mt-4 text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline dark:text-red-300 dark:hover:text-red-200"
-                        >
-                          Cancel booking
-                        </button>
+
+                      {booking.patientNotes ? (
+                        <p className="mt-4 whitespace-pre-line text-xs leading-5 text-booking-muted">
+                          {booking.patientNotes}
+                        </p>
                       ) : null}
-                      {pendingCancellation === booking.id ? (
+
+                      {isCancelled && booking.cancelledAt ? (
+                        <p className="mt-4 text-xs text-booking-muted">
+                          Cancelled {formatRelative(booking.cancelledAt)}
+                          {booking.cancelledBy
+                            ? ` by ${booking.cancelledBy.toLowerCase()}`
+                            : ""}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        {isUpcoming && pendingCancelId !== booking.id ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCancelError("");
+                              setPendingCancelId(booking.id);
+                            }}
+                            className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline dark:text-red-300 dark:hover:text-red-200"
+                          >
+                            Cancel booking
+                          </button>
+                        ) : null}
+
+                        {isCompleted ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReviewError("");
+                              setReviewingId(booking.id);
+                            }}
+                            className="rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-dark"
+                          >
+                            Leave a review
+                          </button>
+                        ) : null}
+                      </div>
+
+                      {pendingCancelId === booking.id ? (
                         <div
                           className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-3"
                           role="alert"
@@ -524,20 +629,28 @@ function Bookings() {
                           <p className="text-xs font-semibold text-red-700 dark:text-red-200">
                             Are you sure you want to cancel this appointment?
                           </p>
+                          {cancelError ? (
+                            <p className="mt-2 text-xs text-red-700">
+                              {cancelError}
+                            </p>
+                          ) : null}
                           <div className="mt-3 flex items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => setPendingCancellation(null)}
+                              onClick={() => setPendingCancelId(null)}
                               className="rounded-lg px-3 py-2 text-xs font-semibold text-booking-muted transition hover:bg-booking"
                             >
                               Keep
                             </button>
                             <button
                               type="button"
-                              onClick={() => cancelBooking(booking.id)}
-                              className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-600"
+                              disabled={cancelMutation.isPending}
+                              onClick={() => handleCancel(booking.id)}
+                              className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-600 disabled:opacity-60"
                             >
-                              Yes, cancel
+                              {cancelMutation.isPending
+                                ? "Cancelling…"
+                                : "Yes, cancel"}
                             </button>
                           </div>
                         </div>
@@ -585,6 +698,34 @@ function Bookings() {
           </Link>
         </div>
       </section>
+
+      {reviewingId
+        ? (() => {
+            const appt = enriched.find((a) => a.id === reviewingId);
+            if (!appt) return null;
+            return (
+              <ReviewModal
+                appointment={appt}
+                onClose={() => {
+                  setReviewingId(null);
+                  setReviewError("");
+                }}
+                onSubmit={(payload) => {
+                  setReviewError("");
+                  reviewMutation.mutate({
+                    id: appt.id,
+                    payload: {
+                      rating: payload.rating,
+                      comment: payload.comment || undefined,
+                    },
+                  });
+                }}
+                isPending={submittingReviewId === appt.id}
+                error={reviewError}
+              />
+            );
+          })()
+        : null}
     </main>
   );
 }

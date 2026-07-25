@@ -2,23 +2,38 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import { forgotPasswordSchema } from "../schemas/forgotPasswordSchema";
+import { forgetPassword } from "../api/authApi";
 import { MailIcon, LockIcon, ArrowLeftIcon } from "../../../components/icons";
 
 const ForgotPasswordForm = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
-    setSubmitted(true);
+  const mutation = useMutation({
+    mutationFn: forgetPassword,
+    onSuccess: () => setSubmitted(true),
+    onError: (err) => {
+      if (err?.statusCode === 429) {
+        setServerError("Too many attempts. Please try again in a few minutes.");
+      } else {
+        setSubmitted(true);
+      }
+    },
+  });
+
+  const onSubmit = (values) => {
+    setServerError("");
+    mutation.mutate(values);
   };
 
   return (
@@ -28,9 +43,7 @@ const ForgotPasswordForm = () => {
           <span className="flex size-14 items-center justify-center rounded-full bg-brand/10 text-brand">
             <LockIcon />
           </span>
-          <h1 className="pt-2 text-3xl font-bold text-ink">
-            Forgot Password?
-          </h1>
+          <h1 className="pt-2 text-3xl font-bold text-ink">Forgot Password?</h1>
           <p className="text-sm text-body">
             {
               "No worries, enter your email and we'll send you a link to reset your password."
@@ -55,6 +68,7 @@ const ForgotPasswordForm = () => {
           <form
             className="mt-8 flex flex-col gap-6"
             onSubmit={handleSubmit(onSubmit)}
+            noValidate
           >
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-body">
@@ -81,12 +95,21 @@ const ForgotPasswordForm = () => {
               )}
             </div>
 
+            {serverError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              >
+                {serverError}
+              </p>
+            ) : null}
+
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:opacity-60"
+              disabled={mutation.isPending}
+              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? "Sending..." : "Send Reset Link"}
+              {mutation.isPending ? "Sending..." : "Send Reset Link"}
             </button>
 
             <Link

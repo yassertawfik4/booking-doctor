@@ -1,122 +1,193 @@
-import { useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BadgeCheckIcon,
   CalendarIcon,
-  ClockIcon,
-  MapPinIcon,
-  PhoneIcon,
-  ShieldCheckIcon,
+  InfoIcon,
   StarFillIcon,
+  StarOutlineIcon,
   StethoscopeIcon,
+  ShieldCheckIcon,
 } from "../../../components/icons";
-import { BOOKING_STORAGE_KEY } from "../../bookings/data/storage";
-import { getDoctorById, getServicesForSpecialty } from "../data/doctors";
+import {
+  getDoctor,
+  listDoctorReviews,
+  listDoctorSlots,
+} from "../api/doctorsApi";
+import { bookAppointment } from "../../bookings/api/bookingsApi";
+import { useAuth } from "../../auth/hooks/useAuth.js";
+import Loader from "../../../components/ui/Loader";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import {
+  formatDateLong,
+  formatPrice,
+  formatRelative,
+  formatTime,
+  discountLabel,
+  getStartOfDayKey,
+} from "../../../lib/format";
 
-const appointmentDays = [
-  { label: "Today", day: "19", weekday: "Sunday", month: "July", shortMonth: "JUL" },
-  { label: "Mon", day: "20", weekday: "Monday", month: "July", shortMonth: "JUL" },
-  { label: "Tue", day: "21", weekday: "Tuesday", month: "July", shortMonth: "JUL" },
-  { label: "Wed", day: "22", weekday: "Wednesday", month: "July", shortMonth: "JUL" },
-];
+function groupSlotsByDay(slots) {
+  const groups = new Map();
+  for (const slot of slots) {
+    const key = getStartOfDayKey(slot.startsAt);
+    if (!groups.has(key)) {
+      const d = new Date(slot.startsAt);
+      groups.set(key, {
+        key,
+        date: d,
+        label: d.toLocaleDateString("en-US", { weekday: "short" }),
+        day: d.getDate(),
+        weekday: d.toLocaleDateString("en-US", { weekday: "long" }),
+        month: d.toLocaleDateString("en-US", { month: "long" }),
+        shortMonth: d.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
+        slots: [],
+      });
+    }
+    groups.get(key).slots.push(slot);
+  }
+  return Array.from(groups.values()).sort(
+    (a, b) => a.date.getTime() - b.date.getTime(),
+  );
+}
 
 function DoctorDetails() {
   const { doctorId } = useParams();
-  const doctor = getDoctorById(doctorId);
-  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const [selectedService, setSelectedService] = useState(null);
-  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
 
-  if (!doctor) {
-    return <Navigate to="/doctors" replace />;
+  const [selectedDayKey, setSelectedDayKey] = useState(null);
+  const [selectedSlotId, setSelectedSlotId] = useState(null);
+  const [selectedServiceId, setSelectedServiceId] = useState(null);
+  const [patientNotes, setPatientNotes] = useState("");
+  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [serverError, setServerError] = useState("");
+
+  const doctorQuery = useQuery({
+    queryKey: ["doctor", doctorId],
+    queryFn: () => getDoctor(doctorId),
+    enabled: !!doctorId,
+  });
+
+  const slotsQuery = useQuery({
+    queryKey: ["doctor", doctorId, "slots"],
+    queryFn: () => listDoctorSlots(doctorId),
+    enabled: !!doctorId,
+  });
+
+  const reviewsQuery = useQuery({
+    queryKey: ["doctor", doctorId, "reviews"],
+    queryFn: () => listDoctorReviews(doctorId, { pageSize: 5 }),
+    enabled: !!doctorId,
+  });
+
+  const dayGroups = useMemo(
+    () => groupSlotsByDay(slotsQuery.data ?? []),
+    [slotsQuery.data],
+  );
+
+  const activeDay =
+    dayGroups.find((g) => g.key === selectedDayKey) ?? dayGroups[0] ?? null;
+
+  const selectedSlot = useMemo(() => {
+    if (!activeDay || !selectedSlotId) return null;
+    return activeDay.slots.find((s) => s.id === selectedSlotId) ?? null;
+  }, [activeDay, selectedSlotId]);
+
+  const selectedService = useMemo(() => {
+    if (!doctorQuery.data || !selectedServiceId) return null;
+    return (
+      doctorQuery.data.services?.find((s) => s.id === selectedServiceId) ??
+      null
+    );
+  }, [doctorQuery.data, selectedServiceId]);
+
+  const bookMutation = useMutation({
+    mutationFn: bookAppointment,
+    onSuccess: () => {
+      setBookingConfirmed(true);
+      setServerError("");
+      queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+      queryClient.invalidateQueries({
+        queryKey: ["doctor", doctorId, "slots"],
+      });
+    },
+    onError: (err) => {
+      if (err?.isConflict()) {
+        setServerError(
+          "This slot was just taken. Please pick another time.",
+        );
+        queryClient.invalidateQueries({
+          queryKey: ["doctor", doctorId, "slots"],
+        });
+      } else if (err?.isUnauthorized()) {
+        navigate("/login", { state: { from: `/doctors/${doctorId}` } });
+      } else {
+        setServerError(err?.message || "Could not confirm your booking.");
+      }
+    },
+  });
+
+  if (doctorQuery.isLoading || slotsQuery.isLoading) {
+    return <Loader />;
   }
 
-  const selectedDay = appointmentDays[selectedDayIndex];
-  const services = getServicesForSpecialty(doctor.specialty);
+  if (doctorQuery.isError) {
+    if (doctorQuery.error?.isNotFound()) {
+      return <Navigate to="/doctors" replace />;
+    }
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-page px-6">
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {doctorQuery.error?.message || "Failed to load doctor."}
+        </div>
+      </main>
+    );
+  }
 
-  const chooseDay = (index) => {
-    setSelectedDayIndex(index);
-    setSelectedSlot(null);
-    setBookingConfirmed(false);
-  };
+  const doctor = doctorQuery.data;
+  const services = doctor?.services ?? [];
+  const reviews = reviewsQuery.data?.reviews ?? [];
+  const averageRating = reviewsQuery.data?.averageRating ?? null;
+  const reviewCount = reviewsQuery.data?.total ?? 0;
 
   const chooseSlot = (slot) => {
-    setSelectedSlot(slot);
+    setSelectedSlotId(slot.id);
     setBookingConfirmed(false);
+    setServerError("");
+  };
+
+  const chooseDay = (key) => {
+    setSelectedDayKey(key);
+    setSelectedSlotId(null);
+    setBookingConfirmed(false);
+    setServerError("");
   };
 
   const chooseService = (service) => {
-    setSelectedService(service);
+    setSelectedServiceId(service?.id ?? null);
     setBookingConfirmed(false);
   };
 
   const confirmBooking = () => {
-    if (!selectedSlot) {
+    if (!selectedSlot) return;
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: `/doctors/${doctorId}` } });
       return;
     }
-
-    const newBooking = {
-      id:
-        (
-          "HS-" +
-          doctor.id +
-          "-" +
-          selectedDay.shortMonth +
-          selectedDay.day +
-          "-" +
-          selectedSlot
-        )
-          .replaceAll(":", "")
-          .replaceAll(" ", "")
-          .toUpperCase(),
-      doctor: doctor.name,
-      specialty: doctor.specialty,
-      image: doctor.image,
-      date:
-        selectedDay.weekday +
-        ", " +
-        selectedDay.month +
-        " " +
-        selectedDay.day,
-      shortDate: selectedDay.day,
-      month: selectedDay.shortMonth,
-      time: selectedSlot,
-      location: doctor.address,
-      type: "In-clinic visit",
-      status: "Upcoming",
-      fee: selectedService ? selectedService.offerPrice : doctor.fee,
-      note: selectedService
-        ? selectedService.name +
-          " offer selected. Please arrive 15 minutes early."
-        : "Your appointment is confirmed. Please arrive 15 minutes early.",
-    };
-
-    try {
-      const storedValue = window.localStorage.getItem(BOOKING_STORAGE_KEY);
-      const storedBookings = storedValue ? JSON.parse(storedValue) : [];
-      const currentBookings = Array.isArray(storedBookings)
-        ? storedBookings
-        : [];
-
-      window.localStorage.setItem(
-        BOOKING_STORAGE_KEY,
-        JSON.stringify([newBooking, ...currentBookings]),
-      );
-    } catch {
-      // The confirmation still works in memory when storage is unavailable.
-    }
-
-    setBookingConfirmed(true);
+    setServerError("");
+    const notes = [
+      selectedService?.name ? `Service: ${selectedService.name}` : null,
+      patientNotes.trim() || null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    bookMutation.mutate({ slotId: selectedSlot.id, patientNotes: notes });
   };
-
-  const stats = [
-    { value: doctor.experience, label: "Experience" },
-    { value: doctor.patients, label: "Patients" },
-    { value: doctor.reviews, label: "Reviews" },
-  ];
 
   return (
     <main className="min-h-screen bg-page">
@@ -132,61 +203,49 @@ function DoctorDetails() {
 
           <div className="mt-7 grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-stretch">
             <div className="relative min-h-[24rem] overflow-hidden rounded-[2rem] bg-card shadow-[0_20px_45px_-18px_rgba(0,107,86,0.24)]">
-              <img
-                src={doctor.image}
+              <ImageOrFallback
+                src={doctor.imageUrl}
+                name={doctor.name}
                 alt={doctor.name}
                 className="absolute inset-0 size-full object-cover object-top"
+                fallbackClassName="absolute inset-0 size-full"
               />
               <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/70 to-transparent" />
               <span className="absolute top-5 left-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/80 px-3 py-2 text-xs font-bold text-brand shadow-lg backdrop-blur-md dark:bg-black/45 dark:text-brand-accent">
                 <BadgeCheckIcon />
                 Verified specialist
               </span>
-              <div className="absolute right-5 bottom-5 left-5 flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-black/35 p-4 text-white backdrop-blur-md">
-                <div>
-                  <p className="text-xs text-white/65">Consultation fee</p>
-                  <p className="mt-1 text-xl font-extrabold">{doctor.fee}</p>
+              {averageRating !== null ? (
+                <div className="absolute right-5 bottom-5 left-5 flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-black/35 p-4 text-white backdrop-blur-md">
+                  <div>
+                    <p className="text-xs text-white/65">
+                      {doctor.category?.name}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold">
+                      Book your next visit
+                    </p>
+                  </div>
+                  <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-sm font-bold">
+                    <StarFillIcon />
+                    {Number(averageRating).toFixed(1)}
+                  </span>
                 </div>
-                <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-sm font-bold">
-                  <StarFillIcon />
-                  {doctor.rating}
-                </span>
-              </div>
+              ) : null}
             </div>
 
             <div className="flex flex-col justify-center">
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand/15 bg-brand/10 px-4 py-2 text-xs font-bold tracking-[0.08em] text-brand uppercase">
                 <StethoscopeIcon />
-                {doctor.specialty}
+                {doctor.category?.name || "Specialist"}
               </span>
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
                 {doctor.name}
               </h1>
-              <p className="mt-3 flex items-center gap-2 text-base text-body">
-                <MapPinIcon />
-                {doctor.location}
-              </p>
-
-              <div className="mt-7 grid grid-cols-3 gap-3">
-                {stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-2xl border border-line/25 bg-card p-4 shadow-sm"
-                  >
-                    <p className="text-lg font-extrabold text-ink sm:text-xl">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 text-[11px] font-medium text-muted">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
 
               <div className="mt-7">
                 <h2 className="text-lg font-bold text-ink">About Doctor</h2>
                 <p className="mt-3 max-w-3xl text-sm leading-7 text-body">
-                  {doctor.about}
+                  {doctor.bio || "This specialist has not added a bio yet."}
                 </p>
               </div>
             </div>
@@ -199,165 +258,148 @@ function DoctorDetails() {
           <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
-                <ClockIcon />
+                <StethoscopeIcon />
               </span>
               <div>
                 <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
-                  Availability
+                  Clinic services
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-ink">Working Hours</h2>
+                <h2 className="mt-1 text-xl font-bold text-ink">
+                  Services &amp; Offers
+                </h2>
               </div>
             </div>
-            <div className="mt-6 grid gap-4 rounded-2xl bg-surface p-5 sm:grid-cols-2">
-              <div className="flex items-center gap-3">
-                <span className="text-brand">
-                  <CalendarIcon />
-                </span>
-                <div>
-                  <p className="text-[11px] font-medium text-muted">Days</p>
-                  <p className="mt-1 text-sm font-bold text-ink">
-                    {doctor.workingDays}
-                  </p>
-                </div>
+
+            {services.length === 0 ? (
+              <p className="mt-6 text-sm text-body">
+                This doctor has no listed services yet.
+              </p>
+            ) : (
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {services.map((service) => {
+                  const isSelected = selectedServiceId === service.id;
+                  const hasDiscount =
+                    typeof service.discountPercent === "number" &&
+                    service.discountPercent > 0;
+
+                  return (
+                    <button
+                      key={service.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => chooseService(service)}
+                      className={
+                        "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 " +
+                        (isSelected
+                          ? "border-brand bg-brand/5 shadow-md shadow-brand/10 ring-1 ring-brand/15"
+                          : "border-line/25 bg-page hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-lg")
+                      }
+                    >
+                      {hasDiscount ? (
+                        <span
+                          className={
+                            "absolute top-4 right-4 rounded-full px-2.5 py-1 text-[9px] font-extrabold tracking-[0.06em] uppercase " +
+                            (isSelected
+                              ? "bg-brand text-white"
+                              : "bg-brand/10 text-brand")
+                          }
+                        >
+                          {discountLabel(service.discountPercent)}
+                        </span>
+                      ) : null}
+
+                      <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-105">
+                        <BadgeCheckIcon />
+                      </span>
+                      <h3 className="mt-4 pr-20 text-base font-bold text-ink">
+                        {service.name}
+                      </h3>
+
+                      <div className="mt-5 flex items-end justify-between gap-4 border-t border-line/20 pt-4">
+                        <div>
+                          {hasDiscount && service.price ? (
+                            <p className="text-[10px] text-muted line-through">
+                              {formatPrice(service.price)}
+                            </p>
+                          ) : null}
+                          <p className="mt-0.5 text-lg font-extrabold text-brand">
+                            {formatPrice(
+                              service.finalPrice ?? service.price,
+                            )}
+                          </p>
+                        </div>
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
+                          {isSelected ? "Selected" : "Select offer"}
+                          <ArrowRightIcon />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-brand">
-                  <ClockIcon />
-                </span>
-                <div>
-                  <p className="text-[11px] font-medium text-muted">Hours</p>
-                  <p className="mt-1 text-sm font-bold text-ink">
-                    {doctor.workingHours}
-                  </p>
-                </div>
-              </div>
-            </div>
+            )}
           </article>
 
           <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
-                <MapPinIcon className="size-5" />
+                <StarFillIcon />
               </span>
               <div>
                 <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
-                  Get in touch
+                  Patient reviews
                 </p>
                 <h2 className="mt-1 text-xl font-bold text-ink">
-                  Contact &amp; Location
+                  {averageRating !== null
+                    ? `${Number(averageRating).toFixed(1)} out of 5 • ${reviewCount} review${reviewCount === 1 ? "" : "s"}`
+                    : "No reviews yet"}
                 </h2>
               </div>
             </div>
 
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-2xl border border-line/20 p-5">
-                <span className="mt-0.5 text-brand">
-                  <MapPinIcon className="size-5" />
-                </span>
-                <div>
-                  <p className="text-[11px] font-medium text-muted">
-                    Clinic Address
-                  </p>
-                  <p className="mt-1 text-sm leading-6 font-semibold text-ink">
-                    {doctor.address}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-2xl border border-line/20 p-5">
-                <span className="mt-0.5 text-brand">
-                  <PhoneIcon />
-                </span>
-                <div>
-                  <p className="text-[11px] font-medium text-muted">
-                    Phone Number
-                  </p>
-                  <a
-                    href={"tel:" + doctor.phoneHref}
-                    className="mt-1 inline-block text-sm font-semibold text-ink underline decoration-brand/40 underline-offset-4 transition hover:text-brand"
-                  >
-                    {doctor.phone}
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
-                  <StethoscopeIcon />
-                </span>
-                <div>
-                  <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
-                    Clinic services
-                  </p>
-                  <h2 className="mt-1 text-xl font-bold text-ink">
-                    Services &amp; Offers
-                  </h2>
-                </div>
-              </div>
-              <p className="text-xs text-muted">
-                Select an offer to include it in your booking
+            {reviews.length === 0 ? (
+              <p className="mt-6 text-sm text-body">
+                Be the first to leave a review after your visit.
               </p>
-            </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {services.map((service) => {
-                const isSelected = selectedService?.name === service.name;
-
-                return (
-                  <button
-                    key={service.name}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => chooseService(service)}
-                    className={
-                      "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 " +
-                      (isSelected
-                        ? "border-brand bg-brand/5 shadow-md shadow-brand/10 ring-1 ring-brand/15"
-                        : "border-line/25 bg-page hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-lg")
-                    }
+            ) : (
+              <ul className="mt-6 space-y-4">
+                {reviews.map((review) => (
+                  <li
+                    key={review.id}
+                    className="rounded-2xl border border-line/20 p-4"
                   >
-                    <span
-                      className={
-                        "absolute top-4 right-4 rounded-full px-2.5 py-1 text-[9px] font-extrabold tracking-[0.06em] uppercase " +
-                        (isSelected
-                          ? "bg-brand text-white"
-                          : "bg-brand/10 text-brand")
-                      }
-                    >
-                      {service.offer}
-                    </span>
-
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-105">
-                      <BadgeCheckIcon />
-                    </span>
-                    <h3 className="mt-4 pr-20 text-base font-bold text-ink">
-                      {service.name}
-                    </h3>
-                    <p className="mt-2 min-h-10 text-xs leading-5 text-body">
-                      {service.description}
-                    </p>
-
-                    <div className="mt-5 flex items-end justify-between gap-4 border-t border-line/20 pt-4">
+                    <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] text-muted line-through">
-                          {service.regularPrice}
+                        <p className="text-sm font-bold text-ink">
+                          {review.authorName}
                         </p>
-                        <p className="mt-0.5 text-lg font-extrabold text-brand">
-                          {service.offerPrice}
+                        <p className="text-[11px] text-muted">
+                          {formatRelative(review.createdAt)}
                         </p>
                       </div>
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
-                        {isSelected ? "Selected" : "Select offer"}
-                        <ArrowRightIcon />
-                      </span>
+                      <div
+                        className="flex items-center gap-0.5 text-brand"
+                        aria-label={`${review.rating} out of 5`}
+                      >
+                        {Array.from({ length: 5 }, (_, i) =>
+                          i < review.rating ? (
+                            <StarFillIcon key={i} className="size-4" />
+                          ) : (
+                            <StarOutlineIcon
+                              key={i}
+                              className="size-4 text-line"
+                            />
+                          ),
+                        )}
+                      </div>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                    {review.comment ? (
+                      <p className="mt-2 text-sm text-body">{review.comment}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
           </article>
 
           <div className="flex items-center gap-3 rounded-2xl border border-brand/15 bg-brand/5 p-5 text-sm text-body">
@@ -365,7 +407,7 @@ function DoctorDetails() {
               <ShieldCheckIcon />
             </span>
             Your appointment and personal health information are protected by
-            HealthSync&apos;s secure booking system.
+            secure session cookies.
           </div>
         </div>
 
@@ -375,9 +417,7 @@ function DoctorDetails() {
               <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
                 Available slots
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-ink">
-                Book a visit
-              </h2>
+              <h2 className="mt-1 text-2xl font-bold text-ink">Book a visit</h2>
             </div>
             <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/20">
               <CalendarIcon />
@@ -408,70 +448,93 @@ function DoctorDetails() {
             </div>
           ) : null}
 
-          <div className="mt-6 grid grid-cols-4 gap-2">
-            {appointmentDays.map((day, index) => {
-              const isSelected = selectedDayIndex === index;
+          {dayGroups.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-line/25 bg-surface p-4 text-center text-sm text-body">
+              No available slots. Please check back later.
+            </div>
+          ) : (
+            <>
+              <div className="mt-6 grid grid-cols-4 gap-2">
+                {dayGroups.slice(0, 8).map((day) => {
+                  const isSelected = activeDay?.key === day.key;
+                  return (
+                    <button
+                      key={day.key}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => chooseDay(day.key)}
+                      className={
+                        "rounded-2xl border px-2 py-3 text-center transition " +
+                        (isSelected
+                          ? "border-brand bg-brand text-white shadow-md shadow-brand/15"
+                          : "border-line/30 bg-surface text-body hover:border-brand/30 hover:text-brand")
+                      }
+                    >
+                      <span className="block text-[10px] font-semibold">
+                        {day.label}
+                      </span>
+                      <span className="mt-1 block text-lg font-extrabold">
+                        {day.day}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-              return (
-                <button
-                  key={day.day}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => chooseDay(index)}
-                  className={
-                    "rounded-2xl border px-2 py-3 text-center transition " +
-                    (isSelected
-                      ? "border-brand bg-brand text-white shadow-md shadow-brand/15"
-                      : "border-line/30 bg-surface text-body hover:border-brand/30 hover:text-brand")
-                  }
-                >
-                  <span className="block text-[10px] font-semibold">
-                    {day.label}
-                  </span>
-                  <span className="mt-1 block text-lg font-extrabold">
-                    {day.day}
-                  </span>
-                </button>
-              );
-            })}
+              {activeDay ? (
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {activeDay.slots.map((slot) => {
+                    const isAvailable = slot.status === "AVAILABLE";
+                    const isSelected = selectedSlotId === slot.id;
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        disabled={!isAvailable}
+                        aria-pressed={isSelected}
+                        onClick={() => chooseSlot(slot)}
+                        className={
+                          "rounded-xl border px-2 py-3 text-xs font-semibold transition " +
+                          (isSelected
+                            ? "border-brand bg-brand/10 text-brand ring-1 ring-brand/20"
+                            : "border-line/30 text-body hover:border-brand/30 hover:text-brand") +
+                          (!isAvailable
+                            ? " cursor-not-allowed bg-surface text-muted opacity-45"
+                            : "")
+                        }
+                      >
+                        {formatTime(slot.startsAt)}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </>
+          )}
+
+          <div className="mt-6 flex flex-col gap-2 border-t border-line/25 pt-5">
+            <label className="text-xs font-semibold tracking-[0.05em] text-body uppercase">
+              Notes for the doctor{" "}
+              <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <textarea
+              rows={3}
+              value={patientNotes}
+              onChange={(e) => setPatientNotes(e.target.value)}
+              placeholder="Share symptoms, allergies, or questions…"
+              className="w-full resize-none rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand"
+            />
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-2">
-            {doctor.slots.map((slot, index) => {
-              const isUnavailable = index === 2;
-              const isSelected = selectedSlot === slot;
-
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  disabled={isUnavailable}
-                  aria-pressed={isSelected}
-                  onClick={() => chooseSlot(slot)}
-                  className={
-                    "rounded-xl border px-2 py-3 text-xs font-semibold transition " +
-                    (isSelected
-                      ? "border-brand bg-brand/10 text-brand ring-1 ring-brand/20"
-                      : "border-line/30 text-body hover:border-brand/30 hover:text-brand") +
-                    (isUnavailable
-                      ? " cursor-not-allowed bg-surface text-muted opacity-45"
-                      : "")
-                  }
-                >
-                  {slot}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-line/25 pt-5">
-            <span className="text-sm text-body">
-              {selectedService ? "Service offer" : "Consultation fee"}
-            </span>
-            <span className="text-lg font-extrabold text-ink">
-              {selectedService ? selectedService.offerPrice : doctor.fee}
-            </span>
-          </div>
+          {serverError ? (
+            <p
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            >
+              <InfoIcon className="mt-0.5 shrink-0" />
+              <span>{serverError}</span>
+            </p>
+          ) : null}
 
           {bookingConfirmed ? (
             <div className="mt-5 rounded-2xl border border-brand/20 bg-brand/10 p-4">
@@ -480,7 +543,8 @@ function DoctorDetails() {
                 Appointment confirmed
               </p>
               <p className="mt-2 text-xs leading-5 text-body">
-                {selectedDay.weekday} at {selectedSlot}
+                {activeDay ? formatDateLong(activeDay.date) : ""} at{" "}
+                {selectedSlot ? formatTime(selectedSlot.startsAt) : ""}
               </p>
               {selectedService ? (
                 <p className="mt-1 text-xs font-semibold text-brand">
@@ -498,11 +562,15 @@ function DoctorDetails() {
           ) : (
             <button
               type="button"
-              disabled={!selectedSlot}
+              disabled={!selectedSlot || bookMutation.isPending}
               onClick={confirmBooking}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-4 text-sm font-bold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Confirm appointment
+              {bookMutation.isPending
+                ? "Confirming…"
+                : isAuthenticated
+                  ? "Confirm appointment"
+                  : "Sign in to book"}
               <ArrowRightIcon />
             </button>
           )}

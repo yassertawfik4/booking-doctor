@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   BadgeCheckIcon,
   CalendarCheckIcon,
@@ -7,9 +8,11 @@ import {
   ArrowRightIcon,
   PhoneIcon,
   ShieldCheckIcon,
+  StethoscopeIcon,
 } from "../../../components/icons";
 import heroConsultation from "../../../assets/home/hero-consultation.png";
-import { featuredDoctors as doctors } from "../../doctors/data/doctors";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import { listDoctors } from "../../doctors/api/doctorsApi";
 
 const trustStats = [
   { value: "500+", label: "Specialists" },
@@ -18,6 +21,14 @@ const trustStats = [
 ];
 
 const Home = () => {
+  const featuredQuery = useQuery({
+    queryKey: ["doctors", "featured", { pageSize: 4 }],
+    queryFn: () => listDoctors({ pageSize: 4 }),
+    staleTime: 60_000,
+  });
+
+  const doctors = featuredQuery.data?.doctors ?? [];
+
   return (
     <>
       <section className="relative overflow-hidden bg-page">
@@ -81,13 +92,13 @@ const Home = () => {
             </p>
 
             <div className="flex flex-nowrap items-center gap-3 pt-2 sm:gap-4">
-              <a
-                href="#featured-doctors"
+              <Link
+                to="/doctors"
                 className="group flex h-12 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 sm:h-14 sm:px-6 sm:text-sm"
               >
                 Book Now
                 <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
+              </Link>
               <a
                 href="tel:+201000000000"
                 className="group flex h-12 shrink-0 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 transition-all duration-300 hover:border-brand/30 hover:bg-surface sm:h-14 sm:gap-2.5 sm:px-5"
@@ -203,59 +214,53 @@ const Home = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {doctors.map((doctor) => (
-            <div
-              key={doctor.name}
-              className="rounded-3xl border border-line/10 p-[17px]"
-            >
-              <div className="relative h-80 w-full overflow-hidden rounded-2xl">
-                <img
-                  src={doctor.image}
-                  alt={doctor.name}
-                  className="size-full object-cover"
-                />
-                <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-card/90 px-3 py-1 backdrop-blur-md">
-                  <span className="size-1.5 rounded-full bg-brand" />
-                  <span className="text-[10px] font-bold text-brand">
-                    Available
-                  </span>
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 px-2 pt-4">
-                <p className="text-xs font-semibold text-brand">
-                  {doctor.specialty}
-                </p>
-                <h3 className="text-lg font-bold text-ink">
-                  {doctor.name}
-                </h3>
-                <div className="flex items-center gap-1">
-                  <StarFillIcon />
-                  <span className="text-xs font-semibold text-ink">
-                    {doctor.rating} ({doctor.reviews} reviews)
+        {doctors.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-line/50 bg-surface/50 px-6 py-12 text-center text-sm text-body">
+            Doctors will appear here once the admin adds them.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {doctors.map((doctor) => (
+              <div
+                key={doctor.id}
+                className="rounded-3xl border border-line/10 p-[17px]"
+              >
+                <div className="relative h-80 w-full overflow-hidden rounded-2xl bg-surface">
+                  <ImageOrFallback
+                    src={doctor.imageUrl}
+                    name={doctor.name}
+                    alt={doctor.name}
+                    className="size-full object-cover"
+                    fallbackClassName="size-full"
+                  />
+                  <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-card/90 px-3 py-1 backdrop-blur-md">
+                    <span className="size-1.5 rounded-full bg-brand" />
+                    <span className="text-[10px] font-bold text-brand">
+                      Available
+                    </span>
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between py-3">
-                  <span className="text-xs font-semibold text-body">
-                    Consultation Fee
-                  </span>
-                  <span className="text-base font-bold text-ink">
-                    {doctor.fee}
-                  </span>
-                </div>
+                <div className="flex flex-col gap-1 px-2 pt-4">
+                  <p className="flex items-center gap-1 text-xs font-semibold text-brand">
+                    <StethoscopeIcon className="size-3.5" />
+                    {doctor.category?.name || "Specialist"}
+                  </p>
+                  <h3 className="text-lg font-bold text-ink">
+                    {doctor.name}
+                  </h3>
 
-                <Link
-                  to={"/doctors/" + doctor.id}
-                  className="w-full rounded-xl bg-surface py-3 text-center text-sm font-bold tracking-[0.035em] text-brand transition hover:bg-line"
-                >
-                  View Profile
-                </Link>
+                  <Link
+                    to={`/doctors/${doctor.id}`}
+                    className="mt-3 w-full rounded-xl bg-surface py-3 text-center text-sm font-bold tracking-[0.035em] text-brand transition hover:bg-line"
+                  >
+                    View Profile
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-7xl px-6 pb-16 lg:pb-24">
@@ -281,7 +286,10 @@ const Home = () => {
               </p>
             </div>
 
-            <form className="flex w-full max-w-md flex-1 flex-col gap-4">
+            <form
+              className="flex w-full max-w-md flex-1 flex-col gap-4"
+              onSubmit={(e) => e.preventDefault()}
+            >
               <div className="relative">
                 <input
                   type="email"

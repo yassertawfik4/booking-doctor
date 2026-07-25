@@ -1,12 +1,12 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   SearchIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  MapPinIcon,
   StethoscopeIcon,
-  StarFillIcon,
   BadgeCheckIcon,
   CalendarIcon,
   ShieldCheckIcon,
@@ -14,7 +14,10 @@ import {
   LockIcon,
   ArrowRightIcon,
 } from "../../../components/icons";
-import { doctors } from "../data/doctors";
+import { listDoctors } from "../api/doctorsApi";
+import { listCategories } from "../../categories/api/categoriesApi";
+import Loader from "../../../components/ui/Loader";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 
 const features = [
   {
@@ -41,10 +44,54 @@ const features = [
   },
 ];
 
+const PAGE_SIZE = 12;
+
 const Doctors = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get("categoryId") || "";
+  const initialSearch = searchParams.get("search") || "";
+  const initialPage = Number(searchParams.get("page") || 1);
+
+  const [searchInput, setSearchInput] = useState(initialSearch);
+  const [categoryId, setCategoryId] = useState(initialCategory);
+  const [page, setPage] = useState(initialPage);
+
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      const next = new URLSearchParams();
+      if (categoryId) next.set("categoryId", categoryId);
+      if (searchInput) next.set("search", searchInput);
+      if (page > 1) next.set("page", String(page));
+      setSearchParams(next, { replace: true });
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [categoryId, searchInput, page, setSearchParams]);
+
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: listCategories,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const doctorsQuery = useQuery({
+    queryKey: ["doctors", { categoryId, search: searchInput, page }],
+    queryFn: () =>
+      listDoctors({
+        categoryId: categoryId || undefined,
+        search: searchInput || undefined,
+        page,
+        pageSize: PAGE_SIZE,
+      }),
+    placeholderData: (prev) => prev,
+  });
+
+  const doctors = doctorsQuery.data?.doctors ?? [];
+  const total = doctorsQuery.data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const categories = categoriesQuery.data ?? [];
+
   return (
     <>
-      {/* Hero Search Section */}
       <section className="bg-surface">
         <div className="mx-auto max-w-7xl px-6 py-16 lg:py-24">
           <div className="max-w-3xl">
@@ -82,8 +129,7 @@ const Doctors = () => {
             </p>
           </div>
 
-          {/* Search Bar */}
-          <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] md:grid-cols-2 lg:grid-cols-[1fr_16rem_16rem_auto] lg:items-end">
+          <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] md:grid-cols-[1fr_18rem_auto] md:items-end">
             <div className="flex flex-col gap-2">
               <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
                 Search by name
@@ -95,6 +141,11 @@ const Doctors = () => {
                 <input
                   type="text"
                   placeholder="Dr. Sarah Ahmed..."
+                  value={searchInput}
+                  onChange={(e) => {
+                    setSearchInput(e.target.value);
+                    setPage(1);
+                  }}
                   className="h-14 w-full rounded-2xl border border-line bg-card pr-4 pl-12 text-sm text-ink placeholder-gray-500 outline-none focus:border-brand"
                 />
               </div>
@@ -110,37 +161,23 @@ const Doctors = () => {
                 </span>
                 <select
                   className="h-14 w-full appearance-none rounded-2xl border border-line bg-card pr-10 pl-12 text-sm text-ink outline-none focus:border-brand"
-                  defaultValue=""
+                  value={categoryId}
+                  onChange={(e) => {
+                    setCategoryId(e.target.value);
+                    setPage(1);
+                  }}
                 >
                   <option value="">All Specialties</option>
-                  <option>Cardiology</option>
-                  <option>Pediatrics</option>
-                  <option>Neurology</option>
-                  <option>Dermatology</option>
-                  <option>Ophthalmology</option>
-                </select>
-                <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-gray-500">
-                  <ChevronDownIcon />
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
-                Location
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">
-                  <MapPinIcon />
-                </span>
-                <select
-                  className="h-14 w-full appearance-none rounded-2xl border border-line bg-card pr-10 pl-12 text-sm text-ink outline-none focus:border-brand"
-                  defaultValue=""
-                >
-                  <option value="">All Cities</option>
-                  <option>Cairo</option>
-                  <option>Alexandria</option>
-                  <option>Giza</option>
+                  {categoriesQuery.isLoading ? (
+                    <option value="" disabled>
+                      Loading…
+                    </option>
+                  ) : null}
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
                 </select>
                 <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-gray-500">
                   <ChevronDownIcon />
@@ -150,6 +187,10 @@ const Doctors = () => {
 
             <button
               type="button"
+              onClick={() => {
+                setSearchInput((s) => s);
+                setPage(1);
+              }}
               className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand px-10 text-sm font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
             >
               Search
@@ -159,134 +200,123 @@ const Doctors = () => {
         </div>
       </section>
 
-      {/* Results Info */}
       <section className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col items-start justify-between gap-4 border-b border-line/20 py-6 sm:flex-row sm:items-center">
           <p className="text-base text-body">
-            Showing 124 results for{" "}
-            <span className="font-bold text-ink">Top Rated Doctors</span>
+            {doctorsQuery.isLoading ? (
+              "Searching…"
+            ) : (
+              <>
+                Showing {doctors.length} of {total} result
+                {total === 1 ? "" : "s"}
+              </>
+            )}
           </p>
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium tracking-[0.05em] text-body">
-              Sort by:
-            </span>
-            <button
-              type="button"
-              className="flex items-center gap-1 text-base font-semibold text-brand"
-            >
-              Highest Rated
-              <ChevronDownIcon />
-            </button>
-          </div>
         </div>
       </section>
 
-      {/* Doctor Grid */}
       <section className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {doctors.map((doctor) => (
-            <Link
-              key={doctor.name}
-              to={"/doctors/" + doctor.id}
-              className="group/card relative rounded-2xl border border-line/20 bg-card p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl hover:shadow-brand/10"
-            >
-              <span className="absolute top-6 right-6 flex items-center gap-1 rounded-full border border-brand/10 bg-brand/5 px-3 py-1">
-                <StarFillIcon className="text-brand" />
-                <span className="text-xs font-bold text-brand">
-                  {doctor.rating}
-                </span>
-              </span>
+        {doctorsQuery.isError ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {doctorsQuery.error?.message || "Failed to load doctors."}
+          </div>
+        ) : null}
 
-              <div className="flex flex-col items-center text-center">
-                <div className="relative">
-                  <div className="size-24 overflow-hidden rounded-full border-2 border-brand/10 p-0.5 shadow-sm">
-                    <img
-                      src={doctor.image}
-                      alt={doctor.name}
-                      className="size-full rounded-full object-cover"
-                    />
+        {doctorsQuery.isLoading ? (
+          <Loader />
+        ) : doctors.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-line/50 bg-surface/50 px-6 py-16 text-center">
+            <h3 className="text-xl font-bold text-ink">No doctors found</h3>
+            <p className="mt-2 text-sm text-body">
+              Try a different specialty or search term.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {doctors.map((doctor) => (
+              <Link
+                key={doctor.id}
+                to={`/doctors/${doctor.id}`}
+                className="group/card relative flex flex-col rounded-2xl border border-line/20 bg-card p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl hover:shadow-brand/10"
+              >
+                <div className="flex flex-col items-center text-center">
+                    <div className="relative">
+                    <div className="size-24 overflow-hidden rounded-full border-2 border-brand/10 bg-surface p-0.5 shadow-sm">
+                      <ImageOrFallback
+                        src={doctor.imageUrl}
+                        name={doctor.name}
+                        alt={doctor.name}
+                        className="size-full rounded-full object-cover"
+                        fallbackClassName="size-full rounded-full"
+                      />
+                    </div>
+                    <span className="absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border border-line/20 bg-card text-brand shadow-sm">
+                      <BadgeCheckIcon />
+                    </span>
                   </div>
-                  <span className="absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border border-line/20 bg-card text-brand shadow-sm">
-                    <BadgeCheckIcon />
-                  </span>
+
+                  <h3 className="mt-4 text-2xl font-semibold text-ink transition-colors group-hover/card:text-brand">
+                    {doctor.name}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-brand">
+                    <StethoscopeIcon />
+                    {doctor.category?.name || "Specialist"}
+                  </p>
                 </div>
 
-                <h3 className="mt-4 text-2xl font-semibold text-ink transition-colors group-hover/card:text-brand">
-                  {doctor.name}
-                </h3>
-                <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-brand">
-                  <StethoscopeIcon />
-                  {doctor.specialty}
-                </p>
-                <p className="mt-1 flex items-center gap-1 text-base text-body">
-                  <MapPinIcon />
-                  {doctor.location}
-                </p>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between rounded-xl bg-surface px-4 py-3">
-                <span className="text-xs font-semibold text-body">
-                  Consultation Fee
+                <span className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition group-hover/card:bg-brand-dark">
+                  View Profile
+                  <CalendarIcon />
                 </span>
-                <span className="text-base font-bold text-ink">
-                  {doctor.fee}
-                </span>
-              </div>
-
-              <span
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition group-hover/card:bg-brand-dark"
-              >
-                View Profile
-                <CalendarIcon />
-              </span>
-            </Link>
-          ))}
-        </div>
-
-        {/* Pagination */}
-        <div className="mt-12 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-lg border border-line/30 px-4 py-2 text-base text-body transition hover:bg-surface"
-          >
-            <ChevronLeftIcon />
-            Previous
-          </button>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className="flex size-10 items-center justify-center rounded-lg bg-brand text-base font-bold text-white shadow-sm"
-            >
-              1
-            </button>
-            {[2, 3].map((page) => (
-              <button
-                key={page}
-                type="button"
-                className="flex size-10 items-center justify-center rounded-lg text-base font-semibold text-body transition hover:bg-surface"
-              >
-                {page}
-              </button>
+              </Link>
             ))}
-            <span className="px-2 text-base text-muted">...</span>
+          </div>
+        )}
+
+        {totalPages > 1 ? (
+          <div className="mt-12 flex items-center justify-center gap-2">
             <button
               type="button"
-              className="flex size-10 items-center justify-center rounded-lg text-base font-semibold text-body transition hover:bg-surface"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="flex items-center gap-1 rounded-lg border border-line/30 px-4 py-2 text-base text-body transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
-              10
+              <ChevronLeftIcon />
+              Previous
+            </button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                const p = i + 1;
+                const isActive = p === page;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPage(p)}
+                    className={`flex size-10 items-center justify-center rounded-lg text-base font-semibold transition ${
+                      isActive
+                        ? "bg-brand text-white shadow-sm"
+                        : "text-body hover:bg-surface"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="flex items-center gap-1 rounded-lg border border-line/30 px-4 py-2 text-base text-body transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+              <ChevronRightIcon />
             </button>
           </div>
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-lg border border-line/30 px-4 py-2 text-base text-body transition hover:bg-surface"
-          >
-            Next
-            <ChevronRightIcon />
-          </button>
-        </div>
+        ) : null}
       </section>
 
-      {/* Why choose AppointMed */}
       <section className="relative overflow-hidden bg-surface px-6 py-20 lg:py-28">
         <div
           className="pointer-events-none absolute -top-32 -left-32 size-[500px] rounded-full opacity-40 blur-3xl"
@@ -332,7 +362,6 @@ const Doctors = () => {
                       : "border border-white/60 bg-card/70 text-ink shadow-sm backdrop-blur-md hover:border-brand/20 hover:shadow-xl hover:shadow-brand/10"
                   }`}
                 >
-                  {/* glow orb */}
                   <span
                     className={`pointer-events-none absolute -top-16 -right-16 size-48 rounded-full blur-3xl transition-opacity duration-500 ${
                       featured
@@ -341,12 +370,10 @@ const Doctors = () => {
                     }`}
                   />
 
-                  {/* top accent bar */}
                   {!featured && (
                     <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand to-brand-accent transition-transform duration-500 group-hover:scale-x-100" />
                   )}
 
-                  {/* watermark number */}
                   <span
                     className={`absolute top-6 right-7 text-6xl font-bold transition-all duration-500 group-hover:scale-110 ${
                       featured
@@ -364,7 +391,6 @@ const Doctors = () => {
                     </span>
                   )}
 
-                  {/* icon with glowing ring */}
                   <div className="relative w-fit">
                     <span
                       className={`absolute inset-0 rounded-2xl blur-md transition-opacity duration-500 ${
@@ -406,11 +432,7 @@ const Doctors = () => {
                         : "border-line/30 text-brand"
                     }`}
                   >
-                    <span
-                      className={`flex size-1.5 rounded-full ${
-                        featured ? "bg-brand-accent" : "bg-brand-accent"
-                      }`}
-                    />
+                    <span className="flex size-1.5 rounded-full bg-brand-accent" />
                     {stat}
                   </div>
 

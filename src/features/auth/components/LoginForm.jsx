@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import { loginSchema } from "../schemas/loginSchema";
+import { signIn, startSocialOAuth } from "../api/authApi";
+import { useAuth } from "../hooks/useAuth.js";
 import AuthTabs from "./AuthTabs";
 import {
   MailIcon,
@@ -27,20 +30,35 @@ const stats = [
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/doctors";
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
+    defaultValues: { email: "", password: "" },
+  });
+
+  const mutation = useMutation({
+    mutationFn: signIn,
+    onSuccess: (data) => {
+      setUser(data?.user ?? null);
+      navigate(redirectTo, { replace: true });
+    },
+    onError: (err) => {
+      setServerError(err?.message || "Unable to sign in. Please try again.");
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
+  const onSubmit = (values) => {
+    setServerError("");
+    mutation.mutate(values);
   };
 
   return (
@@ -59,6 +77,7 @@ const LoginForm = () => {
           <form
             className="flex flex-col gap-6"
             onSubmit={handleSubmit(onSubmit)}
+            noValidate
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
@@ -122,15 +141,16 @@ const LoginForm = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-body">
-                <input
-                  type="checkbox"
-                  className="size-4 cursor-pointer rounded border-line accent-brand-accent"
-                  {...register("rememberMe")}
-                />
-                Remember Me
-              </label>
+            {serverError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              >
+                {serverError}
+              </p>
+            ) : null}
+
+            <div className="flex items-center justify-end">
               <Link
                 to="/forgot-password"
                 className="text-sm font-medium text-brand hover:underline"
@@ -141,10 +161,10 @@ const LoginForm = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:opacity-60"
+              disabled={mutation.isPending}
+              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? "Loading..." : "Sign In"}
+              {mutation.isPending ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
@@ -157,6 +177,9 @@ const LoginForm = () => {
           <div className="flex gap-4">
             <button
               type="button"
+              onClick={() =>
+                startSocialOAuth({ provider: "google", callbackURL: "/doctors" })
+              }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <GoogleIcon />
@@ -164,6 +187,12 @@ const LoginForm = () => {
             </button>
             <button
               type="button"
+              onClick={() =>
+                startSocialOAuth({
+                  provider: "facebook",
+                  callbackURL: "/doctors",
+                })
+              }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
               <FacebookIcon />
