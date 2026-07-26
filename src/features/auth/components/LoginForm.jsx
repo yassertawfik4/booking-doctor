@@ -4,7 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { loginSchema } from "../schemas/loginSchema";
-import { signIn, startSocialOAuth } from "../api/authApi";
+import {
+  sendVerificationOtp,
+  signIn,
+  startSocialOAuth,
+} from "../api/authApi";
 import { useAuth } from "../hooks/useAuth.js";
 import AuthTabs from "./AuthTabs";
 import {
@@ -51,7 +55,23 @@ const LoginForm = () => {
       setUser(data?.user ?? null);
       navigate(redirectTo, { replace: true });
     },
-    onError: (err) => {
+    onError: async (err, variables) => {
+      const needsEmailVerification =
+        err?.code === "EMAIL_NOT_VERIFIED" ||
+        err?.code === "email_not_verified" ||
+        /email.*not.*verified/i.test(err?.message || "");
+
+      if (needsEmailVerification) {
+        sessionStorage.setItem("otp-email", variables.email);
+        try {
+          await sendVerificationOtp({ email: variables.email });
+        } catch {
+          // The verification page has a resend action if delivery fails here.
+        }
+        navigate("/verify-email", { replace: true });
+        return;
+      }
+
       setServerError(err?.message || "Unable to sign in. Please try again.");
     },
   });

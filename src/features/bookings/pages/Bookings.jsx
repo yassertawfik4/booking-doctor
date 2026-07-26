@@ -36,7 +36,7 @@ const STATUS_STYLES = {
 };
 
 function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
 
   return (
@@ -44,14 +44,23 @@ function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="review-dialog-title"
     >
-      <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
-        <h3 className="text-lg font-bold text-ink">Leave a review</h3>
+      <div className="w-full max-w-md rounded-[1.75rem] border border-line/25 bg-card p-6 shadow-2xl sm:p-7">
+        <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-[10px] font-bold tracking-[0.12em] text-brand uppercase">
+          Completed visit
+        </span>
+        <h3 id="review-dialog-title" className="mt-4 text-xl font-bold text-ink">
+          Leave a review
+        </h3>
         <p className="mt-1 text-sm text-body">
           How was your visit with {appointment?.doctor?.name}?
         </p>
 
-        <div className="mt-4 flex items-center justify-center gap-1">
+        <div
+          className="mt-5 flex items-center justify-center gap-1"
+          aria-label="Choose a rating"
+        >
           {Array.from({ length: 5 }, (_, i) => {
             const value = i + 1;
             const active = value <= rating;
@@ -60,8 +69,9 @@ function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
                 key={value}
                 type="button"
                 onClick={() => setRating(value)}
-                className="p-1"
-                aria-label={`${value} stars`}
+                className="rounded-lg p-1.5 transition hover:-translate-y-0.5 hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                aria-pressed={rating === value}
               >
                 <svg
                   width="28"
@@ -78,17 +88,36 @@ function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
             );
           })}
         </div>
+        <p className="mt-2 text-center text-xs font-semibold text-body">
+          {rating > 0
+            ? `${rating} out of 5 selected`
+            : "Select a star rating"}
+        </p>
 
+        <label
+          htmlFor="review-comment"
+          className="mt-5 block text-xs font-bold text-ink"
+        >
+          Tell us about your experience{" "}
+          <span className="font-medium text-muted">(optional)</span>
+        </label>
         <textarea
+          id="review-comment"
           rows={4}
+          maxLength={2000}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Share your experience (optional)"
-          className="mt-4 w-full resize-none rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand"
+          placeholder="What went well during your visit?"
+          className="mt-2 w-full resize-none rounded-xl border border-line bg-card px-3 py-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/10"
         />
+        <p className="mt-1 text-right text-[10px] text-muted">
+          {comment.length}/2000
+        </p>
 
         {error ? (
-          <p className="mt-3 text-xs text-red-600">{error}</p>
+          <p className="mt-3 text-xs text-red-600" role="alert">
+            {error}
+          </p>
         ) : null}
 
         <div className="mt-5 flex items-center justify-end gap-2">
@@ -101,9 +130,9 @@ function ReviewModal({ appointment, onClose, onSubmit, isPending, error }) {
           </button>
           <button
             type="button"
-            disabled={isPending}
+            disabled={isPending || rating === 0}
             onClick={() => onSubmit({ rating, comment: comment.trim() })}
-            className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+            className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? "Submitting…" : "Submit review"}
           </button>
@@ -143,10 +172,26 @@ function Bookings() {
 
   const reviewMutation = useMutation({
     mutationFn: ({ id, payload }) => reviewAppointment(id, payload),
-    onSuccess: () => {
+    onSuccess: (review, variables) => {
+      queryClient.setQueryData(["my-appointments"], (current) => {
+        if (!current?.appointments) return current;
+        return {
+          ...current,
+          appointments: current.appointments.map((appointment) =>
+            appointment.id === variables.id
+              ? { ...appointment, hasReview: true }
+              : appointment,
+          ),
+        };
+      });
       setReviewingId(null);
       setReviewError("");
       queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+      if (review?.doctor?.id) {
+        queryClient.invalidateQueries({
+          queryKey: ["doctor", review.doctor.id, "reviews"],
+        });
+      }
     },
     onError: (err) => {
       setReviewError(err?.message || "Failed to submit the review.");
@@ -607,7 +652,7 @@ function Bookings() {
                           </button>
                         ) : null}
 
-                        {isCompleted ? (
+                        {isCompleted && !booking.hasReview ? (
                           <button
                             type="button"
                             onClick={() => {
@@ -618,6 +663,12 @@ function Bookings() {
                           >
                             Leave a review
                           </button>
+                        ) : null}
+                        {isCompleted && booking.hasReview ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            <BadgeCheckIcon />
+                            Review submitted
+                          </span>
                         ) : null}
                       </div>
 

@@ -21,7 +21,7 @@ api.interceptors.response.use(
       const apiError = new ApiError(
         data?.message || error.message || "Request failed",
         status,
-        data?.error,
+        data?.error || data?.code,
         data,
       );
 
@@ -92,3 +92,16 @@ export class ApiError extends Error {
 }
 
 export const API_BASE = API_BASE_URL;
+
+export function resolveImageUrl(url) {
+  if (!url) return "";
+  if (
+    url.startsWith("http://") ||
+    url.startsWith("https://") ||
+    url.startsWith("blob:") ||
+    url.startsWith("data:")
+  ) {
+    return url;
+  }
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}

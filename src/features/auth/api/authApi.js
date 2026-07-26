@@ -71,6 +71,7 @@ export async function unlinkSocial(provider) {
 export async function sendVerificationOtp({ email }) {
   const { data } = await api.post(`${PREFIX}/email-otp/send-verification-otp`, {
     email,
+    type: "email-verification",
   });
   return data;
 }

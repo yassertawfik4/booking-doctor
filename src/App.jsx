@@ -17,6 +17,7 @@ import Profile from "./features/profile/Profile";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
 import { ForgotPassword } from "./features/auth/pages/ForgotPassword";
+import { VerifyEmail } from "./features/auth/pages/VerifyEmail";
 import AccountSuspended from "./features/auth/pages/AccountSuspended";
 import { AuthProvider } from "./features/auth/hooks/AuthContext";
 import { useAuth } from "./features/auth/hooks/useAuth";
@@ -95,6 +96,7 @@ function AppRoutes() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/account-suspended" element={<AccountSuspended />} />
 

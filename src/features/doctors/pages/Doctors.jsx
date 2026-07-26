@@ -18,6 +18,7 @@ import { listDoctors } from "../api/doctorsApi";
 import { listCategories } from "../../categories/api/categoriesApi";
 import Loader from "../../../components/ui/Loader";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import DoctorRating from "../components/DoctorRating";
 
 const features = [
   {
@@ -262,6 +263,11 @@ const Doctors = () => {
                     <StethoscopeIcon />
                     {doctor.category?.name || "Specialist"}
                   </p>
+                  <DoctorRating
+                    averageRating={doctor.averageRating}
+                    reviewCount={doctor.reviewCount}
+                    className="mt-3"
+                  />
                 </div>
 
                 <span className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition group-hover/card:bg-brand-dark">

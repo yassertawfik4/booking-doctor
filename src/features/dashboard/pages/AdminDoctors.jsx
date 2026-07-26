@@ -7,6 +7,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
 import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { Field, TextInput, Textarea, Select } from "../components/FormFields";
 import { PlusIcon, EditIcon, TrashIcon, RefreshIcon } from "../../../components/icons";
 import {
@@ -261,17 +262,13 @@ export default function AdminDoctors() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        {d.imageUrl ? (
-                          <img
-                            src={d.imageUrl}
-                            alt=""
-                            className="size-9 rounded-full border border-line/20 object-cover"
-                          />
-                        ) : (
-                          <span className="flex size-9 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
-                            {d.name?.[0]?.toUpperCase() || "?"}
-                          </span>
-                        )}
+                        <ImageOrFallback
+                          src={d.imageUrl}
+                          name={d.name}
+                          alt=""
+                          className="size-9 rounded-full border border-line/20 object-cover"
+                          fallbackClassName="size-9 rounded-full border border-line/20 text-xs"
+                        />
                         <div>
                           <p className="font-semibold text-ink">{d.name}</p>
                           <p className="text-[11px] text-muted">{d.id}</p>
@@ -425,10 +422,12 @@ export default function AdminDoctors() {
             <Field label="Image" hint="JPEG, PNG, GIF, or WebP. Max 5 MB.">
               <div className="flex items-center gap-4">
                 {form.imagePreview ? (
-                  <img
+                  <ImageOrFallback
                     src={form.imagePreview}
+                    name={form.name}
                     alt="Preview"
                     className="size-16 rounded-full border border-line/20 object-cover"
+                    fallbackClassName="size-16 rounded-full border border-line/20"
                   />
                 ) : (
                   <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">

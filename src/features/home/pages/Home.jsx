@@ -13,6 +13,7 @@ import {
 import heroConsultation from "../../../assets/home/hero-consultation.png";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { listDoctors } from "../../doctors/api/doctorsApi";
+import DoctorRating from "../../doctors/components/DoctorRating";
 
 const trustStats = [
   { value: "500+", label: "Specialists" },
@@ -249,6 +250,11 @@ const Home = () => {
                   <h3 className="text-lg font-bold text-ink">
                     {doctor.name}
                   </h3>
+                  <DoctorRating
+                    averageRating={doctor.averageRating}
+                    reviewCount={doctor.reviewCount}
+                    className="mt-1"
+                  />
 
                   <Link
                     to={`/doctors/${doctor.id}`}

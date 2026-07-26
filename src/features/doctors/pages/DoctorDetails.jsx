@@ -83,6 +83,7 @@ function DoctorDetails() {
     queryKey: ["doctor", doctorId, "reviews"],
     queryFn: () => listDoctorReviews(doctorId, { pageSize: 5 }),
     enabled: !!doctorId,
+    staleTime: 60_000,
   });
 
   const dayGroups = useMemo(
@@ -215,22 +216,22 @@ function DoctorDetails() {
                 <BadgeCheckIcon />
                 Verified specialist
               </span>
-              {averageRating !== null ? (
-                <div className="absolute right-5 bottom-5 left-5 flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-black/35 p-4 text-white backdrop-blur-md">
-                  <div>
-                    <p className="text-xs text-white/65">
-                      {doctor.category?.name}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold">
-                      Book your next visit
-                    </p>
-                  </div>
+              <div className="absolute right-5 bottom-5 left-5 flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-black/35 p-4 text-white backdrop-blur-md">
+                <div>
+                  <p className="text-xs text-white/65">
+                    {doctor.category?.name}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold">
+                    Book your next visit
+                  </p>
+                </div>
+                {averageRating !== null ? (
                   <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-sm font-bold">
                     <StarFillIcon />
                     {Number(averageRating).toFixed(1)}
                   </span>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
 
             <div className="flex flex-col justify-center">
@@ -340,66 +341,124 @@ function DoctorDetails() {
             )}
           </article>
 
-          <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
-                <StarFillIcon />
-              </span>
-              <div>
-                <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
-                  Patient reviews
-                </p>
-                <h2 className="mt-1 text-xl font-bold text-ink">
-                  {averageRating !== null
-                    ? `${Number(averageRating).toFixed(1)} out of 5 • ${reviewCount} review${reviewCount === 1 ? "" : "s"}`
-                    : "No reviews yet"}
-                </h2>
+          <article className="overflow-hidden rounded-3xl border border-line/25 bg-card shadow-sm">
+            <div className="flex flex-col gap-5 border-b border-line/20 bg-brand/5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/15">
+                  <StarFillIcon />
+                </span>
+                <div>
+                  <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
+                    Patient reviews
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold text-ink">
+                    What patients say
+                  </h2>
+                </div>
               </div>
+
+              {averageRating !== null ? (
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl font-extrabold text-ink">
+                    {Number(averageRating).toFixed(1)}
+                  </span>
+                  <div>
+                    <div
+                      className="flex items-center gap-0.5 text-brand"
+                      aria-label={`${Number(averageRating).toFixed(1)} out of 5`}
+                    >
+                      {Array.from({ length: 5 }, (_, index) =>
+                        index < Math.round(Number(averageRating)) ? (
+                          <StarFillIcon key={index} className="size-4" />
+                        ) : (
+                          <StarOutlineIcon
+                            key={index}
+                            className="size-4 text-line"
+                          />
+                        ),
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
+                      {reviewCount} review{reviewCount === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            {reviews.length === 0 ? (
-              <p className="mt-6 text-sm text-body">
-                Be the first to leave a review after your visit.
-              </p>
-            ) : (
-              <ul className="mt-6 space-y-4">
-                {reviews.map((review) => (
-                  <li
-                    key={review.id}
-                    className="rounded-2xl border border-line/20 p-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-bold text-ink">
-                          {review.authorName}
-                        </p>
-                        <p className="text-[11px] text-muted">
-                          {formatRelative(review.createdAt)}
-                        </p>
+            <div className="p-6 sm:p-8">
+              {reviewsQuery.isLoading ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {Array.from({ length: 2 }, (_, index) => (
+                    <div
+                      key={index}
+                      className="h-32 animate-pulse rounded-2xl bg-surface"
+                    />
+                  ))}
+                </div>
+              ) : reviewsQuery.isError ? (
+                <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  Reviews are unavailable right now. Please try again later.
+                </p>
+              ) : reviews.length === 0 ? (
+                <div className="py-5 text-center">
+                  <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+                    <StarOutlineIcon />
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-ink">
+                    No reviews yet
+                  </h3>
+                  <p className="mt-1 text-sm text-body">
+                    Completed patients can leave the first review.
+                  </p>
+                </div>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {reviews.map((review) => (
+                    <li
+                      key={review.id}
+                      className="rounded-2xl border border-line/20 bg-page p-5"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-extrabold text-brand">
+                            {review.authorName?.[0]?.toUpperCase() || "P"}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-ink">
+                              {review.authorName || "Patient"}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-muted">
+                              {formatRelative(review.createdAt)}
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          className="flex shrink-0 items-center gap-0.5 text-brand"
+                          aria-label={`${review.rating} out of 5`}
+                        >
+                          {Array.from({ length: 5 }, (_, index) =>
+                            index < review.rating ? (
+                              <StarFillIcon key={index} className="size-3.5" />
+                            ) : (
+                              <StarOutlineIcon
+                                key={index}
+                                className="size-3.5 text-line"
+                              />
+                            ),
+                          )}
+                        </div>
                       </div>
-                      <div
-                        className="flex items-center gap-0.5 text-brand"
-                        aria-label={`${review.rating} out of 5`}
-                      >
-                        {Array.from({ length: 5 }, (_, i) =>
-                          i < review.rating ? (
-                            <StarFillIcon key={i} className="size-4" />
-                          ) : (
-                            <StarOutlineIcon
-                              key={i}
-                              className="size-4 text-line"
-                            />
-                          ),
-                        )}
-                      </div>
-                    </div>
-                    {review.comment ? (
-                      <p className="mt-2 text-sm text-body">{review.comment}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
+                      {review.comment ? (
+                        <p className="mt-4 text-sm leading-6 text-body">
+                          “{review.comment}”
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </article>
 
           <div className="flex items-center gap-3 rounded-2xl border border-brand/15 bg-brand/5 p-5 text-sm text-body">

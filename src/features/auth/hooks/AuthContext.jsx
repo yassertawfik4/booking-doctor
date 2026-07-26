@@ -59,7 +59,9 @@ export function AuthProvider({ children }) {
 
   const value = {
     user: user ?? null,
-    isAuthenticated: Boolean(user),
+    // Credential users are not considered signed in until their email OTP
+    // has been verified. Social providers normally return verified emails.
+    isAuthenticated: Boolean(user?.emailVerified),
     isAdmin: user?.role === "admin",
     isLoading,
     isFetching,

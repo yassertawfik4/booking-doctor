@@ -18,6 +18,17 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
+  if (!user.emailVerified) {
+    sessionStorage.setItem("otp-email", user.email);
+    return (
+      <Navigate
+        to="/verify-email"
+        state={{ from: location.pathname }}
+        replace
+      />
+    );
+  }
+
   if (requireAdmin && !isAdmin) {
     return <Navigate to="/" replace />;
   }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { resolveImageUrl } from "../../lib/api";
 
 function initialsOf(name) {
   if (!name) return "?";
@@ -28,15 +29,15 @@ export function ImageOrFallback({
   className = "",
   fallbackClassName = "",
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
 
-  if (src && !failed) {
+  if (src && failedSrc !== src) {
     return (
       <img
-        src={src}
+        src={resolveImageUrl(src)}
         alt={alt}
         className={className}
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src)}
       />
     );
   }

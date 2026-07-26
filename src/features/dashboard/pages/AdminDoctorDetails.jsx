@@ -7,6 +7,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
 import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { Field, TextInput, Select } from "../components/FormFields";
 import {
   ArrowLeftIcon,
@@ -322,17 +323,13 @@ export default function AdminDoctorDetails() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <article className="rounded-2xl border border-line/25 bg-card p-5 shadow-sm lg:col-span-1">
           <div className="flex items-center gap-4">
-            {doctor.imageUrl ? (
-              <img
-                src={doctor.imageUrl}
-                alt=""
-                className="size-16 rounded-full border border-line/20 object-cover"
-              />
-            ) : (
-              <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">
-                {doctor.name?.[0]?.toUpperCase()}
-              </span>
-            )}
+            <ImageOrFallback
+              src={doctor.imageUrl}
+              name={doctor.name}
+              alt=""
+              className="size-16 rounded-full border border-line/20 object-cover"
+              fallbackClassName="size-16 rounded-full border border-line/20 text-xl"
+            />
             <div>
               <p className="text-base font-bold text-ink">{doctor.name}</p>
               <p className="text-xs text-muted">
@@ -751,10 +748,12 @@ export default function AdminDoctorDetails() {
             <Field label="Image" hint="JPEG, PNG, GIF, or WebP. Max 5 MB.">
               <div className="flex items-center gap-4">
                 {doctorForm.imagePreview ? (
-                  <img
+                  <ImageOrFallback
                     src={doctorForm.imagePreview}
+                    name={doctorForm.name}
                     alt="Preview"
                     className="size-16 rounded-full border border-line/20 object-cover"
+                    fallbackClassName="size-16 rounded-full border border-line/20"
                   />
                 ) : (
                   <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">
