@@ -11,7 +11,7 @@ export async function getAdminMedicalRecord(appointmentId) {
   const { data } = await api.get(
     `/api/admin/appointments/${encodeURIComponent(appointmentId)}/medical-record`,
   );
-  return data?.medicalRecord;
+  return data?.medicalRecord ?? null;
 }
 
 export async function createAdminMedicalRecord(appointmentId, payload) {

@@ -1,4 +1,4 @@
-export default function ConfirmDialog({ open, onCancel, onConfirm, title, message, confirmLabel = "Confirm", tone = "danger", busy }) {
+export default function ConfirmDialog({ open, onCancel, onConfirm, title, message, confirmLabel = "Confirm", tone = "danger", busy, error }) {
   if (!open) return null;
   const confirmClass =
     tone === "danger"
@@ -20,6 +20,11 @@ export default function ConfirmDialog({ open, onCancel, onConfirm, title, messag
         <h3 className="text-lg font-bold text-ink">{title}</h3>
         {message ? (
           <p className="mt-2 text-sm text-body">{message}</p>
+        ) : null}
+        {error ? (
+          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {error}
+          </p>
         ) : null}
         <div className="mt-5 flex items-center justify-end gap-2">
           <button

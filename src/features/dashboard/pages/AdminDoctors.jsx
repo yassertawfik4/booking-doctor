@@ -9,7 +9,7 @@ import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { Field, TextInput, Textarea, Select } from "../components/FormFields";
-import { PlusIcon, EditIcon, TrashIcon, RefreshIcon } from "../../../components/icons";
+import { PlusIcon, EditIcon, ShieldBanIcon, RefreshIcon } from "../../../components/icons";
 import {
   createAdminDoctor,
   deactivateAdminDoctor,
@@ -17,7 +17,7 @@ import {
   listAdminDoctors,
   updateAdminDoctor,
 } from "../api/adminDoctorsApi";
-import { listCategories } from "../../categories/api/categoriesApi";
+import { listActiveAdminCategories } from "../api/adminCategoriesApi";
 import { formatDateLong } from "../../../lib/format";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
@@ -58,9 +58,8 @@ export default function AdminDoctors() {
   });
 
   const categoriesQuery = useQuery({
-    queryKey: ["categories"],
-    queryFn: listCategories,
-    staleTime: 5 * 60_000,
+    queryKey: ["admin", "categories", "active-options"],
+    queryFn: listActiveAdminCategories,
   });
 
   const formInitRef = useRef(false);
@@ -144,20 +143,6 @@ export default function AdminDoctors() {
   const openCreate = () => {
     setEditing(null);
     setForm({ ...emptyForm, categoryId: categoriesQuery.data?.[0]?.id || "" });
-    setFormError("");
-    setFormOpen(true);
-  };
-
-  const openEdit = (doctor) => {
-    setEditing(doctor);
-    setForm({
-      name: doctor.name || "",
-      categoryId: doctor.category?.id || "",
-      bio: doctor.bio || "",
-      imageFile: null,
-      imagePreview: doctor.imageUrl || "",
-      status: doctor.status || "ACTIVE",
-    });
     setFormError("");
     setFormOpen(true);
   };
@@ -291,7 +276,7 @@ export default function AdminDoctors() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-body">
-                      {d.services?.length || 0}
+                      {d.serviceCount ?? d.services?.length ?? 0}
                     </td>
                     <td className="px-4 py-3 text-body">
                       {formatDateLong(d.createdAt)}
@@ -319,7 +304,7 @@ export default function AdminDoctors() {
                             className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
                             title="Deactivate"
                           >
-                            <TrashIcon />
+                            <ShieldBanIcon />
                           </button>
                         ) : null}
                       </div>

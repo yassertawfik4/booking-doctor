@@ -14,6 +14,7 @@ import {
   EditIcon,
   PlusIcon,
   RefreshIcon,
+  ShieldBanIcon,
   TrashIcon,
 } from "../../../components/icons";
 import {
@@ -29,7 +30,7 @@ import {
   updateAdminService,
 } from "../api/adminServicesApi";
 import { getAdminDoctor, updateAdminDoctor } from "../api/adminDoctorsApi";
-import { listCategories } from "../../categories/api/categoriesApi";
+import { listActiveAdminCategories } from "../api/adminCategoriesApi";
 import {
   formatBookingDate,
   formatDateLong,
@@ -101,9 +102,8 @@ export default function AdminDoctorDetails() {
   });
 
   const categoriesQuery = useQuery({
-    queryKey: ["categories"],
-    queryFn: listCategories,
-    staleTime: 5 * 60_000,
+    queryKey: ["admin", "categories", "active-options"],
+    queryFn: listActiveAdminCategories,
   });
 
   const doctorInitRef = useRef(false);
@@ -333,7 +333,7 @@ export default function AdminDoctorDetails() {
             <div>
               <p className="text-base font-bold text-ink">{doctor.name}</p>
               <p className="text-xs text-muted">
-                {doctor.category?.name} • ID {doctor.id}
+                {doctor.category?.name}
               </p>
             </div>
           </div>
@@ -417,7 +417,7 @@ export default function AdminDoctorDetails() {
                         className="rounded-lg p-1.5 text-body transition hover:bg-amber-50 hover:text-amber-600"
                         title="Deactivate"
                       >
-                        <TrashIcon />
+                        <ShieldBanIcon />
                       </button>
                     ) : null}
                     <button

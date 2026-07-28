@@ -15,12 +15,14 @@ import {
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { formatRelative } from "../../../lib/format";
 
+const MEDICAL_RECORD_CREATED_KIND = "medical.record.created";
+
 function notificationIcon(metadata) {
   const kind = metadata?.kind;
   if (typeof kind === "string" && kind.startsWith("appointment")) {
     return <InfoIcon className="size-4 text-brand" />;
   }
-  if (kind === "review.posted") {
+  if (kind === "review.posted" || kind === MEDICAL_RECORD_CREATED_KIND) {
     return <CheckIcon className="size-4 text-emerald-600" />;
   }
   return <BellIcon className="size-4 text-brand" />;
@@ -30,17 +32,51 @@ export default function NotificationBell() {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [toast, setToast] = useState(null);
   const containerRef = useRef(null);
+  const seenNotificationIdsRef = useRef(new Set());
+  const hasLoadedNotificationsRef = useRef(false);
 
   const notificationsQuery = useQuery({
     queryKey: ["notifications", { pageSize: 10 }],
     queryFn: () => listNotifications({ pageSize: 10 }),
     enabled: isAuthenticated,
-    refetchInterval: 60_000,
+    refetchInterval: 15_000,
   });
 
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
   const notifications = notificationsQuery.data?.notifications ?? [];
+
+  useEffect(() => {
+    if (!notificationsQuery.data) return;
+
+    const currentNotifications = notificationsQuery.data.notifications ?? [];
+    if (!hasLoadedNotificationsRef.current) {
+      seenNotificationIdsRef.current = new Set(
+        currentNotifications.map((notification) => notification.id),
+      );
+      hasLoadedNotificationsRef.current = true;
+      return;
+    }
+
+    const newRecordNotification = currentNotifications.find(
+      (notification) =>
+        !seenNotificationIdsRef.current.has(notification.id) &&
+        notification.metadata?.kind === MEDICAL_RECORD_CREATED_KIND,
+    );
+
+    seenNotificationIdsRef.current = new Set(
+      currentNotifications.map((notification) => notification.id),
+    );
+
+    if (newRecordNotification) setToast(newRecordNotification);
+  }, [notificationsQuery.data]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timeoutId = window.setTimeout(() => setToast(null), 6_000);
+    return () => window.clearTimeout(timeoutId);
+  }, [toast]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +107,28 @@ export default function NotificationBell() {
 
   return (
     <div className="relative" ref={containerRef}>
+      {toast ? (
+        <div
+          role="status"
+          className="fixed top-5 right-5 z-[70] flex w-[min(22rem,calc(100vw-2.5rem))] items-start gap-3 rounded-2xl border border-emerald-200 bg-card p-4 shadow-xl shadow-emerald-950/10"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <CheckIcon />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-ink">{toast.title}</p>
+            <p className="mt-0.5 text-xs leading-5 text-body">{toast.body}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setToast(null)}
+            className="text-muted transition hover:text-ink"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+      ) : null}
       <button
         type="button"
         aria-label="Notifications"

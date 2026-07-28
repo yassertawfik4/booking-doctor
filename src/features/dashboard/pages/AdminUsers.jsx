@@ -6,7 +6,7 @@ import EmptyState from "../components/EmptyState";
 import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
 import { Select } from "../components/FormFields";
-import { RefreshIcon, TrashIcon, EditIcon } from "../../../components/icons";
+import { RefreshIcon, ShieldBanIcon, EditIcon } from "../../../components/icons";
 import {
   changeAdminUserRole,
   deactivateAdminUser,
@@ -199,7 +199,7 @@ export default function AdminUsers() {
                             className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
                             title="Deactivate"
                           >
-                            <TrashIcon />
+                            <ShieldBanIcon />
                           </button>
                         ) : null}
                       </div>

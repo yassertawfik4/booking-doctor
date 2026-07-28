@@ -92,17 +92,17 @@ const Home = () => {
               your medical history with absolute precision.
             </p>
 
-            <div className="flex flex-nowrap items-center gap-3 pt-2 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-3 pt-2 sm:gap-4">
               <Link
                 to="/doctors"
-                className="group flex h-12 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 sm:h-14 sm:px-6 sm:text-sm"
+                className="group flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 sm:h-12 sm:px-5 sm:text-sm"
               >
                 Book Now
                 <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
               <a
                 href="tel:+201000000000"
-                className="group flex h-12 shrink-0 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 transition-all duration-300 hover:border-brand/30 hover:bg-surface sm:h-14 sm:gap-2.5 sm:px-5"
+                className="group flex h-10 shrink-0 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 transition-all duration-300 hover:border-brand/30 hover:bg-surface sm:h-12 sm:gap-2.5 sm:px-4"
               >
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-110 sm:size-8">
                   <PhoneIcon />

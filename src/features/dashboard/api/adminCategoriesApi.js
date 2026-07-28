@@ -13,6 +13,30 @@ export async function listAdminCategories(params = {}) {
   };
 }
 
+export async function listActiveAdminCategories() {
+  const pageSize = 100;
+  const firstPage = await listAdminCategories({
+    status: "ACTIVE",
+    page: 1,
+    pageSize,
+  });
+
+  const totalPages = Math.ceil(firstPage.total / pageSize);
+  if (totalPages <= 1) return firstPage.categories;
+
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) =>
+      listAdminCategories({
+        status: "ACTIVE",
+        page: index + 2,
+        pageSize,
+      }),
+    ),
+  );
+
+  return [firstPage, ...remainingPages].flatMap((page) => page.categories);
+}
+
 export async function getAdminCategory(id) {
   const { data } = await api.get(
     `/api/admin/categories/${encodeURIComponent(id)}`,

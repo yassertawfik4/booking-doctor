@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import {
   listAdminAppointments,
 } from "../api/adminAppointmentsApi";
 import { listAdminDoctors } from "../api/adminDoctorsApi";
+import { listAdminUsers } from "../api/adminUsersApi";
 import {
   formatBookingDate,
   formatRelative,
@@ -39,6 +40,12 @@ export default function AdminAppointments() {
   const [status, setStatus] = useState(initialStatus);
   const [doctorId, setDoctorId] = useState("");
   const [confirm, setConfirm] = useState(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const appointmentsQuery = useQuery({
     queryKey: ["admin", "appointments", { status, doctorId, page }],
@@ -55,6 +62,12 @@ export default function AdminAppointments() {
   const doctorsQuery = useQuery({
     queryKey: ["admin", "doctors", "options"],
     queryFn: () => listAdminDoctors({ pageSize: 100, status: "ACTIVE" }),
+    staleTime: 60_000,
+  });
+
+  const usersQuery = useQuery({
+    queryKey: ["admin", "users", "appointment-patients"],
+    queryFn: () => listAdminUsers({ pageSize: 100 }),
     staleTime: 60_000,
   });
 
@@ -78,6 +91,18 @@ export default function AdminAppointments() {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
     },
+    onError: (err) => {
+      setConfirm((current) =>
+        current?.kind === "complete"
+          ? {
+              ...current,
+              error:
+                err?.message ||
+                "This appointment cannot be completed yet.",
+            }
+          : current,
+      );
+    },
   });
 
   const appointments = appointmentsQuery.data?.appointments ?? [];
@@ -89,6 +114,12 @@ export default function AdminAppointments() {
     for (const d of doctorsQuery.data?.doctors ?? []) map.set(d.id, d);
     return map;
   }, [doctorsQuery.data]);
+
+  const patientLookup = useMemo(() => {
+    const map = new Map();
+    for (const user of usersQuery.data?.users ?? []) map.set(user.id, user);
+    return map;
+  }, [usersQuery.data]);
 
   const setStatusAndUrl = (s) => {
     setStatus(s);
@@ -179,6 +210,14 @@ export default function AdminAppointments() {
               <tbody>
                 {appointments.map((a) => {
                   const d = formatBookingDate(a.scheduledAt);
+                  const appointmentTime = new Date(a.scheduledAt).getTime();
+                  const canComplete =
+                    Number.isFinite(appointmentTime) && appointmentTime <= currentTime;
+                  const patient = patientLookup.get(
+                    a.patient?.id || a.patientId || a.user?.id || a.userId,
+                  );
+                  const patientName =
+                    a.patient?.name || a.user?.name || patient?.name || "Patient";
                   return (
                     <tr
                       key={a.id}
@@ -212,7 +251,9 @@ export default function AdminAppointments() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-body">
-                        <p className="text-[11px] text-muted">{a.id}</p>
+                        <p className="font-semibold text-ink">
+                          {patientName}
+                        </p>
                         {a.patientNotes ? (
                           <p className="mt-1 max-w-xs truncate text-xs text-body">
                             {a.patientNotes}
@@ -239,8 +280,13 @@ export default function AdminAppointments() {
                               onClick={() =>
                                 setConfirm({ kind: "complete", appointment: a })
                               }
-                              className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700"
-                              title="Mark complete"
+                              disabled={!canComplete}
+                              className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-body"
+                              title={
+                                canComplete
+                                  ? "Mark complete"
+                                  : "Available after the appointment time"
+                              }
                             >
                               <CheckIcon />
                             </button>
@@ -333,6 +379,7 @@ export default function AdminAppointments() {
         }}
         busy={completeMutation.isPending}
         tone="brand"
+        error={confirm?.error}
       />
       <ConfirmDialog
         open={confirm?.kind === "cancel"}

@@ -7,7 +7,7 @@ import EmptyState from "../components/EmptyState";
 import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
 import { Field, TextInput, Select } from "../components/FormFields";
-import { PlusIcon, EditIcon, TrashIcon, RefreshIcon } from "../../../components/icons";
+import { PlusIcon, EditIcon, ShieldBanIcon, TrashIcon, RefreshIcon } from "../../../components/icons";
 import {
   createAdminCategory,
   deactivateAdminCategory,
@@ -51,6 +51,7 @@ export default function AdminCategories() {
       setForm(emptyForm);
       setFormError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
     onError: (err) => setFormError(err?.message || "Failed to create category."),
@@ -64,6 +65,7 @@ export default function AdminCategories() {
       setForm(emptyForm);
       setFormError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (err) => setFormError(err?.message || "Failed to update category."),
   });
@@ -73,6 +75,7 @@ export default function AdminCategories() {
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
   });
 
@@ -81,6 +84,7 @@ export default function AdminCategories() {
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (err) => setConfirm((c) => ({ ...c, error: err?.message })),
   });
@@ -248,8 +252,10 @@ export default function AdminCategories() {
                               setConfirm({ kind: "deactivate", category: c })
                             }
                             className="rounded-lg p-1.5 text-body transition hover:bg-amber-50 hover:text-amber-600"
+                            title="Deactivate"
+                            aria-label="Deactivate"
                           >
-                            <TrashIcon />
+                            <ShieldBanIcon />
                           </button>
                         ) : null}
                         <button

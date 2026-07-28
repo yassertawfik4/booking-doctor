@@ -16,6 +16,7 @@ import {
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import Loader from "../../../components/ui/Loader";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import { listDoctors } from "../../doctors/api/doctorsApi";
 import {
   formatBookingDate,
   formatRelative,
@@ -158,6 +159,13 @@ function Bookings() {
     enabled: isAuthenticated,
   });
 
+  const doctorsQuery = useQuery({
+    queryKey: ["doctors", "booking-images"],
+    queryFn: () => listDoctors({ pageSize: 100 }),
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+  });
+
   const cancelMutation = useMutation({
     mutationFn: cancelAppointment,
     onSuccess: () => {
@@ -198,22 +206,42 @@ function Bookings() {
     },
   });
 
-  const appointments = appointmentsQuery.data?.appointments ?? [];
+  const doctorsById = useMemo(
+    () =>
+      new Map(
+        (doctorsQuery.data?.doctors ?? []).map((doctor) => [
+          doctor.id,
+          doctor,
+        ]),
+      ),
+    [doctorsQuery.data],
+  );
 
   const enriched = useMemo(
-    () =>
-      appointments.map((a) => {
+    () => {
+      const appointments = appointmentsQuery.data?.appointments ?? [];
+
+      return appointments.map((a) => {
         const status = mapAppointmentStatus(a.status);
         const bookingDate = formatBookingDate(a.scheduledAt);
+        const doctorFromDirectory = doctorsById.get(a.doctor?.id);
         return {
           ...a,
+          doctor: a.doctor
+            ? {
+                ...doctorFromDirectory,
+                ...a.doctor,
+                imageUrl:
+                  a.doctor.imageUrl || doctorFromDirectory?.imageUrl || "",
+              }
+            : a.doctor,
           displayStatus: status,
           rawStatus: a.status,
           ...bookingDate,
         };
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [appointmentsQuery.data],
+      });
+    },
+    [appointmentsQuery.data?.appointments, doctorsById],
   );
 
   const visible =

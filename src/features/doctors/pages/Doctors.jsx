@@ -270,7 +270,7 @@ const Doctors = () => {
                   />
                 </div>
 
-                <span className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-base font-bold text-white shadow-md transition group-hover/card:bg-brand-dark">
+                <span className="mt-6 mx-auto flex w-4/5 max-w-56 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-md transition group-hover/card:bg-brand-dark">
                   View Profile
                   <CalendarIcon />
                 </span>

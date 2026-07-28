@@ -96,8 +96,15 @@ export default function AdminMedicalRecord() {
 
   const appointment = appointmentQuery.data;
   const appointmentStatus = appointment?.status;
+  const patientName =
+    appointment?.patient?.name ||
+    appointment?.user?.name ||
+    appointment?.patientName ||
+    "Patient";
   const record = recordQuery.data;
-  const isNew = recordQuery.isError && recordQuery.error?.isNotFound();
+  const isNew =
+    recordQuery.data === null ||
+    (recordQuery.isError && recordQuery.error?.isNotFound());
   const isNotCompleted = appointmentStatus && appointmentStatus !== "COMPLETED";
   const readOnly = !!record && !editing;
   const hasExistingRecord = !!record && !recordQuery.error;
@@ -191,7 +198,7 @@ export default function AdminMedicalRecord() {
               Patient
             </p>
             <p className="mt-1 text-sm font-bold text-ink">
-              {appointmentId}
+              {patientName}
             </p>
           </div>
           <div className="rounded-2xl border border-line/25 bg-card p-4">
