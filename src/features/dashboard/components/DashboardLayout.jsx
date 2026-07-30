@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth/hooks/useAuth.js";
+import { useAuth } from "../../auth/hooks/useAuth.js";
 import {
   ArrowRightIcon,
   BadgeCheckIcon,
@@ -14,7 +14,7 @@ import {
   StethoscopeIcon,
   UserIcon,
   LogoIcon,
-} from "../../components/icons";
+} from "../../../components/icons";
 
 const navItems = [
   { to: "/admin", label: "Overview", Icon: HomeIcon, end: true },

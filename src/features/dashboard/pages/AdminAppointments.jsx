@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
+import DashboardLayout from "../components/DashboardLayout";
+import AdminAppointmentsTable from "../components/AdminAppointmentsTable";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
+import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
+import Pagination from "../components/Pagination";
+import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
 import { Select } from "../components/FormFields";
-import { CheckIcon, EditIcon, RefreshIcon, TrashIcon } from "../../../components/icons";
 import {
   cancelAdminAppointment,
   completeAdminAppointment,
@@ -17,20 +19,7 @@ import {
 } from "../api/adminAppointmentsApi";
 import { listAdminDoctors } from "../api/adminDoctorsApi";
 import { listAdminUsers } from "../api/adminUsersApi";
-import {
-  formatBookingDate,
-  formatRelative,
-  formatTime,
-} from "../../../lib/format";
-
 const STATUS_FILTERS = ["ALL", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
-
-const STATUS_STYLES = {
-  PENDING: "bg-amber-100 text-amber-700",
-  CONFIRMED: "bg-brand/10 text-brand",
-  COMPLETED: "bg-emerald-100 text-emerald-700",
-  CANCELLED: "bg-red-50 text-red-600",
-};
 
 export default function AdminAppointments() {
   const queryClient = useQueryClient();
@@ -136,16 +125,7 @@ export default function AdminAppointments() {
     <DashboardLayout
       title="Appointments"
       subtitle={`${total} total`}
-      action={
-        <button
-          type="button"
-          onClick={() => appointmentsQuery.refetch()}
-          className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-          aria-label="Refresh"
-        >
-          <RefreshIcon />
-        </button>
-      }
+      action={<RefreshButton onClick={() => appointmentsQuery.refetch()} />}
     >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="w-full sm:w-72">
@@ -164,23 +144,11 @@ export default function AdminAppointments() {
             ))}
           </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setStatusAndUrl(s)}
-              className={
-                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                (status === s
-                  ? "border-brand bg-brand text-white"
-                  : "border-line/30 bg-card text-body hover:border-brand/40")
-              }
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          items={STATUS_FILTERS}
+          value={status}
+          onChange={setStatusAndUrl}
+        />
       </div>
 
       {appointmentsQuery.isError ? (
@@ -195,164 +163,28 @@ export default function AdminAppointments() {
           description="Try a different filter or date range."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line/25 bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-surface text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                <tr>
-                  <th className="px-4 py-3">Doctor</th>
-                  <th className="px-4 py-3">When</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Patient</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {appointments.map((a) => {
-                  const d = formatBookingDate(a.scheduledAt);
-                  const appointmentTime = new Date(a.scheduledAt).getTime();
-                  const canComplete =
-                    Number.isFinite(appointmentTime) && appointmentTime <= currentTime;
-                  const patient = patientLookup.get(
-                    a.patient?.id || a.patientId || a.user?.id || a.userId,
-                  );
-                  const patientName =
-                    a.patient?.name || a.user?.name || patient?.name || "Patient";
-                  return (
-                    <tr
-                      key={a.id}
-                      className="border-t border-line/15 transition hover:bg-surface/60"
-                    >
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-ink">
-                          {a.doctor?.name || doctorLookup.get(a.doctorId)?.name}
-                        </p>
-                        <p className="text-[11px] text-muted">
-                          {a.doctor?.category?.name}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 text-body">
-                        {d.weekday}, {d.month} {d.shortDate} • {formatTime(a.scheduledAt)}
-                        {a.cancelledAt ? (
-                          <p className="text-[11px] text-red-600">
-                            Cancelled {formatRelative(a.cancelledAt)}
-                            {a.cancelledBy ? ` by ${a.cancelledBy.toLowerCase()}` : ""}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={
-                            "rounded-full px-2 py-0.5 text-[10px] font-bold " +
-                            (STATUS_STYLES[a.status] || "")
-                          }
-                        >
-                          {a.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-body">
-                        <p className="font-semibold text-ink">
-                          {patientName}
-                        </p>
-                        {a.patientNotes ? (
-                          <p className="mt-1 max-w-xs truncate text-xs text-body">
-                            {a.patientNotes}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {a.status === "PENDING" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirm({ kind: "confirm", appointment: a })
-                              }
-                              className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700"
-                              title="Confirm"
-                            >
-                              <CheckIcon />
-                            </button>
-                          ) : null}
-                          {a.status === "CONFIRMED" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirm({ kind: "complete", appointment: a })
-                              }
-                              disabled={!canComplete}
-                              className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-body"
-                              title={
-                                canComplete
-                                  ? "Mark complete"
-                                  : "Available after the appointment time"
-                              }
-                            >
-                              <CheckIcon />
-                            </button>
-                          ) : null}
-                          {a.status !== "CANCELLED" && a.status !== "COMPLETED" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirm({ kind: "cancel", appointment: a })
-                              }
-                              className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                              title="Cancel"
-                            >
-                              <TrashIcon />
-                            </button>
-                          ) : null}
-                          <Link
-                            to={`/admin/appointments/${a.id}/record`}
-                            className={
-                              "rounded-lg p-1.5 transition " +
-                              (a.status === "COMPLETED"
-                                ? "text-body hover:bg-surface hover:text-ink"
-                                : "text-muted hover:bg-surface hover:text-body")
-                            }
-                            title={
-                              a.status === "COMPLETED"
-                                ? "Medical record"
-                                : `Medical record (appointment ${a.status})`
-                            }
-                          >
-                            <EditIcon />
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <AdminAppointmentsTable
+          appointments={appointments}
+          doctorLookup={doctorLookup}
+          patientLookup={patientLookup}
+          currentTime={currentTime}
+          onConfirm={(appointment) =>
+            setConfirm({ kind: "confirm", appointment })
+          }
+          onComplete={(appointment) =>
+            setConfirm({ kind: "complete", appointment })
+          }
+          onCancel={(appointment) =>
+            setConfirm({ kind: "cancel", appointment })
+          }
+        />
       )}
 
-      {totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Prev
-          </button>
-          <span className="text-xs text-body">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "confirm"}

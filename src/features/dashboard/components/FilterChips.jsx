@@ -1,0 +1,26 @@
+export default function FilterChips({
+  items,
+  value,
+  onChange,
+  className = "flex flex-wrap items-center gap-2",
+}) {
+  return (
+    <div className={className}>
+      {items.map((item) => (
+        <button
+          key={item}
+          type="button"
+          onClick={() => onChange(item)}
+          className={
+            "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
+            (value === item
+              ? "border-brand bg-brand text-white"
+              : "border-line/30 bg-card text-body hover:border-brand/40")
+          }
+        >
+          {item}
+        </button>
+      ))}
+    </div>
+  );
+}

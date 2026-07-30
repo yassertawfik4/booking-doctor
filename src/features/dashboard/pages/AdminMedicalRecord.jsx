@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
+import DashboardLayout from "../components/DashboardLayout";
+import MedicalRecordForm from "../components/MedicalRecordForm";
 import PageError from "../components/PageError";
 import Loader from "../../../components/ui/Loader";
-import { Field, Textarea } from "../components/FormFields";
 import {
   ArrowLeftIcon,
   InfoIcon,
-  LinkIcon,
-  PlusIcon,
-  TrashIcon,
 } from "../../../components/icons";
 import {
   createAdminMedicalRecord,
@@ -287,109 +284,35 @@ export default function AdminMedicalRecord() {
       {recordQuery.isLoading ? (
         <Loader />
       ) : (
-        <form
+        <MedicalRecordForm
+          form={form}
+          readOnly={readOnly}
+          cannotCreate={cannotCreate}
+          hasRecord={!!record}
+          isNew={isNew}
+          error={formError}
+          isPending={
+            createMutation.isPending || updateMutation.isPending
+          }
+          onChange={setForm}
+          onUpdateUrl={updateUrl}
+          onRemoveUrl={removeUrlField}
+          onAddUrl={addUrlField}
+          onCancel={() => {
+            setEditing(false);
+            setFormError("");
+            if (record) {
+              setForm({
+                notes: record.notes || "",
+                attachmentUrls:
+                  record.attachmentUrls?.length > 0
+                    ? record.attachmentUrls
+                    : [""],
+              });
+            }
+          }}
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-line/25 bg-card p-5 shadow-sm"
-        >
-          <Field
-            label="Clinical notes"
-            hint={readOnly ? "" : "Up to 10,000 characters"}
-          >
-            <Textarea
-              rows={8}
-              disabled={readOnly}
-              value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-              placeholder="Diagnosis, treatment plan, observations…"
-            />
-          </Field>
-
-          <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.05em] text-body uppercase">
-              Attachments
-            </p>
-            <div className="space-y-2">
-              {form.attachmentUrls.map((url, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="text-muted">
-                    <LinkIcon className="size-4" />
-                  </span>
-                  <input
-                    type="url"
-                    disabled={readOnly}
-                    value={url}
-                    onChange={(e) => updateUrl(i, e.target.value)}
-                    placeholder="https://example.com/lab-result.pdf"
-                    className="flex-1 rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand disabled:bg-surface"
-                  />
-                  {!readOnly ? (
-                    <button
-                      type="button"
-                      onClick={() => removeUrlField(i)}
-                      className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                      aria-label="Remove"
-                    >
-                      <TrashIcon />
-                    </button>
-                  ) : null}
-                </div>
-              ))}
-              {!readOnly ? (
-                <button
-                  type="button"
-                  onClick={addUrlField}
-                  className="inline-flex items-center gap-1 rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-gray-50"
-                >
-                  <PlusIcon />
-                  Add URL
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          {formError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-              {formError}
-            </p>
-          ) : null}
-
-          {!readOnly && !cannotCreate ? (
-            <div className="flex items-center justify-end gap-2">
-              {record ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(false);
-                    setFormError("");
-                    if (record) {
-                      setForm({
-                        notes: record.notes || "",
-                        attachmentUrls:
-                          record.attachmentUrls?.length > 0
-                            ? record.attachmentUrls
-                            : [""],
-                      });
-                    }
-                  }}
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-                >
-                  Cancel
-                </button>
-              ) : null}
-              <button
-                type="submit"
-                disabled={createMutation.isPending || updateMutation.isPending}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-              >
-                {createMutation.isPending || updateMutation.isPending
-                  ? "Saving…"
-                  : isNew
-                    ? "Create record"
-                    : "Save changes"}
-              </button>
-            </div>
-          ) : null}
-        </form>
+        />
       )}
 
       {cannotCreate && readOnly ? (

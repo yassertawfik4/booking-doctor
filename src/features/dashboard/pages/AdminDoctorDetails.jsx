@@ -1,21 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
-import Modal from "../components/Modal";
+import DashboardLayout from "../components/DashboardLayout";
 import ConfirmDialog from "../components/ConfirmDialog";
-import EmptyState from "../components/EmptyState";
+import AdminDoctorEditModal from "../components/AdminDoctorEditModal";
 import PageError from "../components/PageError";
+import AdminDoctorServices from "../components/AdminDoctorServices";
+import AdminDoctorSlots from "../components/AdminDoctorSlots";
+import AdminDoctorSummary from "../components/AdminDoctorSummary";
+import AdminServiceModal from "../components/AdminServiceModal";
+import AdminSlotModal from "../components/AdminSlotModal";
 import Loader from "../../../components/ui/Loader";
-import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
-import { Field, TextInput, Select } from "../components/FormFields";
 import {
   ArrowLeftIcon,
   EditIcon,
-  PlusIcon,
-  RefreshIcon,
-  ShieldBanIcon,
-  TrashIcon,
 } from "../../../components/icons";
 import {
   createAdminSlot,
@@ -31,19 +29,7 @@ import {
 } from "../api/adminServicesApi";
 import { getAdminDoctor, updateAdminDoctor } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
-import {
-  formatBookingDate,
-  formatDateLong,
-  formatPrice,
-  formatTime,
-  discountLabel,
-} from "../../../lib/format";
-
-const STATUS_STYLES = {
-  AVAILABLE: "bg-emerald-100 text-emerald-700",
-  BOOKED: "bg-amber-100 text-amber-700",
-  BLOCKED: "bg-red-50 text-red-600",
-};
+import { formatTime } from "../../../lib/format";
 
 const emptyServiceForm = {
   name: "",
@@ -321,500 +307,69 @@ export default function AdminDoctorDetails() {
       </Link>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <article className="rounded-2xl border border-line/25 bg-card p-5 shadow-sm lg:col-span-1">
-          <div className="flex items-center gap-4">
-            <ImageOrFallback
-              src={doctor.imageUrl}
-              name={doctor.name}
-              alt=""
-              className="size-16 rounded-full border border-line/20 object-cover"
-              fallbackClassName="size-16 rounded-full border border-line/20 text-xl"
-            />
-            <div>
-              <p className="text-base font-bold text-ink">{doctor.name}</p>
-              <p className="text-xs text-muted">
-                {doctor.category?.name}
-              </p>
-            </div>
-          </div>
-          {doctor.bio ? (
-            <p className="mt-4 text-sm leading-6 text-body">{doctor.bio}</p>
-          ) : (
-            <p className="mt-4 text-sm italic text-muted">No bio yet.</p>
-          )}
-          <dl className="mt-4 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between">
-              <dt className="text-muted">Status</dt>
-              <dd className="font-semibold text-ink">{doctor.status}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-muted">Created</dt>
-              <dd className="font-semibold text-ink">
-                {formatDateLong(doctor.createdAt)}
-              </dd>
-            </div>
-          </dl>
-        </article>
-
-        <article className="rounded-2xl border border-line/25 bg-card p-5 shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand">
-                Catalog
-              </p>
-              <h2 className="mt-1 text-lg font-bold text-ink">Services</h2>
-            </div>
-            <button
-              type="button"
-              onClick={openCreateService}
-              className="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white"
-            >
-              <PlusIcon />
-              Add service
-            </button>
-          </div>
-
-          {servicesQuery.isLoading ? (
-            <Loader />
-          ) : services.length === 0 ? (
-            <EmptyState
-              title="No services"
-              description="Add a service to start showing prices on the public page."
-            />
-          ) : (
-            <ul className="mt-4 divide-y divide-line/15">
-              {services.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-ink">
-                      {s.name}
-                    </p>
-                    <p className="text-[11px] text-muted">
-                      {s.price !== null ? formatPrice(s.price) : "Free"}{" "}
-                      {s.discountPercent > 0
-                        ? `• ${discountLabel(s.discountPercent)} → ${formatPrice(s.finalPrice)}`
-                        : ""}{" "}
-                      • {s.status}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEditService(s)}
-                      className="rounded-lg p-1.5 text-body transition hover:bg-surface hover:text-ink"
-                    >
-                      <EditIcon />
-                    </button>
-                    {s.status === "ACTIVE" ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirm({ kind: "deactivate-service", service: s })
-                        }
-                        className="rounded-lg p-1.5 text-body transition hover:bg-amber-50 hover:text-amber-600"
-                        title="Deactivate"
-                      >
-                        <ShieldBanIcon />
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setConfirm({ kind: "delete-service", service: s })
-                      }
-                      className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                      title="Delete"
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
+        <AdminDoctorSummary doctor={doctor} />
+        <AdminDoctorServices
+          services={services}
+          isLoading={servicesQuery.isLoading}
+          onCreate={openCreateService}
+          onEdit={openEditService}
+          onDeactivate={(service) =>
+            setConfirm({ kind: "deactivate-service", service })
+          }
+          onDelete={(service) =>
+            setConfirm({ kind: "delete-service", service })
+          }
+        />
       </div>
 
-      <article className="mt-6 rounded-2xl border border-line/25 bg-card p-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand">
-              Availability
-            </p>
-            <h2 className="mt-1 text-lg font-bold text-ink">Slots</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => slotsQuery.refetch()}
-              className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-              aria-label="Refresh"
-            >
-              <RefreshIcon />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSlotForm(emptySlotForm);
-                setSlotError("");
-                setSlotModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white"
-            >
-              <PlusIcon />
-              Add slot
-            </button>
-          </div>
-        </div>
+      <AdminDoctorSlots
+        slots={slots}
+        isLoading={slotsQuery.isLoading}
+        onRefresh={() => slotsQuery.refetch()}
+        onCreate={() => {
+          setSlotForm(emptySlotForm);
+          setSlotError("");
+          setSlotModalOpen(true);
+        }}
+        onDelete={(slot) => setConfirm({ kind: "delete-slot", slot })}
+      />
 
-        {slotsQuery.isLoading ? (
-          <Loader />
-        ) : slots.length === 0 ? (
-          <EmptyState
-            title="No slots"
-            description="Add available time windows patients can book."
-          />
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                <tr>
-                  <th className="py-2 pr-3">Date</th>
-                  <th className="py-2 pr-3">Time</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {slots.map((s) => {
-                  const d = formatBookingDate(s.startsAt);
-                  return (
-                    <tr key={s.id} className="border-t border-line/15">
-                      <td className="py-2 pr-3 text-body">
-                        {d.weekday}, {d.month} {d.shortDate}
-                      </td>
-                      <td className="py-2 pr-3 text-body">
-                        {formatTime(s.startsAt)} – {formatTime(s.endsAt)}
-                      </td>
-                      <td className="py-2 pr-3">
-                        <span
-                          className={
-                            "rounded-full px-2 py-0.5 text-[10px] font-bold " +
-                            (STATUS_STYLES[s.status] || "")
-                          }
-                        >
-                          {s.status}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-right">
-                        {s.status === "AVAILABLE" ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirm({ kind: "delete-slot", slot: s })
-                            }
-                            className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                          >
-                            <TrashIcon />
-                          </button>
-                        ) : (
-                          <span className="text-[11px] text-muted">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </article>
-
-      <Modal
+      <AdminServiceModal
         open={serviceModalOpen}
+        editingService={editingService}
+        form={serviceForm}
+        error={serviceError}
+        isPending={
+          createServiceMutation.isPending || updateServiceMutation.isPending
+        }
         onClose={() => {
           setServiceModalOpen(false);
           setEditingService(null);
         }}
-        title={editingService ? "Edit service" : "Add service"}
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setServiceModalOpen(false);
-                setEditingService(null);
-              }}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="service-form"
-              disabled={createServiceMutation.isPending || updateServiceMutation.isPending}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-            >
-              {editingService ? "Save" : "Add"}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="service-form"
-          onSubmit={handleServiceSubmit}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-          <div className="sm:col-span-2">
-            <Field label="Name" required>
-              <TextInput
-                value={serviceForm.name}
-                onChange={(e) =>
-                  setServiceForm((f) => ({ ...f, name: e.target.value }))
-                }
-                placeholder="Consultation"
-              />
-            </Field>
-          </div>
-          <Field label="Price" hint="Leave blank for free / on-request">
-            <TextInput
-              type="number"
-              min="0"
-              step="0.01"
-              value={serviceForm.price}
-              onChange={(e) =>
-                setServiceForm((f) => ({ ...f, price: e.target.value }))
-              }
-              placeholder="150.00"
-            />
-          </Field>
-          <Field label="Discount %" hint="0-100, requires a price">
-            <TextInput
-              type="number"
-              min="0"
-              max="100"
-              value={serviceForm.discountPercent}
-              onChange={(e) =>
-                setServiceForm((f) => ({
-                  ...f,
-                  discountPercent: e.target.value,
-                }))
-              }
-              placeholder="10"
-            />
-          </Field>
-          <Field label="Status">
-            <Select
-              value={serviceForm.status}
-              onChange={(e) =>
-                setServiceForm((f) => ({ ...f, status: e.target.value }))
-              }
-            >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="DEACTIVATED">DEACTIVATED</option>
-            </Select>
-          </Field>
-          {serviceError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:col-span-2">
-              {serviceError}
-            </p>
-          ) : null}
-        </form>
-      </Modal>
+        onChange={setServiceForm}
+        onSubmit={handleServiceSubmit}
+      />
 
-      <Modal
+      <AdminSlotModal
         open={slotModalOpen}
+        form={slotForm}
+        error={slotError}
+        isPending={createSlotMutation.isPending}
         onClose={() => setSlotModalOpen(false)}
-        title="Add slot"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setSlotModalOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="slot-form"
-              disabled={createSlotMutation.isPending}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-            >
-              {createSlotMutation.isPending ? "Saving…" : "Add slot"}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="slot-form"
-          onSubmit={handleSlotSubmit}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-3"
-        >
-          <div className="sm:col-span-3">
-            <Field label="Date" required>
-              <TextInput
-                type="date"
-                value={slotForm.date}
-                onChange={(e) =>
-                  setSlotForm((f) => ({ ...f, date: e.target.value }))
-                }
-              />
-            </Field>
-          </div>
-          <Field label="Start time" required>
-            <TextInput
-              type="time"
-              value={slotForm.startTime}
-              onChange={(e) =>
-                setSlotForm((f) => ({ ...f, startTime: e.target.value }))
-              }
-            />
-          </Field>
-          <Field label="End time" required>
-            <TextInput
-              type="time"
-              value={slotForm.endTime}
-              onChange={(e) =>
-                setSlotForm((f) => ({ ...f, endTime: e.target.value }))
-              }
-            />
-          </Field>
-          {slotError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:col-span-3">
-              {slotError}
-            </p>
-          ) : null}
-        </form>
-      </Modal>
+        onChange={setSlotForm}
+        onSubmit={handleSlotSubmit}
+      />
 
-      <Modal
+      <AdminDoctorEditModal
         open={editDoctorOpen}
+        form={doctorForm}
+        categories={categoriesQuery.data}
+        error={doctorError}
+        isPending={updateDoctorMutation.isPending}
         onClose={() => setEditDoctorOpen(false)}
-        title="Edit doctor"
-        size="lg"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setEditDoctorOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="doctor-edit-form"
-              disabled={updateDoctorMutation.isPending}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-            >
-              Save
-            </button>
-          </>
-        }
-      >
-        <form
-          id="doctor-edit-form"
-          onSubmit={handleDoctorSubmit}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-          <Field label="Name" required>
-            <TextInput
-              value={doctorForm.name}
-              onChange={(e) =>
-                setDoctorForm((f) => ({ ...f, name: e.target.value }))
-              }
-            />
-          </Field>
-          <Field label="Category" required>
-            <Select
-              value={doctorForm.categoryId}
-              onChange={(e) =>
-                setDoctorForm((f) => ({ ...f, categoryId: e.target.value }))
-              }
-            >
-              <option value="">Select…</option>
-              {categoriesQuery.data?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label="Image" hint="JPEG, PNG, GIF, or WebP. Max 5 MB.">
-              <div className="flex items-center gap-4">
-                {doctorForm.imagePreview ? (
-                  <ImageOrFallback
-                    src={doctorForm.imagePreview}
-                    name={doctorForm.name}
-                    alt="Preview"
-                    className="size-16 rounded-full border border-line/20 object-cover"
-                    fallbackClassName="size-16 rounded-full border border-line/20"
-                  />
-                ) : (
-                  <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">
-                    {doctorForm.name?.[0]?.toUpperCase() || "?"}
-                  </span>
-                )}
-                <label className="cursor-pointer rounded-lg border border-dashed border-line/40 bg-surface px-4 py-2 text-xs font-semibold text-body transition hover:border-brand/50 hover:bg-surface/80">
-                  Choose file
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/gif,image/webp"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setDoctorForm((f) => ({
-                          ...f,
-                          imageFile: file,
-                          imagePreview: URL.createObjectURL(file),
-                        }));
-                      }
-                    }}
-                  />
-                </label>
-                {doctorForm.imagePreview ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDoctorForm((f) => ({
-                        ...f,
-                        imageFile: null,
-                        imagePreview: "",
-                      }))
-                    }
-                    className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-500 transition hover:bg-red-50"
-                  >
-                    Remove
-                  </button>
-                ) : null}
-              </div>
-            </Field>
-          </div>
-          <div className="sm:col-span-2">
-            <Field label="Bio">
-              <textarea
-                rows={4}
-                value={doctorForm.bio}
-                onChange={(e) =>
-                  setDoctorForm((f) => ({ ...f, bio: e.target.value }))
-                }
-                className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-              />
-            </Field>
-          </div>
-          {doctorError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:col-span-2">
-              {doctorError}
-            </p>
-          ) : null}
-        </form>
-      </Modal>
+        onChange={setDoctorForm}
+        onSubmit={handleDoctorSubmit}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "deactivate-service"}

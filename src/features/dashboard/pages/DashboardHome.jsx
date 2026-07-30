@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
+import DashboardLayout from "../components/DashboardLayout";
 import { getAdminStats } from "../api/adminCoreApi";
 import { listAdminAppointments } from "../api/adminAppointmentsApi";
 import StatCard from "../components/StatCard";

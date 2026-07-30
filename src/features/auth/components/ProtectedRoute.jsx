@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "./useAuth.js";
+import { useAuth } from "../hooks/useAuth.js";
 import Loader from "../../../components/ui/Loader";
 
 export default function ProtectedRoute({ children, requireAdmin = false }) {

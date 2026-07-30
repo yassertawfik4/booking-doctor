@@ -13,15 +13,15 @@ import Home from "./features/home/pages/Home";
 import Doctors from "./features/doctors/pages/Doctors";
 import DoctorDetails from "./features/doctors/pages/DoctorDetails";
 import Bookings from "./features/bookings/pages/Bookings";
-import Profile from "./features/profile/Profile";
+import Profile from "./features/profile/pages/Profile";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
 import { ForgotPassword } from "./features/auth/pages/ForgotPassword";
 import { VerifyEmail } from "./features/auth/pages/VerifyEmail";
 import AccountSuspended from "./features/auth/pages/AccountSuspended";
-import { AuthProvider } from "./features/auth/hooks/AuthContext";
+import { AuthProvider } from "./features/auth/context/AuthProvider";
 import { useAuth } from "./features/auth/hooks/useAuth";
-import ProtectedRoute from "./features/auth/hooks/ProtectedRoute";
+import ProtectedRoute from "./features/auth/components/ProtectedRoute";
 import { queryClient } from "./lib/queryClient";
 
 import DashboardHome from "./features/dashboard/pages/DashboardHome";

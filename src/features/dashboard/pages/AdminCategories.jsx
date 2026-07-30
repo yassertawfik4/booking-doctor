@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
-import Modal from "../components/Modal";
+import DashboardLayout from "../components/DashboardLayout";
+import AdminCategoriesTable from "../components/AdminCategoriesTable";
+import AdminCategoryModal from "../components/AdminCategoryModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
+import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
+import Pagination from "../components/Pagination";
+import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
-import { Field, TextInput, Select } from "../components/FormFields";
-import { PlusIcon, EditIcon, ShieldBanIcon, TrashIcon, RefreshIcon } from "../../../components/icons";
+import { PlusIcon } from "../../../components/icons";
 import {
   createAdminCategory,
   deactivateAdminCategory,
@@ -15,7 +18,6 @@ import {
   listAdminCategories,
   updateAdminCategory,
 } from "../api/adminCategoriesApi";
-import { formatDateLong } from "../../../lib/format";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
@@ -151,32 +153,16 @@ export default function AdminCategories() {
           className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand"
         />
         <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setStatus(s);
-                setPage(1);
-              }}
-              className={
-                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                (status === s
-                  ? "border-brand bg-brand text-white"
-                  : "border-line/30 bg-card text-body hover:border-brand/40")
-              }
-            >
-              {s}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => categoriesQuery.refetch()}
-            className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-            aria-label="Refresh"
-          >
-            <RefreshIcon />
-          </button>
+          <FilterChips
+            items={STATUS_FILTERS}
+            value={status}
+            className="contents"
+            onChange={(nextStatus) => {
+              setStatus(nextStatus);
+              setPage(1);
+            }}
+          />
+          <RefreshButton onClick={() => categoriesQuery.refetch()} />
         </div>
       </div>
 
@@ -200,167 +186,37 @@ export default function AdminCategories() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line/25 bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-surface text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                <tr>
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Created</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {categories.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="border-t border-line/15 transition hover:bg-surface/60"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-ink">{c.name}</p>
-                      <p className="text-[11px] text-muted">{c.id}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={
-                          "rounded-full px-2 py-0.5 text-[10px] font-bold " +
-                          (c.status === "ACTIVE"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-red-50 text-red-600")
-                        }
-                      >
-                        {c.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-body">
-                      {formatDateLong(c.createdAt)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(c)}
-                          className="rounded-lg p-1.5 text-body transition hover:bg-surface hover:text-ink"
-                        >
-                          <EditIcon />
-                        </button>
-                        {c.status === "ACTIVE" ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirm({ kind: "deactivate", category: c })
-                            }
-                            className="rounded-lg p-1.5 text-body transition hover:bg-amber-50 hover:text-amber-600"
-                            title="Deactivate"
-                            aria-label="Deactivate"
-                          >
-                            <ShieldBanIcon />
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirm({ kind: "delete", category: c })
-                          }
-                          className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                        >
-                          <TrashIcon />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <AdminCategoriesTable
+          categories={categories}
+          onEdit={openEdit}
+          onDeactivate={(category) =>
+            setConfirm({ kind: "deactivate", category })
+          }
+          onDelete={(category) =>
+            setConfirm({ kind: "delete", category })
+          }
+        />
       )}
 
-      {totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Prev
-          </button>
-          <span className="text-xs text-body">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
-      <Modal
+      <AdminCategoryModal
         open={formOpen}
+        editing={editing}
+        form={form}
+        error={formError}
+        isPending={createMutation.isPending || updateMutation.isPending}
         onClose={() => {
           setFormOpen(false);
           setEditing(null);
         }}
-        title={editing ? "Edit category" : "New category"}
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setFormOpen(false);
-                setEditing(null);
-              }}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="category-form"
-              disabled={createMutation.isPending || updateMutation.isPending}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-            >
-              {editing ? "Save" : "Create"}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="category-form"
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-          <div className="sm:col-span-2">
-            <Field label="Name" required>
-              <TextInput
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Cardiology"
-              />
-            </Field>
-          </div>
-          <Field label="Status">
-            <Select
-              value={form.status}
-              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-            >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="DEACTIVATED">DEACTIVATED</option>
-            </Select>
-          </Field>
-          {formError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:col-span-2">
-              {formError}
-            </p>
-          ) : null}
-        </form>
-      </Modal>
+        onChange={setForm}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "deactivate"}

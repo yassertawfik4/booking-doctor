@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
+import DashboardLayout from "../components/DashboardLayout";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
 import PageError from "../components/PageError";
+import Pagination from "../components/Pagination";
+import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
 import { Select } from "../components/FormFields";
-import { RefreshIcon, StarFillIcon, TrashIcon } from "../../../components/icons";
+import { StarFillIcon, TrashIcon } from "../../../components/icons";
 import {
   deleteAdminReview,
   listAdminReviews,
@@ -58,16 +60,7 @@ export default function AdminReviews() {
           ? `${total} total • average ${Number(avg).toFixed(2)}`
           : `${total} total`
       }
-      action={
-        <button
-          type="button"
-          onClick={() => reviewsQuery.refetch()}
-          className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-          aria-label="Refresh"
-        >
-          <RefreshIcon />
-        </button>
-      }
+      action={<RefreshButton onClick={() => reviewsQuery.refetch()} />}
     >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="w-full sm:w-72">
@@ -132,29 +125,11 @@ export default function AdminReviews() {
         </ul>
       )}
 
-      {totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Prev
-          </button>
-          <span className="text-xs text-body">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "delete"}

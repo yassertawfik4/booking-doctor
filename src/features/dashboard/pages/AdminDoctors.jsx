@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
-import Modal from "../components/Modal";
+import DashboardLayout from "../components/DashboardLayout";
+import AdminDoctorEditModal from "../components/AdminDoctorEditModal";
+import AdminDoctorsTable from "../components/AdminDoctorsTable";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
+import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
+import Pagination from "../components/Pagination";
+import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
-import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
-import { Field, TextInput, Textarea, Select } from "../components/FormFields";
-import { PlusIcon, EditIcon, ShieldBanIcon, RefreshIcon } from "../../../components/icons";
+import { PlusIcon } from "../../../components/icons";
 import {
   createAdminDoctor,
   deactivateAdminDoctor,
@@ -18,7 +20,6 @@ import {
   updateAdminDoctor,
 } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
-import { formatDateLong } from "../../../lib/format";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
@@ -177,32 +178,16 @@ export default function AdminDoctors() {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setStatus(s);
-                setPage(1);
-              }}
-              className={
-                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                (status === s
-                  ? "border-brand bg-brand text-white"
-                  : "border-line/30 bg-card text-body hover:border-brand/40")
-              }
-            >
-              {s}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => doctorsQuery.refetch()}
-            className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-            aria-label="Refresh"
-          >
-            <RefreshIcon />
-          </button>
+          <FilterChips
+            items={STATUS_FILTERS}
+            value={status}
+            className="contents"
+            onChange={(nextStatus) => {
+              setStatus(nextStatus);
+              setPage(1);
+            }}
+          />
+          <RefreshButton onClick={() => doctorsQuery.refetch()} />
         </div>
       </div>
 
@@ -226,252 +211,55 @@ export default function AdminDoctors() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line/25 bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-surface text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-                <tr>
-                  <th className="px-4 py-3">Doctor</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Services</th>
-                  <th className="px-4 py-3">Created</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {doctors.map((d) => (
-                  <tr
-                    key={d.id}
-                    className="border-t border-line/15 transition hover:bg-surface/60"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <ImageOrFallback
-                          src={d.imageUrl}
-                          name={d.name}
-                          alt=""
-                          className="size-9 rounded-full border border-line/20 object-cover"
-                          fallbackClassName="size-9 rounded-full border border-line/20 text-xs"
-                        />
-                        <div>
-                          <p className="font-semibold text-ink">{d.name}</p>
-                          <p className="text-[11px] text-muted">{d.id}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-body">
-                      {d.category?.name || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={
-                          "rounded-full px-2 py-0.5 text-[10px] font-bold " +
-                          (d.status === "ACTIVE"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-red-50 text-red-600")
-                        }
-                      >
-                        {d.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-body">
-                      {d.serviceCount ?? d.services?.length ?? 0}
-                    </td>
-                    <td className="px-4 py-3 text-body">
-                      {formatDateLong(d.createdAt)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/admin/doctors/${d.id}`)}
-                          className="rounded-lg p-1.5 text-body transition hover:bg-surface hover:text-ink"
-                          title="Manage services & offers"
-                        >
-                          <EditIcon />
-                        </button>
-                        {d.status === "ACTIVE" ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirm({
-                                kind: "deactivate",
-                                doctor: d,
-                                error: "",
-                              })
-                            }
-                            className="rounded-lg p-1.5 text-body transition hover:bg-red-50 hover:text-red-600"
-                            title="Deactivate"
-                          >
-                            <ShieldBanIcon />
-                          </button>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <AdminDoctorsTable
+          doctors={doctors}
+          onManage={(doctor) =>
+            navigate(`/admin/doctors/${doctor.id}`)
+          }
+          onDeactivate={(doctor) =>
+            setConfirm({
+              kind: "deactivate",
+              doctor,
+              error: "",
+            })
+          }
+        />
       )}
 
-      {totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Prev
-          </button>
-          <span className="text-xs text-body">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
-      <Modal
+      <AdminDoctorEditModal
         open={formOpen}
+        form={form}
+        categories={categoriesQuery.data}
+        error={formError}
+        isPending={createMutation.isPending || updateMutation.isPending}
+        title={editing ? "Edit doctor" : "Add new doctor"}
+        formId="doctor-form"
+        nameLabel="Full name"
+        namePlaceholder="Dr. Jane Smith"
+        bioHint="Up to 2000 characters"
+        bioPlaceholder="Short biography…"
+        bioClassName="w-full resize-y rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-brand"
+        submitLabel={
+          createMutation.isPending || updateMutation.isPending
+            ? "Saving…"
+            : editing
+              ? "Save"
+              : "Create doctor"
+        }
         onClose={() => {
           setFormOpen(false);
           setEditing(null);
           setFormError("");
         }}
-        title={editing ? "Edit doctor" : "Add new doctor"}
-        size="lg"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setFormOpen(false);
-                setEditing(null);
-                setFormError("");
-              }}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="doctor-form"
-              disabled={createMutation.isPending || updateMutation.isPending}
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
-            >
-              {createMutation.isPending || updateMutation.isPending
-                ? "Saving…"
-                : editing ? "Save" : "Create doctor"}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="doctor-form"
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-          <Field label="Full name" required>
-            <TextInput
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              placeholder="Dr. Jane Smith"
-            />
-          </Field>
-          <Field label="Category" required>
-            <Select
-              value={form.categoryId}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, categoryId: e.target.value }))
-              }
-            >
-              <option value="">Select…</option>
-              {categoriesQuery.data?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label="Image" hint="JPEG, PNG, GIF, or WebP. Max 5 MB.">
-              <div className="flex items-center gap-4">
-                {form.imagePreview ? (
-                  <ImageOrFallback
-                    src={form.imagePreview}
-                    name={form.name}
-                    alt="Preview"
-                    className="size-16 rounded-full border border-line/20 object-cover"
-                    fallbackClassName="size-16 rounded-full border border-line/20"
-                  />
-                ) : (
-                  <span className="flex size-16 items-center justify-center rounded-full bg-brand/10 text-xl font-extrabold text-brand">
-                    {form.name?.[0]?.toUpperCase() || "?"}
-                  </span>
-                )}
-                <label className="cursor-pointer rounded-lg border border-dashed border-line/40 bg-surface px-4 py-2 text-xs font-semibold text-body transition hover:border-brand/50 hover:bg-surface/80">
-                  Choose file
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/gif,image/webp"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setForm((f) => ({
-                          ...f,
-                          imageFile: file,
-                          imagePreview: URL.createObjectURL(file),
-                        }));
-                      }
-                    }}
-                  />
-                </label>
-                {form.imagePreview ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        imageFile: null,
-                        imagePreview: "",
-                      }))
-                    }
-                    className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-500 transition hover:bg-red-50"
-                  >
-                    Remove
-                  </button>
-                ) : null}
-              </div>
-            </Field>
-          </div>
-          <div className="sm:col-span-2">
-            <Field label="Bio" hint="Up to 2000 characters">
-              <Textarea
-                rows={4}
-                value={form.bio}
-                onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
-                placeholder="Short biography…"
-              />
-            </Field>
-          </div>
-          {formError ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:col-span-2">
-              {formError}
-            </p>
-          ) : null}
-        </form>
-      </Modal>
+        onChange={setForm}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "deactivate"}

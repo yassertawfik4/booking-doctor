@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "../DashboardLayout";
+import DashboardLayout from "../components/DashboardLayout";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
+import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
+import Pagination from "../components/Pagination";
+import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
 import { Select } from "../components/FormFields";
-import { RefreshIcon, ShieldIcon, TrashIcon } from "../../../components/icons";
+import { ShieldIcon, TrashIcon } from "../../../components/icons";
 import {
   blockAdminSlot,
   deleteAdminSlot,
@@ -82,16 +85,7 @@ export default function AdminSlots() {
     <DashboardLayout
       title="Slots"
       subtitle={`${total} total`}
-      action={
-        <button
-          type="button"
-          onClick={() => slotsQuery.refetch()}
-          className="rounded-lg border border-line/30 bg-card p-2 text-body transition hover:bg-surface"
-          aria-label="Refresh"
-        >
-          <RefreshIcon />
-        </button>
-      }
+      action={<RefreshButton onClick={() => slotsQuery.refetch()} />}
     >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="w-full sm:w-72">
@@ -110,26 +104,14 @@ export default function AdminSlots() {
             ))}
           </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setStatus(s);
-                setPage(1);
-              }}
-              className={
-                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                (status === s
-                  ? "border-brand bg-brand text-white"
-                  : "border-line/30 bg-card text-body hover:border-brand/40")
-              }
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          items={STATUS_FILTERS}
+          value={status}
+          onChange={(nextStatus) => {
+            setStatus(nextStatus);
+            setPage(1);
+          }}
+        />
       </div>
 
       {slotsQuery.isError ? <PageError error={slotsQuery.error} /> : null}
@@ -218,29 +200,11 @@ export default function AdminSlots() {
         </div>
       )}
 
-      {totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Prev
-          </button>
-          <span className="text-xs text-body">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-surface disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
       <ConfirmDialog
         open={confirm?.kind === "block"}
