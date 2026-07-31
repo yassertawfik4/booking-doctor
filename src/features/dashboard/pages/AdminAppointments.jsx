@@ -70,6 +70,7 @@ export default function AdminAppointments() {
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
     },
   });
   const cancelMutation = useMutation({
@@ -81,6 +82,7 @@ export default function AdminAppointments() {
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
     },
   });
   const completeMutation = useMutation({

@@ -9,8 +9,13 @@ import Pagination from "../components/Pagination";
 import RefreshButton from "../components/RefreshButton";
 import Loader from "../../../components/ui/Loader";
 import { Select } from "../components/FormFields";
-import { ShieldBanIcon, EditIcon } from "../../../components/icons";
 import {
+  EditIcon,
+  ShieldBanIcon,
+  ShieldCheckIcon,
+} from "../../../components/icons";
+import {
+  activateAdminUser,
   changeAdminUserRole,
   deactivateAdminUser,
   listAdminUsers,
@@ -66,6 +71,18 @@ export default function AdminUsers() {
     meta: {
       successMessage: "User account deactivated.",
       errorMessage: "We couldn't deactivate the user. Please try again.",
+    },
+    onSuccess: () => {
+      setConfirm(null);
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+  });
+
+  const activateMutation = useMutation({
+    mutationFn: activateAdminUser,
+    meta: {
+      successMessage: "User account activated.",
+      errorMessage: "We couldn't activate the user. Please try again.",
     },
     onSuccess: () => {
       setConfirm(null);
@@ -202,7 +219,18 @@ export default function AdminUsers() {
                           >
                             <ShieldBanIcon />
                           </button>
-                        ) : null}
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirm({ kind: "activate", user: u })
+                            }
+                            className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700"
+                            title="Activate"
+                          >
+                            <ShieldCheckIcon />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -248,6 +276,19 @@ export default function AdminUsers() {
           if (id) deactivateMutation.mutate(id);
         }}
         busy={deactivateMutation.isPending}
+      />
+      <ConfirmDialog
+        open={confirm?.kind === "activate"}
+        title="Activate user"
+        message={`Activate ${confirm?.user?.name}? They will be able to log in again.`}
+        confirmLabel="Activate"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          const id = confirm?.user?.id;
+          if (id) activateMutation.mutate(id);
+        }}
+        busy={activateMutation.isPending}
+        tone="brand"
       />
     </DashboardLayout>
   );

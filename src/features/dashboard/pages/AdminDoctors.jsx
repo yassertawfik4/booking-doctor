@@ -14,6 +14,7 @@ import Loader from "../../../components/ui/Loader";
 import { PlusIcon } from "../../../components/icons";
 import {
   createAdminDoctor,
+  activateAdminDoctor,
   deactivateAdminDoctor,
   deleteAdminDoctor,
   listAdminDoctors,
@@ -126,6 +127,22 @@ export default function AdminDoctors() {
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
+    },
+  });
+
+  const activateMutation = useMutation({
+    mutationFn: activateAdminDoctor,
+    meta: {
+      successMessage: "Doctor activated.",
+      errorMessage: "We couldn't activate the doctor. Please try again.",
+    },
+    onSuccess: () => {
+      setConfirm(null);
+      queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
     },
   });
 
@@ -252,13 +269,16 @@ export default function AdminDoctors() {
           onManage={(doctor) =>
             navigate(`/admin/doctors/${doctor.id}`)
           }
-          onDeactivate={(doctor) =>
-            setConfirm({
-              kind: "deactivate",
-              doctor,
-              error: "",
-            })
-          }
+           onDeactivate={(doctor) =>
+             setConfirm({
+               kind: "deactivate",
+               doctor,
+               error: "",
+             })
+           }
+           onActivate={(doctor) =>
+             setConfirm({ kind: "activate", doctor })
+           }
         />
       )}
 
@@ -325,6 +345,20 @@ export default function AdminDoctors() {
           if (id) deleteMutation.mutate(id);
         }}
         busy={deleteMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={confirm?.kind === "activate"}
+        title="Activate doctor"
+        message={`Activate ${confirm?.doctor?.name}? They will appear in the public catalog and accept bookings again.`}
+        confirmLabel="Activate"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          const id = confirm?.doctor?.id;
+          if (id) activateMutation.mutate(id);
+        }}
+        busy={activateMutation.isPending}
+        tone="brand"
       />
     </DashboardLayout>
   );

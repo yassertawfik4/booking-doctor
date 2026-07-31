@@ -1,6 +1,7 @@
 import {
   EditIcon,
   ShieldBanIcon,
+  ShieldCheckIcon,
 } from "../../../components/icons";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { formatDateLong } from "../../../lib/format";
@@ -9,6 +10,7 @@ export default function AdminDoctorsTable({
   doctors,
   onManage,
   onDeactivate,
+  onActivate,
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-line/25 bg-card shadow-sm">
@@ -85,7 +87,16 @@ export default function AdminDoctorsTable({
                       >
                         <ShieldBanIcon />
                       </button>
-                    ) : null}
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onActivate(doctor)}
+                        className="rounded-lg p-1.5 text-body transition hover:bg-emerald-50 hover:text-emerald-700"
+                        title="Activate"
+                      >
+                        <ShieldCheckIcon />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

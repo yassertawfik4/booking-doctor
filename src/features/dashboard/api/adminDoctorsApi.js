@@ -52,6 +52,13 @@ export async function deactivateAdminDoctor(id) {
   return data?.doctor;
 }
 
+export async function activateAdminDoctor(id) {
+  const { data } = await api.patch(
+    `/api/admin/doctors/${encodeURIComponent(id)}/activate`,
+  );
+  return data?.doctor;
+}
+
 export async function deleteAdminDoctor(id) {
   await api.delete(`/api/admin/doctors/${encodeURIComponent(id)}`);
 }

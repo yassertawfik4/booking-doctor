@@ -44,6 +44,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore — sign out is best-effort; we clear local state either way
     } finally {
+      setDeactivated(false);
       queryClient.setQueryData(ME_QUERY_KEY, null);
       queryClient.clear();
       notifySuccess("Signed out.");
@@ -52,6 +53,7 @@ export function AuthProvider({ children }) {
 
   const setUser = useCallback(
     (nextUser) => {
+      setDeactivated(false);
       queryClient.setQueryData(ME_QUERY_KEY, nextUser ?? null);
     },
     [queryClient],

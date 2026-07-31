@@ -230,7 +230,7 @@ export default function AdminSlots() {
       <ConfirmDialog
         open={confirm?.kind === "delete"}
         title="Delete slot"
-        message={`Delete the slot at ${formatTime(confirm?.slot?.startsAt)}? Only AVAILABLE slots can be deleted.`}
+         message={`Delete the slot at ${formatTime(confirm?.slot?.startsAt)}? Available and blocked slots can be deleted.`}
         confirmLabel="Delete"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {

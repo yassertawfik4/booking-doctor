@@ -57,6 +57,7 @@ function Bookings() {
       setCancelError("");
       setPendingCancelId(null);
       queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
     },
     onError: (error) => {
       setCancelError(

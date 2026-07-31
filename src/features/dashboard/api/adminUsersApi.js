@@ -32,3 +32,10 @@ export async function deactivateAdminUser(id) {
   );
   return data;
 }
+
+export async function activateAdminUser(id) {
+  const { data } = await api.patch(
+    `/api/admin/users/${encodeURIComponent(id)}/activate`,
+  );
+  return data;
+}
