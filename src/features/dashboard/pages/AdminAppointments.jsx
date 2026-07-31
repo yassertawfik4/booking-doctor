@@ -19,6 +19,7 @@ import {
 } from "../api/adminAppointmentsApi";
 import { listAdminDoctors } from "../api/adminDoctorsApi";
 import { listAdminUsers } from "../api/adminUsersApi";
+import { getUserErrorMessage } from "../../../lib/notifications";
 const STATUS_FILTERS = ["ALL", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
 
 export default function AdminAppointments() {
@@ -62,6 +63,10 @@ export default function AdminAppointments() {
 
   const confirmMutation = useMutation({
     mutationFn: confirmAdminAppointment,
+    meta: {
+      successMessage: "Appointment confirmed.",
+      errorMessage: "We couldn't confirm the appointment. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
@@ -69,6 +74,10 @@ export default function AdminAppointments() {
   });
   const cancelMutation = useMutation({
     mutationFn: cancelAdminAppointment,
+    meta: {
+      successMessage: "Appointment cancelled.",
+      errorMessage: "We couldn't cancel the appointment. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
@@ -76,6 +85,11 @@ export default function AdminAppointments() {
   });
   const completeMutation = useMutation({
     mutationFn: completeAdminAppointment,
+    meta: {
+      successMessage: "Appointment marked as completed.",
+      errorMessage:
+        "We couldn't complete the appointment. Check its status and try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "appointments"] });
@@ -85,9 +99,10 @@ export default function AdminAppointments() {
         current?.kind === "complete"
           ? {
               ...current,
-              error:
-                err?.message ||
+              error: getUserErrorMessage(
+                err,
                 "This appointment cannot be completed yet.",
+              ),
             }
           : current,
       );

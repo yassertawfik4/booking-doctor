@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { registerSchema } from "../schemas/registerSchema";
 import { signUp, startSocialOAuth } from "../api/authApi";
 import AuthTabs from "./AuthTabs";
+import { getUserErrorMessage } from "../../../lib/notifications";
 import {
   UserIcon,
   MailIcon,
@@ -30,6 +31,7 @@ const stats = [
 ];
 
 const RegisterForm = () => {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -51,14 +53,30 @@ const RegisterForm = () => {
 
   const mutation = useMutation({
     mutationFn: signUp,
+    meta: {
+      successMessage:
+        "Account created. Check your email for the verification code.",
+      errorMessage: "Unable to create your account. Please try again.",
+    },
     onSuccess: (_data, variables) => {
       sessionStorage.setItem("otp-email", variables.email);
-      window.location.href = "/verify-email";
+      navigate("/verify-email", { replace: true });
     },
     onError: (err) => {
       setServerError(
-        err?.message || "Unable to create your account. Please try again.",
+        getUserErrorMessage(
+          err,
+          "Unable to create your account. Please try again.",
+        ),
       );
+    },
+  });
+
+  const socialMutation = useMutation({
+    mutationFn: startSocialOAuth,
+    meta: {
+      errorMessage:
+        "We couldn't continue with this social account. Please try again.",
     },
   });
 
@@ -274,7 +292,7 @@ const RegisterForm = () => {
             <button
               type="button"
               onClick={() =>
-                startSocialOAuth({
+                socialMutation.mutate({
                   provider: "google",
                   callbackURL: "/doctors",
                 })
@@ -287,7 +305,7 @@ const RegisterForm = () => {
             <button
               type="button"
               onClick={() =>
-                startSocialOAuth({
+                socialMutation.mutate({
                   provider: "facebook",
                   callbackURL: "/doctors",
                 })

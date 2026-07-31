@@ -20,6 +20,7 @@ import {
   updateAdminDoctor,
 } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
@@ -74,6 +75,10 @@ export default function AdminDoctors() {
 
   const createMutation = useMutation({
     mutationFn: createAdminDoctor,
+    meta: {
+      successMessage: "Doctor created successfully.",
+      errorMessage: "We couldn't create the doctor. Please try again.",
+    },
     onSuccess: () => {
       setFormOpen(false);
       setForm({ ...emptyForm, categoryId: categoriesQuery.data?.[0]?.id || "" });
@@ -81,11 +86,21 @@ export default function AdminDoctors() {
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
-    onError: (err) => setFormError(err?.message || "Failed to create doctor."),
+    onError: (err) =>
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't create the doctor. Please try again.",
+        ),
+      ),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminDoctor(id, payload),
+    meta: {
+      successMessage: "Doctor updated successfully.",
+      errorMessage: "We couldn't update the doctor. Please try again.",
+    },
     onSuccess: () => {
       setFormOpen(false);
       setEditing(null);
@@ -93,11 +108,21 @@ export default function AdminDoctors() {
       setFormError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
     },
-    onError: (err) => setFormError(err?.message || "Failed to update doctor."),
+    onError: (err) =>
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't update the doctor. Please try again.",
+        ),
+      ),
   });
 
   const deactivateMutation = useMutation({
     mutationFn: deactivateAdminDoctor,
+    meta: {
+      successMessage: "Doctor deactivated.",
+      errorMessage: "We couldn't deactivate the doctor. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
@@ -106,12 +131,23 @@ export default function AdminDoctors() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteAdminDoctor,
+    meta: {
+      successMessage: "Doctor deleted.",
+      errorMessage: "We couldn't delete the doctor. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
-    onError: (err) => setConfirm((c) => ({ ...c, error: err?.message })),
+    onError: (err) =>
+      setConfirm((current) => ({
+        ...current,
+        error: getUserErrorMessage(
+          err,
+          "We couldn't delete the doctor. Please try again.",
+        ),
+      })),
   });
 
   const handleSubmit = (e) => {

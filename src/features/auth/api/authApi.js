@@ -58,6 +58,9 @@ export async function linkSocial({ provider, callbackURL = "/profile" }) {
     provider,
     callbackURL: absoluteCallback,
   });
+  if (!data?.url) {
+    throw new Error("OAuth redirect URL is missing");
+  }
   return data;
 }
 
@@ -97,7 +100,8 @@ export async function startSocialOAuth({
     callbackURL: absoluteCallback,
   });
 
-  if (data?.url) {
-    window.location.href = data.url;
+  if (!data?.url) {
+    throw new Error("OAuth redirect URL is missing");
   }
+  window.location.href = data.url;
 }

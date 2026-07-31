@@ -18,6 +18,7 @@ import {
   listAdminCategories,
   updateAdminCategory,
 } from "../api/adminCategoriesApi";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
@@ -48,6 +49,10 @@ export default function AdminCategories() {
 
   const createMutation = useMutation({
     mutationFn: createAdminCategory,
+    meta: {
+      successMessage: "Category created successfully.",
+      errorMessage: "We couldn't create the category. Please try again.",
+    },
     onSuccess: () => {
       setFormOpen(false);
       setForm(emptyForm);
@@ -56,11 +61,21 @@ export default function AdminCategories() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
-    onError: (err) => setFormError(err?.message || "Failed to create category."),
+    onError: (err) =>
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't create the category. Please try again.",
+        ),
+      ),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminCategory(id, payload),
+    meta: {
+      successMessage: "Category updated successfully.",
+      errorMessage: "We couldn't update the category. Please try again.",
+    },
     onSuccess: () => {
       setFormOpen(false);
       setEditing(null);
@@ -69,11 +84,21 @@ export default function AdminCategories() {
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
-    onError: (err) => setFormError(err?.message || "Failed to update category."),
+    onError: (err) =>
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't update the category. Please try again.",
+        ),
+      ),
   });
 
   const deactivateMutation = useMutation({
     mutationFn: deactivateAdminCategory,
+    meta: {
+      successMessage: "Category deactivated.",
+      errorMessage: "We couldn't deactivate the category. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
@@ -83,12 +108,23 @@ export default function AdminCategories() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteAdminCategory,
+    meta: {
+      successMessage: "Category deleted.",
+      errorMessage: "We couldn't delete the category. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "categories"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
-    onError: (err) => setConfirm((c) => ({ ...c, error: err?.message })),
+    onError: (err) =>
+      setConfirm((current) => ({
+        ...current,
+        error: getUserErrorMessage(
+          err,
+          "We couldn't delete the category. Please try again.",
+        ),
+      })),
   });
 
   const openCreate = () => {

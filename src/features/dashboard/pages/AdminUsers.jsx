@@ -16,6 +16,7 @@ import {
   listAdminUsers,
 } from "../api/adminUsersApi";
 import { formatDateLong } from "../../../lib/format";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const ROLE_FILTERS = ["ALL", "user", "admin"];
 
@@ -42,15 +43,30 @@ export default function AdminUsers() {
 
   const roleMutation = useMutation({
     mutationFn: ({ id, role: newRole }) => changeAdminUserRole(id, newRole),
+    meta: {
+      successMessage: "User role updated.",
+      errorMessage: "We couldn't update the user role. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
-    onError: (err) => setConfirm((c) => ({ ...c, error: err?.message })),
+    onError: (err) =>
+      setConfirm((current) => ({
+        ...current,
+        error: getUserErrorMessage(
+          err,
+          "We couldn't update the user role. Please try again.",
+        ),
+      })),
   });
 
   const deactivateMutation = useMutation({
     mutationFn: deactivateAdminUser,
+    meta: {
+      successMessage: "User account deactivated.",
+      errorMessage: "We couldn't deactivate the user. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });

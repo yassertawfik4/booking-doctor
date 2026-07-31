@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMe } from "../api/meApi";
 import { signOut as signOutRequest } from "../api/authApi";
 import { AuthContext } from "./authContextValue";
+import { notifySuccess } from "../../../lib/notifications";
 
 const ME_QUERY_KEY = ["auth", "me"];
 
@@ -45,6 +46,7 @@ export function AuthProvider({ children }) {
     } finally {
       queryClient.setQueryData(ME_QUERY_KEY, null);
       queryClient.clear();
+      notifySuccess("Signed out.");
     }
   }, [queryClient]);
 

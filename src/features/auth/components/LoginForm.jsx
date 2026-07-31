@@ -10,6 +10,10 @@ import {
   startSocialOAuth,
 } from "../api/authApi";
 import { useAuth } from "../hooks/useAuth.js";
+import {
+  getUserErrorMessage,
+  notifyErrorMessage,
+} from "../../../lib/notifications";
 import AuthTabs from "./AuthTabs";
 import {
   MailIcon,
@@ -51,6 +55,10 @@ const LoginForm = () => {
 
   const mutation = useMutation({
     mutationFn: signIn,
+    meta: {
+      showErrorToast: false,
+      successMessage: "Welcome back.",
+    },
     onSuccess: (data) => {
       setUser(data?.user ?? null);
       navigate(redirectTo, { replace: true });
@@ -72,7 +80,23 @@ const LoginForm = () => {
         return;
       }
 
-      setServerError(err?.message || "Unable to sign in. Please try again.");
+      const message =
+        err?.statusCode === 401
+          ? "The email or password you entered is incorrect."
+          : getUserErrorMessage(
+              err,
+              "Unable to sign in. Check your details and try again.",
+            );
+      setServerError(message);
+      notifyErrorMessage(message);
+    },
+  });
+
+  const socialMutation = useMutation({
+    mutationFn: startSocialOAuth,
+    meta: {
+      errorMessage:
+        "We couldn't continue with this social account. Please try again.",
     },
   });
 
@@ -198,7 +222,10 @@ const LoginForm = () => {
             <button
               type="button"
               onClick={() =>
-                startSocialOAuth({ provider: "google", callbackURL: "/doctors" })
+                socialMutation.mutate({
+                  provider: "google",
+                  callbackURL: "/doctors",
+                })
               }
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
             >
@@ -208,7 +235,7 @@ const LoginForm = () => {
             <button
               type="button"
               onClick={() =>
-                startSocialOAuth({
+                socialMutation.mutate({
                   provider: "facebook",
                   callbackURL: "/doctors",
                 })

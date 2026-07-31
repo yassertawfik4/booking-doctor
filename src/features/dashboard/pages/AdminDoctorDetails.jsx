@@ -30,6 +30,7 @@ import {
 import { getAdminDoctor, updateAdminDoctor } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
 import { formatTime } from "../../../lib/format";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const emptyServiceForm = {
   name: "",
@@ -107,28 +108,52 @@ export default function AdminDoctorDetails() {
 
   const updateDoctorMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminDoctor(id, payload),
+    meta: {
+      successMessage: "Doctor updated successfully.",
+      errorMessage: "We couldn't update the doctor. Please try again.",
+    },
     onSuccess: () => {
       setEditDoctorOpen(false);
       setDoctorError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId] });
     },
-    onError: (err) => setDoctorError(err?.message || "Failed to update."),
+    onError: (err) =>
+      setDoctorError(
+        getUserErrorMessage(
+          err,
+          "We couldn't update the doctor. Please try again.",
+        ),
+      ),
   });
 
   const createServiceMutation = useMutation({
     mutationFn: (payload) => createAdminService(doctorId, payload),
+    meta: {
+      successMessage: "Service added successfully.",
+      errorMessage: "We couldn't add the service. Please try again.",
+    },
     onSuccess: () => {
       setServiceModalOpen(false);
       setServiceForm(emptyServiceForm);
       setServiceError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
     },
-    onError: (err) => setServiceError(err?.message || "Failed to add service."),
+    onError: (err) =>
+      setServiceError(
+        getUserErrorMessage(
+          err,
+          "We couldn't add the service. Please try again.",
+        ),
+      ),
   });
 
   const updateServiceMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminService(doctorId, id, payload),
+    meta: {
+      successMessage: "Service updated successfully.",
+      errorMessage: "We couldn't update the service. Please try again.",
+    },
     onSuccess: () => {
       setServiceModalOpen(false);
       setEditingService(null);
@@ -136,11 +161,21 @@ export default function AdminDoctorDetails() {
       setServiceError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
     },
-    onError: (err) => setServiceError(err?.message || "Failed to update service."),
+    onError: (err) =>
+      setServiceError(
+        getUserErrorMessage(
+          err,
+          "We couldn't update the service. Please try again.",
+        ),
+      ),
   });
 
   const deleteServiceMutation = useMutation({
     mutationFn: (id) => deleteAdminService(doctorId, id),
+    meta: {
+      successMessage: "Service deleted.",
+      errorMessage: "We couldn't delete the service. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
@@ -149,6 +184,10 @@ export default function AdminDoctorDetails() {
 
   const deactivateServiceMutation = useMutation({
     mutationFn: (id) => deactivateAdminService(doctorId, id),
+    meta: {
+      successMessage: "Service deactivated.",
+      errorMessage: "We couldn't deactivate the service. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
@@ -157,17 +196,32 @@ export default function AdminDoctorDetails() {
 
   const createSlotMutation = useMutation({
     mutationFn: (payload) => createAdminSlot(doctorId, payload),
+    meta: {
+      successMessage: "Appointment slot added.",
+      errorMessage: "We couldn't add the appointment slot. Please try again.",
+    },
     onSuccess: () => {
       setSlotModalOpen(false);
       setSlotForm(emptySlotForm);
       setSlotError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "slots"] });
     },
-    onError: (err) => setSlotError(err?.message || "Failed to add slot."),
+    onError: (err) =>
+      setSlotError(
+        getUserErrorMessage(
+          err,
+          "We couldn't add the appointment slot. Please try again.",
+        ),
+      ),
   });
 
   const deleteSlotMutation = useMutation({
     mutationFn: (id) => deleteAdminSlot(id),
+    meta: {
+      successMessage: "Appointment slot deleted.",
+      errorMessage:
+        "We couldn't delete the appointment slot. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "slots"] });

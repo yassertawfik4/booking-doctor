@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
 import Layout from "./components/layout/Layout";
 import Loader from "./components/ui/Loader";
 import Home from "./features/home/pages/Home";
@@ -108,6 +109,22 @@ function AppRoutes() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <Toaster
+        position="top-right"
+        gutter={12}
+        toastOptions={{
+          duration: 4500,
+          className:
+            "!max-w-sm !rounded-xl !border !border-line/30 !bg-card !px-4 !py-3 !text-sm !font-semibold !text-ink !shadow-xl",
+          error: { duration: 6000 },
+          success: {
+            iconTheme: {
+              primary: "var(--color-brand)",
+              secondary: "var(--color-card)",
+            },
+          },
+        }}
+      />
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />

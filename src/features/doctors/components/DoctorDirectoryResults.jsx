@@ -4,6 +4,7 @@ import {
 } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
 import DoctorDirectoryCard from "./DoctorDirectoryCard";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 export default function DoctorDirectoryResults({
   doctors,
@@ -34,7 +35,10 @@ export default function DoctorDirectoryResults({
       <section className="mx-auto max-w-7xl px-6 py-12">
         {error ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error.message || "Failed to load doctors."}
+            {getUserErrorMessage(
+              error,
+              "We couldn't load the doctors. Please try again.",
+            )}
           </div>
         ) : null}
 

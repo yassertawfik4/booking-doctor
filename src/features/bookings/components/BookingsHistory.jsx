@@ -4,6 +4,7 @@ import {
   CalendarIcon,
 } from "../../../components/icons";
 import BookingCard from "./BookingCard";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const FILTERS = ["All", "Upcoming", "Completed", "Cancelled"];
 
@@ -73,7 +74,10 @@ export default function BookingsHistory({
 
       {error ? (
         <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error.message || "Failed to load bookings."}
+          {getUserErrorMessage(
+            error,
+            "We couldn't load your bookings. Please try again.",
+          )}
         </div>
       ) : null}
 

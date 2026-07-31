@@ -15,6 +15,7 @@ import DoctorProfileHero from "../components/DoctorProfileHero";
 import DoctorReviews from "../components/DoctorReviews";
 import DoctorServices from "../components/DoctorServices";
 import { groupSlotsByDay } from "../lib/groupSlotsByDay";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 function DoctorDetails() {
   const { doctorId } = useParams();
@@ -76,6 +77,10 @@ function DoctorDetails() {
 
   const bookMutation = useMutation({
     mutationFn: bookAppointment,
+    meta: {
+      successMessage: "Appointment booked successfully.",
+      errorMessage: "We couldn't confirm your booking. Please try again.",
+    },
     onSuccess: () => {
       setBookingConfirmed(true);
       setServerError("");
@@ -96,7 +101,10 @@ function DoctorDetails() {
         navigate("/login", { state: { from: `/doctors/${doctorId}` } });
       } else {
         setServerError(
-          error?.message || "Could not confirm your booking.",
+          getUserErrorMessage(
+            error,
+            "We couldn't confirm your booking. Please try again.",
+          ),
         );
       }
     },
@@ -113,7 +121,10 @@ function DoctorDetails() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-page px-6">
         <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {doctorQuery.error?.message || "Failed to load doctor."}
+          {getUserErrorMessage(
+            doctorQuery.error,
+            "We couldn't load this doctor. Please try again.",
+          )}
         </div>
       </main>
     );

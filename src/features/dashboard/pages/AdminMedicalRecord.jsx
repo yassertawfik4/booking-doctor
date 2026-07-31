@@ -16,6 +16,7 @@ import {
 } from "../api/adminMedicalRecordsApi";
 import { getAdminAppointment } from "../api/adminAppointmentsApi";
 import { formatDateLong } from "../../../lib/format";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 function emptyForm() {
   return { notes: "", attachmentUrls: [""] };
@@ -67,6 +68,10 @@ export default function AdminMedicalRecord() {
 
   const createMutation = useMutation({
     mutationFn: (payload) => createAdminMedicalRecord(appointmentId, payload),
+    meta: {
+      successMessage: "Medical record saved.",
+      errorMessage: "We couldn't save the medical record. Please try again.",
+    },
     onSuccess: () => {
       setEditing(false);
       setFormError("");
@@ -75,12 +80,21 @@ export default function AdminMedicalRecord() {
       });
     },
     onError: (err) => {
-      setFormError(err?.message || "Failed to save.");
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't save the medical record. Please try again.",
+        ),
+      );
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: (payload) => updateAdminMedicalRecord(appointmentId, payload),
+    meta: {
+      successMessage: "Medical record updated.",
+      errorMessage: "We couldn't update the medical record. Please try again.",
+    },
     onSuccess: () => {
       setEditing(false);
       setFormError("");
@@ -88,7 +102,13 @@ export default function AdminMedicalRecord() {
         queryKey: ["admin", "medical-record", appointmentId],
       });
     },
-    onError: (err) => setFormError(err?.message || "Failed to save."),
+    onError: (err) =>
+      setFormError(
+        getUserErrorMessage(
+          err,
+          "We couldn't update the medical record. Please try again.",
+        ),
+      ),
   });
 
   const appointment = appointmentQuery.data;

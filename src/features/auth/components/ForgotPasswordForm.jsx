@@ -6,6 +6,13 @@ import { useMutation } from "@tanstack/react-query";
 import { forgotPasswordSchema } from "../schemas/forgotPasswordSchema";
 import { forgetPassword } from "../api/authApi";
 import { MailIcon, LockIcon, ArrowLeftIcon } from "../../../components/icons";
+import {
+  notifyErrorMessage,
+  notifySuccess,
+} from "../../../lib/notifications";
+
+const RESET_REQUEST_MESSAGE =
+  "If an account exists, a password reset link has been sent.";
 
 const ForgotPasswordForm = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -21,12 +28,20 @@ const ForgotPasswordForm = () => {
 
   const mutation = useMutation({
     mutationFn: forgetPassword,
+    meta: {
+      successMessage: RESET_REQUEST_MESSAGE,
+      showErrorToast: false,
+    },
     onSuccess: () => setSubmitted(true),
     onError: (err) => {
       if (err?.statusCode === 429) {
-        setServerError("Too many attempts. Please try again in a few minutes.");
+        const message =
+          "Too many attempts. Please try again in a few minutes.";
+        setServerError(message);
+        notifyErrorMessage(message);
       } else {
         setSubmitted(true);
+        notifySuccess(RESET_REQUEST_MESSAGE);
       }
     },
   });

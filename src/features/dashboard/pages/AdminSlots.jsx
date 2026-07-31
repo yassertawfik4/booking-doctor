@@ -56,6 +56,10 @@ export default function AdminSlots() {
 
   const blockMutation = useMutation({
     mutationFn: blockAdminSlot,
+    meta: {
+      successMessage: "Appointment slot blocked.",
+      errorMessage: "We couldn't block the appointment slot. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "slots"] });
@@ -63,6 +67,11 @@ export default function AdminSlots() {
   });
   const deleteMutation = useMutation({
     mutationFn: deleteAdminSlot,
+    meta: {
+      successMessage: "Appointment slot deleted.",
+      errorMessage:
+        "We couldn't delete the appointment slot. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "slots"] });

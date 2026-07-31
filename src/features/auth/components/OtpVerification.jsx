@@ -10,6 +10,7 @@ import {
   ArrowLeftIcon,
   MailIcon,
 } from "../../../components/icons";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 const OTP_LENGTH = 6;
 
@@ -33,6 +34,11 @@ export default function OtpVerification() {
 
   const verifyMutation = useMutation({
     mutationFn: verifyEmailOtp,
+    meta: {
+      successMessage: "Email verified successfully.",
+      errorMessage:
+        "That verification code is incorrect or has expired. Please try again.",
+    },
     onSuccess: async () => {
       sessionStorage.removeItem("otp-email");
       setSuccess(true);
@@ -44,7 +50,12 @@ export default function OtpVerification() {
       }
     },
     onError: (err) => {
-      setServerError(err?.message || "Invalid or expired code. Try again.");
+      setServerError(
+        getUserErrorMessage(
+          err,
+          "That verification code is incorrect or has expired. Please try again.",
+        ),
+      );
       setOtp(Array(OTP_LENGTH).fill(""));
       inputRefs.current[0]?.focus();
     },
@@ -52,12 +63,21 @@ export default function OtpVerification() {
 
   const resendMutation = useMutation({
     mutationFn: sendVerificationOtp,
+    meta: {
+      successMessage: "A new verification code was sent.",
+      errorMessage: "We couldn't resend the code. Please try again.",
+    },
     onSuccess: () => {
       setServerError("");
       setResendCooldown(60);
     },
     onError: (err) => {
-      setServerError(err?.message || "Failed to resend code. Try again.");
+      setServerError(
+        getUserErrorMessage(
+          err,
+          "We couldn't resend the code. Please try again.",
+        ),
+      );
     },
   });
 

@@ -22,6 +22,7 @@ import {
 import BookingsHero from "../components/BookingsHero";
 import BookingsHistory from "../components/BookingsHistory";
 import ReviewModal from "../components/ReviewModal";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 function Bookings() {
   const queryClient = useQueryClient();
@@ -48,6 +49,10 @@ function Bookings() {
 
   const cancelMutation = useMutation({
     mutationFn: cancelAppointment,
+    meta: {
+      successMessage: "Appointment cancelled.",
+      errorMessage: "We couldn't cancel the appointment. Please try again.",
+    },
     onSuccess: () => {
       setCancelError("");
       setPendingCancelId(null);
@@ -55,13 +60,20 @@ function Bookings() {
     },
     onError: (error) => {
       setCancelError(
-        error?.message || "Failed to cancel the appointment.",
+        getUserErrorMessage(
+          error,
+          "We couldn't cancel the appointment. Please try again.",
+        ),
       );
     },
   });
 
   const reviewMutation = useMutation({
     mutationFn: ({ id, payload }) => reviewAppointment(id, payload),
+    meta: {
+      successMessage: "Thank you. Your review was submitted.",
+      errorMessage: "We couldn't submit your review. Please try again.",
+    },
     onSuccess: (review, variables) => {
       queryClient.setQueryData(["my-appointments"], (current) => {
         if (!current?.appointments) return current;
@@ -85,7 +97,10 @@ function Bookings() {
     },
     onError: (error) => {
       setReviewError(
-        error?.message || "Failed to submit the review.",
+        getUserErrorMessage(
+          error,
+          "We couldn't submit your review. Please try again.",
+        ),
       );
     },
   });

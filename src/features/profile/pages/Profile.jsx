@@ -4,13 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import {
   changePassword as changePasswordRequest,
+  linkSocial as linkSocialRequest,
   unlinkSocial as unlinkSocialRequest,
 } from "../../auth/api/authApi";
-import { API_BASE } from "../../../lib/api";
 import AccountDetails from "../components/AccountDetails";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import ProfileSidebar from "../components/ProfileSidebar";
 import SocialAccounts from "../components/SocialAccounts";
+import { getUserErrorMessage } from "../../../lib/notifications";
 
 function Profile() {
   const { user, signOut, refresh } = useAuth();
@@ -32,6 +33,10 @@ function Profile() {
 
   const changePasswordMutation = useMutation({
     mutationFn: changePasswordRequest,
+    meta: {
+      successMessage: "Password updated successfully.",
+      errorMessage: "We couldn't update your password. Please try again.",
+    },
     onSuccess: () => {
       setPasswordError("");
       setPasswordUpdated(true);
@@ -43,38 +48,38 @@ function Profile() {
     },
     onError: (error) => {
       setPasswordError(
-        error?.message ||
-          "Failed to change your password. Please try again.",
+        getUserErrorMessage(
+          error,
+          "We couldn't update your password. Please try again.",
+        ),
       );
     },
   });
 
   const unlinkMutation = useMutation({
     mutationFn: unlinkSocialRequest,
+    meta: {
+      successMessage: "Social account disconnected.",
+      errorMessage: "We couldn't disconnect this account. Please try again.",
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       refresh?.();
     },
   });
 
+  const linkMutation = useMutation({
+    mutationFn: linkSocialRequest,
+    meta: {
+      errorMessage: "We couldn't connect this account. Please try again.",
+    },
+    onSuccess: (data) => {
+      window.location.href = data.url;
+    },
+  });
+
   const handleLinkProvider = (provider) => {
-    const url = `${API_BASE}/api/auth/link-social`;
-    const callbackURL = `${window.location.origin}/profile`;
-    fetch(url, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, callbackURL }),
-    })
-      .then((response) =>
-        response.ok ? response.json() : Promise.reject(response),
-      )
-      .then((data) => {
-        if (data?.url) {
-          window.location.href = data.url;
-        }
-      })
-      .catch(() => {});
+    linkMutation.mutate({ provider, callbackURL: "/profile" });
   };
 
   const handleUnlink = (provider) => {

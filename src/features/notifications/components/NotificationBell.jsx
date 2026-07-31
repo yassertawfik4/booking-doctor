@@ -14,6 +14,7 @@ import {
 } from "../api/notificationsApi";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { formatRelative } from "../../../lib/format";
+import { notifyInfo } from "../../../lib/notifications";
 
 const MEDICAL_RECORD_CREATED_KIND = "medical.record.created";
 
@@ -32,7 +33,6 @@ export default function NotificationBell() {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState(null);
   const containerRef = useRef(null);
   const seenNotificationIdsRef = useRef(new Set());
   const hasLoadedNotificationsRef = useRef(false);
@@ -69,14 +69,18 @@ export default function NotificationBell() {
       currentNotifications.map((notification) => notification.id),
     );
 
-    if (newRecordNotification) setToast(newRecordNotification);
+    if (newRecordNotification) {
+      notifyInfo(
+        [newRecordNotification.title, newRecordNotification.body]
+          .filter(Boolean)
+          .join(" — "),
+        {
+          duration: 6_000,
+          icon: "✓",
+        },
+      );
+    }
   }, [notificationsQuery.data]);
-
-  useEffect(() => {
-    if (!toast) return undefined;
-    const timeoutId = window.setTimeout(() => setToast(null), 6_000);
-    return () => window.clearTimeout(timeoutId);
-  }, [toast]);
 
   useEffect(() => {
     if (!open) return;
@@ -91,6 +95,10 @@ export default function NotificationBell() {
 
   const markOneMutation = useMutation({
     mutationFn: ({ id, read }) => markNotificationRead(id, read),
+    meta: {
+      errorMessage:
+        "We couldn't update this notification. Please try again.",
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
@@ -98,6 +106,11 @@ export default function NotificationBell() {
 
   const markAllMutation = useMutation({
     mutationFn: markAllNotificationsRead,
+    meta: {
+      successMessage: "All notifications marked as read.",
+      errorMessage:
+        "We couldn't update your notifications. Please try again.",
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
@@ -107,28 +120,6 @@ export default function NotificationBell() {
 
   return (
     <div className="relative" ref={containerRef}>
-      {toast ? (
-        <div
-          role="status"
-          className="fixed top-5 right-5 z-[70] flex w-[min(22rem,calc(100vw-2.5rem))] items-start gap-3 rounded-2xl border border-emerald-200 bg-card p-4 shadow-xl shadow-emerald-950/10"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-            <CheckIcon />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-ink">{toast.title}</p>
-            <p className="mt-0.5 text-xs leading-5 text-body">{toast.body}</p>
-          </div>
-          <button
-            type="button"
-            aria-label="Dismiss notification"
-            onClick={() => setToast(null)}
-            className="text-muted transition hover:text-ink"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-      ) : null}
       <button
         type="button"
         aria-label="Notifications"

@@ -41,6 +41,10 @@ export default function AdminReviews() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteAdminReview,
+    meta: {
+      successMessage: "Review deleted.",
+      errorMessage: "We couldn't delete the review. Please try again.",
+    },
     onSuccess: () => {
       setConfirm(null);
       queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
