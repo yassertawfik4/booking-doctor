@@ -89,8 +89,9 @@ export const HomeIcon = () => (
   </svg>
 );
 
-export const SearchIcon = () => (
+export const SearchIcon = ({ className = "" }) => (
   <svg
+    className={className}
     width="22"
     height="22"
     viewBox="0 0 24 24"

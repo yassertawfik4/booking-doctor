@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "../components/DashboardLayout";
 import ConfirmDialog from "../components/ConfirmDialog";
+import DoctorSearchFilter from "../components/DoctorSearchFilter";
 import EmptyState from "../components/EmptyState";
-import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
 import Pagination from "../components/Pagination";
 import RefreshButton from "../components/RefreshButton";
@@ -94,33 +94,36 @@ export default function AdminSlots() {
     <DashboardLayout
       title="Slots"
       subtitle={`${total} total`}
-      action={<RefreshButton onClick={() => slotsQuery.refetch()} />}
     >
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="w-full sm:w-72">
-          <Select
+      <div className="mb-4 flex items-center gap-2">
+        <div className="min-w-0 flex-1 sm:w-[70%] sm:flex-none">
+          <DoctorSearchFilter
+            doctors={doctorsQuery.data?.doctors}
             value={doctorId}
+            onChange={(nextDoctorId) => {
+              setDoctorId(nextDoctorId);
+              setPage(1);
+            }}
+            ariaLabel="Search slot doctors by name"
+          />
+        </div>
+        <div className="w-32 shrink-0 sm:w-44 sm:min-w-0 sm:shrink">
+          <Select
+            aria-label="Filter slots by status"
+            value={status}
             onChange={(e) => {
-              setDoctorId(e.target.value);
+              setStatus(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">All doctors</option>
-            {doctorsQuery.data?.doctors?.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
+            {STATUS_FILTERS.map((statusOption) => (
+              <option key={statusOption} value={statusOption}>
+                {statusOption === "ALL" ? "All statuses" : statusOption}
               </option>
             ))}
           </Select>
         </div>
-        <FilterChips
-          items={STATUS_FILTERS}
-          value={status}
-          onChange={(nextStatus) => {
-            setStatus(nextStatus);
-            setPage(1);
-          }}
-        />
+        <RefreshButton onClick={() => slotsQuery.refetch()} />
       </div>
 
       {slotsQuery.isError ? <PageError error={slotsQuery.error} /> : null}
