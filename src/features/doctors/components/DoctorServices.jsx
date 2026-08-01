@@ -7,6 +7,7 @@ import {
   discountLabel,
   formatPrice,
 } from "../../../lib/format";
+import ServiceSlider from "../../../components/ui/ServiceSlider";
 
 export default function DoctorServices({
   services,
@@ -14,7 +15,7 @@ export default function DoctorServices({
   onSelect,
 }) {
   return (
-    <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
+    <article className="min-w-0 overflow-hidden rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-3">
         <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
           <StethoscopeIcon />
@@ -34,7 +35,7 @@ export default function DoctorServices({
           This doctor has no listed services yet.
         </p>
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <ServiceSlider ariaLabel="Clinic services and offers">
           {services.map((service) => {
             const isSelected = selectedServiceId === service.id;
             const hasDiscount =
@@ -48,7 +49,7 @@ export default function DoctorServices({
                 aria-pressed={isSelected}
                 onClick={() => onSelect(service)}
                 className={
-                  "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 " +
+                  "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 " +
                   (isSelected
                     ? "border-brand bg-brand/5 shadow-md shadow-brand/10 ring-1 ring-brand/15"
                     : "border-line/25 bg-page hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-lg")
@@ -74,26 +75,28 @@ export default function DoctorServices({
                   {service.name}
                 </h3>
 
-                <div className="mt-5 flex items-end justify-between gap-4 border-t border-line/20 pt-4">
-                  <div>
-                    {hasDiscount && service.price ? (
-                      <p className="text-[10px] text-muted line-through">
-                        {formatPrice(service.price)}
+                <div className="mt-auto pt-5">
+                  <div className="flex items-end justify-between gap-4 border-t border-line/20 pt-4">
+                    <div>
+                      {hasDiscount && service.price ? (
+                        <p className="text-[10px] text-muted line-through">
+                          {formatPrice(service.price)}
+                        </p>
+                      ) : null}
+                      <p className="mt-0.5 text-lg font-extrabold text-brand">
+                        {formatPrice(service.finalPrice ?? service.price)}
                       </p>
-                    ) : null}
-                    <p className="mt-0.5 text-lg font-extrabold text-brand">
-                      {formatPrice(service.finalPrice ?? service.price)}
-                    </p>
+                    </div>
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
+                      {isSelected ? "Selected" : "Select offer"}
+                      <ArrowRightIcon />
+                    </span>
                   </div>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
-                    {isSelected ? "Selected" : "Select offer"}
-                    <ArrowRightIcon />
-                  </span>
                 </div>
               </button>
             );
           })}
-        </div>
+        </ServiceSlider>
       )}
     </article>
   );

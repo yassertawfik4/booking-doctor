@@ -8,6 +8,7 @@ import {
   ProfileIcon,
   LogoutIcon,
   ChevronDownIcon,
+  FlaskIcon,
 } from "../icons";
 import ThemeToggle from "../theme/ThemeToggle";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
@@ -16,6 +17,7 @@ import NotificationBell from "../../features/notifications/components/Notificati
 const navItems = [
   { label: "Home", to: "/", Icon: HomeIcon },
   { label: "Doctors", to: "/doctors", Icon: SearchIcon },
+  { label: "Labs", to: "/laboratories", Icon: FlaskIcon },
   { label: "Bookings", to: "/bookings", Icon: BookingsIcon },
 ];
 
@@ -150,7 +152,10 @@ function Navbar() {
 
           <nav className="hidden items-center gap-6 md:flex">
             {navItems.map((item) => {
-              const isActive = item.to && pathname === item.to;
+              const isActive =
+                item.to === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.to);
               const className = `pb-1.5 text-sm font-medium tracking-[0.035em] transition ${
                 isActive
                   ? "border-b-2 border-brand font-bold text-brand"
@@ -198,7 +203,10 @@ function Navbar() {
 
       <nav className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-line/20 bg-card/95 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-1px_2px_0_rgba(0,0,0,0.05)] backdrop-blur-md md:hidden">
         {navItems.map((item) => {
-          const isActive = item.to && pathname === item.to;
+          const isActive =
+            item.to === "/"
+              ? pathname === "/"
+              : pathname.startsWith(item.to);
           const className = `flex flex-col items-center gap-1 px-5 py-1 text-[11px] font-medium transition ${
             isActive ? "text-brand" : "text-body"
           }`;

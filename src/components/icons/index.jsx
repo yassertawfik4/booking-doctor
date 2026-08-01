@@ -511,6 +511,15 @@ export const StethoscopeIcon = ({ className = "" }) => (
   </svg>
 );
 
+export const FlaskIcon = ({ className = "" }) => (
+  <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 3h6" />
+    <path d="M10 3v6.4L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.4V3" />
+    <path d="M7.4 15h9.2" />
+    <path d="M9.5 18h.01M13.5 17h.01" />
+  </svg>
+);
+
 export const ZapIcon = ({ className = "" }) => (
   <svg
     className={className}

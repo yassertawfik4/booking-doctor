@@ -13,6 +13,8 @@ import Loader from "./components/ui/Loader";
 import Home from "./features/home/pages/Home";
 import Doctors from "./features/doctors/pages/Doctors";
 import DoctorDetails from "./features/doctors/pages/DoctorDetails";
+import Laboratories from "./features/laboratories/pages/Laboratories";
+import LaboratoryDetails from "./features/laboratories/pages/LaboratoryDetails";
 import Bookings from "./features/bookings/pages/Bookings";
 import Profile from "./features/profile/pages/Profile";
 import { Login } from "./features/auth/pages/Login";
@@ -61,6 +63,11 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/doctors" element={<Doctors />} />
         <Route path="/doctors/:doctorId" element={<DoctorDetails />} />
+        <Route path="/laboratories" element={<Laboratories />} />
+        <Route
+          path="/laboratories/:laboratoryId"
+          element={<LaboratoryDetails />}
+        />
         <Route
           path="/bookings"
           element={

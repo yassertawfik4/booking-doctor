@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { listDoctors } from "../../doctors/api/doctorsApi";
+import { listLaboratories } from "../../laboratories/api/laboratoriesApi";
 import CommunityCallout from "../components/CommunityCallout";
 import FeaturedDoctors from "../components/FeaturedDoctors";
+import FeaturedLaboratories from "../components/FeaturedLaboratories";
 import HomeHero from "../components/HomeHero";
 import TrustStats from "../components/TrustStats";
 
@@ -12,13 +14,21 @@ const Home = () => {
     staleTime: 60_000,
   });
 
+  const featuredLaboratoriesQuery = useQuery({
+    queryKey: ["laboratories", "featured"],
+    queryFn: async () => (await listLaboratories()).slice(0, 4),
+    staleTime: Infinity,
+  });
+
   const doctors = featuredQuery.data?.doctors ?? [];
+  const laboratories = featuredLaboratoriesQuery.data ?? [];
 
   return (
     <>
       <HomeHero />
       <TrustStats />
       <FeaturedDoctors doctors={doctors} />
+      <FeaturedLaboratories laboratories={laboratories} />
       <CommunityCallout />
     </>
   );

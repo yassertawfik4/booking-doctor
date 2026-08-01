@@ -178,7 +178,7 @@ function DoctorDetails() {
       <DoctorProfileHero doctor={doctor} averageRating={averageRating} />
 
       <section className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_25rem] lg:items-start lg:py-14">
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
           <DoctorServices
             services={services}
             selectedServiceId={selectedServiceId}

@@ -2,7 +2,7 @@ import {
   StarFillIcon,
   StarOutlineIcon,
 } from "../../../components/icons";
-import { formatRelative } from "../../../lib/format";
+import ReviewSlider from "../../../components/ui/ReviewSlider";
 
 export default function DoctorReviews({
   reviews,
@@ -84,50 +84,7 @@ export default function DoctorReviews({
             </p>
           </div>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {reviews.map((review) => (
-              <li
-                key={review.id}
-                className="rounded-2xl border border-line/20 bg-page p-5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-extrabold text-brand">
-                      {review.authorName?.[0]?.toUpperCase() || "P"}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-ink">
-                        {review.authorName || "Patient"}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted">
-                        {formatRelative(review.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className="flex shrink-0 items-center gap-0.5 text-brand"
-                    aria-label={`${review.rating} out of 5`}
-                  >
-                    {Array.from({ length: 5 }, (_, index) =>
-                      index < review.rating ? (
-                        <StarFillIcon key={index} className="size-3.5" />
-                      ) : (
-                        <StarOutlineIcon
-                          key={index}
-                          className="size-3.5 text-line"
-                        />
-                      ),
-                    )}
-                  </div>
-                </div>
-                {review.comment ? (
-                  <p className="mt-4 text-sm leading-6 text-body">
-                    “{review.comment}”
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <ReviewSlider reviews={reviews} />
         )}
       </div>
     </article>
