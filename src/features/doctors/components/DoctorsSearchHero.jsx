@@ -1,8 +1,5 @@
-import {
-  ChevronDownIcon,
-  SearchIcon,
-  StethoscopeIcon,
-} from "../../../components/icons";
+import { SearchIcon, StethoscopeIcon } from "../../../components/icons";
+import Select from "../../../components/ui/Select";
 
 export default function DoctorsSearchHero({
   search,
@@ -78,8 +75,8 @@ export default function DoctorsSearchHero({
               <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">
                 <StethoscopeIcon />
               </span>
-              <select
-                className="h-14 w-full appearance-none rounded-2xl border border-line bg-card pr-10 pl-12 text-sm text-ink outline-none focus:border-brand"
+              <Select
+                className="h-14 rounded-2xl pr-10 pl-12"
                 value={categoryId}
                 onChange={(event) => onCategoryChange(event.target.value)}
               >
@@ -94,10 +91,7 @@ export default function DoctorsSearchHero({
                     {category.name}
                   </option>
                 ))}
-              </select>
-              <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-gray-500">
-                <ChevronDownIcon />
-              </span>
+              </Select>
             </div>
           </div>
 

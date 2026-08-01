@@ -32,10 +32,4 @@ export function Textarea({ className = "", ...props }) {
   );
 }
 
-export function Select({ className = "", children, ...props }) {
-  return (
-    <select className={`${inputBase} ${className}`} {...props}>
-      {children}
-    </select>
-  );
-}
+export { default as Select } from "../../../components/ui/Select";

@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "../components/DashboardLayout";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmptyState from "../components/EmptyState";
-import FilterChips from "../components/FilterChips";
 import PageError from "../components/PageError";
 import Pagination from "../components/Pagination";
 import RefreshButton from "../components/RefreshButton";
@@ -22,8 +21,6 @@ import {
 } from "../api/adminUsersApi";
 import { formatDateLong } from "../../../lib/format";
 import { getUserErrorMessage } from "../../../lib/notifications";
-
-const ROLE_FILTERS = ["ALL", "user", "admin"];
 
 export default function AdminUsers() {
   const queryClient = useQueryClient();
@@ -98,9 +95,8 @@ export default function AdminUsers() {
     <DashboardLayout
       title="Users"
       subtitle={`${total} total`}
-      action={<RefreshButton onClick={() => usersQuery.refetch()} />}
     >
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 grid min-w-0 gap-3 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:items-center">
         <input
           type="text"
           value={search}
@@ -109,30 +105,37 @@ export default function AdminUsers() {
             setPage(1);
           }}
           placeholder="Search by name or email…"
-          className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+          aria-label="Search users by name or email"
+          className="min-w-0 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/10"
         />
-        <div className="flex flex-wrap items-center gap-2">
-          <FilterChips
-            items={ROLE_FILTERS}
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:overflow-visible md:pb-0">
+          <Select
             value={role}
-            className="contents"
-            onChange={(nextRole) => {
-              setRole(nextRole);
+            aria-label="Filter users by role"
+            onChange={(e) => {
+              setRole(e.target.value);
               setPage(1);
             }}
-          />
+            className="w-32 shrink-0 md:w-full md:min-w-0"
+          >
+            <option value="ALL">All roles</option>
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </Select>
           <Select
             value={isActive}
+            aria-label="Filter users by status"
             onChange={(e) => {
               setIsActive(e.target.value);
               setPage(1);
             }}
-            className="w-auto"
+            className="w-36 shrink-0 md:w-full md:min-w-0"
           >
             <option value="">All status</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
           </Select>
+          <RefreshButton onClick={() => usersQuery.refetch()} />
         </div>
       </div>
 

@@ -27,6 +27,19 @@ const navItems = [
 ];
 
 function SidebarContent({ onNavigate }) {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleLogOut = async () => {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+    await signOut();
+    onNavigate?.();
+    navigate("/", { replace: true });
+  };
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 px-6 py-6">
@@ -34,7 +47,7 @@ function SidebarContent({ onNavigate }) {
           <LogoIcon />
         </span>
         <span className="text-lg font-extrabold tracking-tight text-ink">
-          HealthSync <span className="text-brand">Admin</span>
+          Mokamel <span className="text-brand">Admin</span>
         </span>
       </div>
 
@@ -91,13 +104,26 @@ function SidebarContent({ onNavigate }) {
           </li>
         </ul>
       </nav>
+
+      <div className="border-t border-line/20 p-3">
+        <button
+          type="button"
+          onClick={handleLogOut}
+          disabled={isSigningOut}
+          className="flex w-full items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/50"
+        >
+          <span className="flex size-5 items-center justify-center">
+            <LogoutIcon className="size-4" />
+          </span>
+          {isSigningOut ? "Logging out…" : "Log out"}
+        </button>
+      </div>
     </div>
   );
 }
 
 function AdminUserMenu() {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   if (!user) return null;
 
@@ -118,17 +144,6 @@ function AdminUserMenu() {
       <span className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-sm font-bold text-white">
         {initials}
       </span>
-      <button
-        type="button"
-        onClick={async () => {
-          await signOut();
-          navigate("/");
-        }}
-        className="inline-flex items-center gap-1 rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-gray-50"
-      >
-        <LogoutIcon className="size-3.5" />
-        Sign out
-      </button>
     </div>
   );
 }
@@ -188,23 +203,23 @@ export default function DashboardLayout({ children, title, subtitle, action }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 border-b border-line/20 bg-surface/85 backdrop-blur-md">
             <div className="flex items-center justify-between gap-3 px-4 py-3 lg:px-8">
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <MobileToggle
                   open={mobileOpen}
                   onToggle={() => setMobileOpen((o) => !o)}
                 />
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
                   <h1 className="truncate text-base font-bold text-ink sm:text-lg">
                     {title}
                   </h1>
                   {subtitle ? (
-                    <p className="hidden truncate text-xs text-body sm:block">
+                    <p className="shrink-0 truncate border-l border-line/40 pl-2 text-xs font-medium text-body">
                       {subtitle}
                     </p>
                   ) : null}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex shrink-0 items-center gap-3">
                 {action}
                 <AdminUserMenu />
               </div>

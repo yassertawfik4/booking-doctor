@@ -17,7 +17,7 @@ function Footer() {
             <LogoIcon />
           </span>
           <span className="text-lg font-extrabold text-brand">
-            HealthSync
+            Mokamel
           </span>
         </Link>
 

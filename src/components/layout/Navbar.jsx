@@ -144,7 +144,7 @@ function Navbar() {
               <LogoIcon />
             </span>
             <span className="text-2xl font-extrabold text-brand">
-              HealthSync
+              Mokamel
             </span>
           </Link>
 
