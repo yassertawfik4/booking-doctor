@@ -5,11 +5,25 @@ import {
   TrashIcon,
 } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
-import {
-  discountLabel,
-  formatPrice,
-} from "../../../lib/format";
+import { discountLabel, formatPrice } from "../../../lib/format";
 import EmptyState from "./EmptyState";
+
+function servicePricingSummary(service) {
+  const hasPrice = typeof service.price === "number";
+  const hasDiscount =
+    typeof service.discountPercent === "number" && service.discountPercent > 0;
+  const parts = [hasPrice ? formatPrice(service.price) : "Price on request"];
+
+  if (hasDiscount) {
+    parts.push(
+      hasPrice
+        ? `${discountLabel(service.discountPercent)} → ${formatPrice(service.finalPrice)}`
+        : discountLabel(service.discountPercent),
+    );
+  }
+  parts.push(service.status);
+  return parts.join(" • ");
+}
 
 export default function AdminDoctorServices({
   services,
@@ -43,7 +57,7 @@ export default function AdminDoctorServices({
       ) : services.length === 0 ? (
         <EmptyState
           title="No services"
-          description="Add a service to start showing prices on the public page."
+          description="Add a service to start showing prices and offers on the public page."
         />
       ) : (
         <ul className="mt-4 divide-y divide-line/15">
@@ -57,13 +71,7 @@ export default function AdminDoctorServices({
                   {service.name}
                 </p>
                 <p className="text-[11px] text-muted">
-                  {service.price !== null
-                    ? formatPrice(service.price)
-                    : "Free"}{" "}
-                  {service.discountPercent > 0
-                    ? `• ${discountLabel(service.discountPercent)} → ${formatPrice(service.finalPrice)}`
-                    : ""}{" "}
-                  • {service.status}
+                  {servicePricingSummary(service)}
                 </p>
               </div>
               <div className="flex items-center gap-1">

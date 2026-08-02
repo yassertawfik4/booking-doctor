@@ -82,9 +82,8 @@ const RegisterForm = () => {
 
   const onSubmit = (values) => {
     setServerError("");
-    const { confirmPassword: _cp, mobile: _m, ...payload } = values;
+    const { confirmPassword: _cp, ...payload } = values;
     void _cp;
-    void _m;
     mutation.mutate(payload);
   };
 

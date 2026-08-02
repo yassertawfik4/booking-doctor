@@ -2,12 +2,18 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeftIcon,
   BadgeCheckIcon,
+  MapPinIcon,
   StarFillIcon,
   StethoscopeIcon,
 } from "../../../components/icons";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
+import { getDoctorMapsUrl } from "../lib/doctorLocation";
 
 export default function DoctorProfileHero({ doctor, averageRating }) {
+  const location = doctor.location;
+  const mapsUrl = getDoctorMapsUrl(location);
+  const hasLocation = location?.address || mapsUrl;
+
   return (
     <section className="border-b border-line/20 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-8 lg:py-12">
@@ -35,9 +41,7 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
             </span>
             <div className="absolute right-5 bottom-5 left-5 flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-black/35 p-4 text-white backdrop-blur-md">
               <div>
-                <p className="text-xs text-white/65">
-                  {doctor.category?.name}
-                </p>
+                <p className="text-xs text-white/65">{doctor.category?.name}</p>
                 <p className="mt-1 text-sm font-semibold">
                   Book your next visit
                 </p>
@@ -59,6 +63,35 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
               {doctor.name}
             </h1>
+
+            {hasLocation ? (
+              <div className="mt-6 flex max-w-3xl flex-col gap-4 rounded-2xl border border-brand/15 bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                    <MapPinIcon className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
+                      Clinic location
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-body">
+                      {location.address ||
+                        "Exact clinic pin available on Google Maps"}
+                    </p>
+                  </div>
+                </div>
+                {mapsUrl ? (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-brand/20 px-4 py-2.5 text-sm font-bold text-brand transition hover:border-brand hover:bg-brand hover:text-white"
+                  >
+                    Open in Google Maps
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="mt-7">
               <h2 className="text-lg font-bold text-ink">About Doctor</h2>

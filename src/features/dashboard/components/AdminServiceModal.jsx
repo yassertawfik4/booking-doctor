@@ -55,7 +55,7 @@ export default function AdminServiceModal({
             />
           </Field>
         </div>
-        <Field label="Price" hint="Leave blank for free / on-request">
+        <Field label="Price" hint="Optional — leave blank for on-request">
           <TextInput
             type="number"
             min="0"
@@ -70,7 +70,7 @@ export default function AdminServiceModal({
             placeholder="150.00"
           />
         </Field>
-        <Field label="Discount %" hint="0-100, requires a price">
+        <Field label="Discount %" hint="Optional — works with or without price">
           <TextInput
             type="number"
             min="0"

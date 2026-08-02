@@ -16,6 +16,7 @@ import DoctorDetails from "./features/doctors/pages/DoctorDetails";
 import Laboratories from "./features/laboratories/pages/Laboratories";
 import LaboratoryDetails from "./features/laboratories/pages/LaboratoryDetails";
 import Bookings from "./features/bookings/pages/Bookings";
+import BookingDetails from "./features/bookings/pages/BookingDetails";
 import Profile from "./features/profile/pages/Profile";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
@@ -73,6 +74,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Bookings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bookings/:appointmentId"
+          element={
+            <ProtectedRoute>
+              <BookingDetails />
             </ProtectedRoute>
           }
         />

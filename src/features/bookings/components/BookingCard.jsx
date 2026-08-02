@@ -7,13 +7,7 @@ import {
   StethoscopeIcon,
 } from "../../../components/icons";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
-import {
-  formatRelative,
-  formatTime,
-  isCancelledStatus,
-  isCompletedStatus,
-  isUpcomingStatus,
-} from "../../../lib/format";
+import { formatTime } from "../../../lib/format";
 
 const STATUS_STYLES = {
   Upcoming:
@@ -22,22 +16,7 @@ const STATUS_STYLES = {
   Cancelled: "bg-red-50 text-red-600",
 };
 
-export default function BookingCard({
-  booking,
-  isExpanded,
-  isPendingCancel,
-  cancelError,
-  cancelPending,
-  onToggle,
-  onRequestCancel,
-  onKeep,
-  onCancel,
-  onReview,
-}) {
-  const isUpcoming = isUpcomingStatus(booking.rawStatus);
-  const isCompleted = isCompletedStatus(booking.rawStatus);
-  const isCancelled = isCancelledStatus(booking.rawStatus);
-
+export default function BookingCard({ booking }) {
   return (
     <article
       id={booking.id}
@@ -104,118 +83,15 @@ export default function BookingCard({
         </div>
 
         <div className="mt-5 flex items-center justify-end border-t border-booking-line pt-4">
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={isExpanded}
+          <Link
+            to={`/bookings/${booking.id}`}
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-brand transition hover:bg-booking-raised dark:text-brand-accent"
           >
-            {isExpanded ? "Hide details" : "View details"}
-            <ArrowRightIcon
-              className={
-                "transition-transform " + (isExpanded ? "rotate-90" : "")
-              }
-            />
-          </button>
+            View details
+            <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
-
-      {isExpanded ? (
-        <div className="compact-booking-details border-t border-booking-line bg-booking-raised">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[9px] font-bold tracking-[0.1em] text-booking-muted uppercase">
-                Booking reference
-              </p>
-              <p className="mt-1 break-all text-xs font-semibold text-booking-text">
-                #{booking.id}
-              </p>
-            </div>
-            {isUpcoming ? (
-              <Link
-                to={`/doctors/${booking.doctor?.id}`}
-                className="rounded-lg border border-booking-line px-3 py-2 text-xs font-bold text-brand transition hover:border-brand/30 hover:bg-booking dark:text-brand-accent dark:hover:border-brand-accent/40"
-              >
-                Book again
-              </Link>
-            ) : null}
-          </div>
-
-          {booking.patientNotes ? (
-            <p className="mt-4 whitespace-pre-line text-xs leading-5 text-booking-muted">
-              {booking.patientNotes}
-            </p>
-          ) : null}
-
-          {isCancelled && booking.cancelledAt ? (
-            <p className="mt-4 text-xs text-booking-muted">
-              Cancelled {formatRelative(booking.cancelledAt)}
-              {booking.cancelledBy
-                ? ` by ${booking.cancelledBy.toLowerCase()}`
-                : ""}
-            </p>
-          ) : null}
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {isUpcoming && !isPendingCancel ? (
-              <button
-                type="button"
-                onClick={onRequestCancel}
-                className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline dark:text-red-300 dark:hover:text-red-200"
-              >
-                Cancel booking
-              </button>
-            ) : null}
-
-            {isCompleted && !booking.hasReview ? (
-              <button
-                type="button"
-                onClick={onReview}
-                className="rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-dark"
-              >
-                Leave a review
-              </button>
-            ) : null}
-            {isCompleted && booking.hasReview ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                <BadgeCheckIcon />
-                Review submitted
-              </span>
-            ) : null}
-          </div>
-
-          {isPendingCancel ? (
-            <div
-              className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-3"
-              role="alert"
-            >
-              <p className="text-xs font-semibold text-red-700 dark:text-red-200">
-                Are you sure you want to cancel this appointment?
-              </p>
-              {cancelError ? (
-                <p className="mt-2 text-xs text-red-700">{cancelError}</p>
-              ) : null}
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onKeep}
-                  className="rounded-lg px-3 py-2 text-xs font-semibold text-booking-muted transition hover:bg-booking"
-                >
-                  Keep
-                </button>
-                <button
-                  type="button"
-                  disabled={cancelPending}
-                  onClick={onCancel}
-                  className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-600 disabled:opacity-60"
-                >
-                  {cancelPending ? "Cancelling…" : "Yes, cancel"}
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </article>
   );
 }

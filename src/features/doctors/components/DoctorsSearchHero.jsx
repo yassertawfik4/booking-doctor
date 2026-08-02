@@ -51,7 +51,7 @@ export default function DoctorsSearchHero({
         <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] md:grid-cols-[1fr_18rem_auto] md:items-end">
           <div className="flex flex-col gap-2">
             <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
-              Search by name
+              Doctor or location
             </label>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">
@@ -59,7 +59,7 @@ export default function DoctorsSearchHero({
               </span>
               <input
                 type="text"
-                placeholder="Dr. Sarah Ahmed..."
+                placeholder="Doctor name, clinic address, or area..."
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
                 className="h-14 w-full rounded-2xl border border-line bg-card pr-4 pl-12 text-sm text-ink placeholder-gray-500 outline-none focus:border-brand"

@@ -3,10 +3,7 @@ import {
   BadgeCheckIcon,
   StethoscopeIcon,
 } from "../../../components/icons";
-import {
-  discountLabel,
-  formatPrice,
-} from "../../../lib/format";
+import { discountLabel, formatPrice } from "../../../lib/format";
 import ServiceSlider from "../../../components/ui/ServiceSlider";
 
 export default function DoctorServices({
@@ -41,6 +38,7 @@ export default function DoctorServices({
             const hasDiscount =
               typeof service.discountPercent === "number" &&
               service.discountPercent > 0;
+            const hasPrice = typeof service.price === "number";
 
             return (
               <button
@@ -78,13 +76,17 @@ export default function DoctorServices({
                 <div className="mt-auto pt-5">
                   <div className="flex items-end justify-between gap-4 border-t border-line/20 pt-4">
                     <div>
-                      {hasDiscount && service.price ? (
+                      {hasDiscount && hasPrice ? (
                         <p className="text-[10px] text-muted line-through">
                           {formatPrice(service.price)}
                         </p>
                       ) : null}
                       <p className="mt-0.5 text-lg font-extrabold text-brand">
-                        {formatPrice(service.finalPrice ?? service.price)}
+                        {hasPrice
+                          ? formatPrice(service.finalPrice ?? service.price)
+                          : hasDiscount
+                            ? "Discount available"
+                            : "Price on request"}
                       </p>
                     </div>
                     <span className="flex items-center gap-1.5 text-xs font-bold text-brand">

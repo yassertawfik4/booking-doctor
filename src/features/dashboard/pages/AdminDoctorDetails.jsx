@@ -11,10 +11,7 @@ import AdminDoctorSummary from "../components/AdminDoctorSummary";
 import AdminServiceModal from "../components/AdminServiceModal";
 import AdminSlotModal from "../components/AdminSlotModal";
 import Loader from "../../../components/ui/Loader";
-import {
-  ArrowLeftIcon,
-  EditIcon,
-} from "../../../components/icons";
+import { ArrowLeftIcon } from "../../../components/icons";
 import {
   createAdminSlot,
   deleteAdminSlot,
@@ -31,6 +28,11 @@ import { getAdminDoctor, updateAdminDoctor } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
 import { formatTime } from "../../../lib/format";
 import { getUserErrorMessage } from "../../../lib/notifications";
+import {
+  doctorLocationFields,
+  EMPTY_DOCTOR_LOCATION_FIELDS,
+  parseDoctorLocation,
+} from "../lib/doctorLocationForm";
 
 const emptyServiceForm = {
   name: "",
@@ -67,7 +69,14 @@ export default function AdminDoctorDetails() {
   const [confirm, setConfirm] = useState(null);
 
   const [editDoctorOpen, setEditDoctorOpen] = useState(false);
-  const [doctorForm, setDoctorForm] = useState({ name: "", categoryId: "", bio: "", imageFile: null, imagePreview: "" });
+  const [doctorForm, setDoctorForm] = useState({
+    name: "",
+    categoryId: "",
+    bio: "",
+    imageFile: null,
+    imagePreview: "",
+    ...EMPTY_DOCTOR_LOCATION_FIELDS,
+  });
   const [doctorError, setDoctorError] = useState("");
 
   const doctorQuery = useQuery({
@@ -103,6 +112,7 @@ export default function AdminDoctorDetails() {
       bio: doctorQuery.data.bio || "",
       imageFile: null,
       imagePreview: doctorQuery.data.imageUrl || "",
+      ...doctorLocationFields(doctorQuery.data),
     });
   }, [doctorQuery.data]);
 
@@ -116,7 +126,11 @@ export default function AdminDoctorDetails() {
       setEditDoctorOpen(false);
       setDoctorError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
-      queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", doctorId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor", doctorId] });
     },
     onError: (err) =>
       setDoctorError(
@@ -137,7 +151,9 @@ export default function AdminDoctorDetails() {
       setServiceModalOpen(false);
       setServiceForm(emptyServiceForm);
       setServiceError("");
-      queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", doctorId, "services"],
+      });
     },
     onError: (err) =>
       setServiceError(
@@ -159,7 +175,9 @@ export default function AdminDoctorDetails() {
       setEditingService(null);
       setServiceForm(emptyServiceForm);
       setServiceError("");
-      queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", doctorId, "services"],
+      });
     },
     onError: (err) =>
       setServiceError(
@@ -178,7 +196,9 @@ export default function AdminDoctorDetails() {
     },
     onSuccess: () => {
       setConfirm(null);
-      queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", doctorId, "services"],
+      });
     },
   });
 
@@ -190,7 +210,9 @@ export default function AdminDoctorDetails() {
     },
     onSuccess: () => {
       setConfirm(null);
-      queryClient.invalidateQueries({ queryKey: ["admin", "doctors", doctorId, "services"] });
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "doctors", doctorId, "services"],
+      });
     },
   });
 
@@ -228,9 +250,15 @@ export default function AdminDoctorDetails() {
     },
   });
 
-  if (doctorQuery.isLoading) return <DashboardLayout title="Doctor"><Loader /></DashboardLayout>;
+  if (doctorQuery.isLoading)
+    return (
+      <DashboardLayout title="Doctor">
+        <Loader />
+      </DashboardLayout>
+    );
   if (doctorQuery.isError) {
-    if (doctorQuery.error?.isNotFound()) return <Navigate to="/admin/doctors" replace />;
+    if (doctorQuery.error?.isNotFound())
+      return <Navigate to="/admin/doctors" replace />;
     return (
       <DashboardLayout title="Doctor">
         <PageError error={doctorQuery.error} />
@@ -281,16 +309,15 @@ export default function AdminDoctorDetails() {
       }
       base.price = p;
     }
-    if (serviceForm.discountPercent === "" || serviceForm.discountPercent === null) {
+    if (
+      serviceForm.discountPercent === "" ||
+      serviceForm.discountPercent === null
+    ) {
       base.discountPercent = null;
     } else {
       const d = Number(serviceForm.discountPercent);
       if (Number.isNaN(d) || d < 0 || d > 100) {
         setServiceError("Discount must be 0-100.");
-        return;
-      }
-      if (base.price === null || base.price === undefined) {
-        setServiceError("Discount requires a price.");
         return;
       }
       base.discountPercent = d;
@@ -325,10 +352,16 @@ export default function AdminDoctorDetails() {
       setDoctorError("Name and category are required.");
       return;
     }
+    const parsedLocation = parseDoctorLocation(doctorForm);
+    if (parsedLocation.error) {
+      setDoctorError(parsedLocation.error);
+      return;
+    }
     const payload = {
       name: doctorForm.name,
       categoryId: doctorForm.categoryId,
       bio: doctorForm.bio || null,
+      ...parsedLocation.location,
     };
     if (doctorForm.imageFile) payload.imageFile = doctorForm.imageFile;
     updateDoctorMutation.mutate({
@@ -341,16 +374,6 @@ export default function AdminDoctorDetails() {
     <DashboardLayout
       title={doctor.name}
       subtitle={`${doctor.category?.name} • ${doctor.status}`}
-      action={
-        <button
-          type="button"
-          onClick={() => setEditDoctorOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-line/30 bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:bg-gray-50"
-        >
-          <EditIcon />
-          Edit
-        </button>
-      }
     >
       <Link
         to="/admin/doctors"
@@ -361,7 +384,10 @@ export default function AdminDoctorDetails() {
       </Link>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <AdminDoctorSummary doctor={doctor} />
+        <AdminDoctorSummary
+          doctor={doctor}
+          onEdit={() => setEditDoctorOpen(true)}
+        />
         <AdminDoctorServices
           services={services}
           isLoading={servicesQuery.isLoading}

@@ -21,6 +21,20 @@ export async function listMyAppointments(params = {}) {
   };
 }
 
+export async function getMyAppointment(id) {
+  const { data } = await api.get(
+    `/api/appointments/${encodeURIComponent(id)}`,
+  );
+  return data?.appointment;
+}
+
+export async function getAppointmentMedicalRecord(id) {
+  const { data } = await api.get(
+    `/api/appointments/${encodeURIComponent(id)}/medical-record`,
+  );
+  return data?.medicalRecord;
+}
+
 export async function bookAppointment({ slotId, patientNotes }) {
   const { data } = await api.post("/api/appointments", {
     slotId,

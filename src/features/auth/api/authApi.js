@@ -10,11 +10,12 @@ export async function signIn({ email, password }) {
   return data;
 }
 
-export async function signUp({ name, email, password }) {
+export async function signUp({ name, email, mobile, password }) {
   const { data } = await api.post(`${PREFIX}/sign-up/email`, {
     name,
     email,
     password,
+    ...(mobile?.trim() ? { phoneNumber: mobile.trim() } : {}),
   });
   return data;
 }

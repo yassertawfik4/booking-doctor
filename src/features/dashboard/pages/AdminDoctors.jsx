@@ -22,10 +22,22 @@ import {
 } from "../api/adminDoctorsApi";
 import { listActiveAdminCategories } from "../api/adminCategoriesApi";
 import { getUserErrorMessage } from "../../../lib/notifications";
+import {
+  EMPTY_DOCTOR_LOCATION_FIELDS,
+  parseDoctorLocation,
+} from "../lib/doctorLocationForm";
 
 const STATUS_FILTERS = ["ALL", "ACTIVE", "DEACTIVATED"];
 
-const emptyForm = { name: "", categoryId: "", bio: "", imageFile: null, imagePreview: "", status: "ACTIVE" };
+const emptyForm = {
+  name: "",
+  categoryId: "",
+  bio: "",
+  imageFile: null,
+  imagePreview: "",
+  status: "ACTIVE",
+  ...EMPTY_DOCTOR_LOCATION_FIELDS,
+};
 
 export default function AdminDoctors() {
   const queryClient = useQueryClient();
@@ -70,7 +82,9 @@ export default function AdminDoctors() {
     if (!categoriesQuery.data || formInitRef.current) return;
     formInitRef.current = true;
     setForm((f) =>
-      f.categoryId ? f : { ...f, categoryId: categoriesQuery.data[0]?.id || "" },
+      f.categoryId
+        ? f
+        : { ...f, categoryId: categoriesQuery.data[0]?.id || "" },
     );
   }, [categoriesQuery.data]);
 
@@ -82,10 +96,14 @@ export default function AdminDoctors() {
     },
     onSuccess: () => {
       setFormOpen(false);
-      setForm({ ...emptyForm, categoryId: categoriesQuery.data?.[0]?.id || "" });
+      setForm({
+        ...emptyForm,
+        categoryId: categoriesQuery.data?.[0]?.id || "",
+      });
       setFormError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
     },
     onError: (err) =>
       setFormError(
@@ -105,9 +123,14 @@ export default function AdminDoctors() {
     onSuccess: () => {
       setFormOpen(false);
       setEditing(null);
-      setForm({ ...emptyForm, categoryId: categoriesQuery.data?.[0]?.id || "" });
+      setForm({
+        ...emptyForm,
+        categoryId: categoriesQuery.data?.[0]?.id || "",
+      });
       setFormError("");
       queryClient.invalidateQueries({ queryKey: ["admin", "doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor"] });
     },
     onError: (err) =>
       setFormError(
@@ -174,12 +197,18 @@ export default function AdminDoctors() {
       setFormError("Name and category are required.");
       return;
     }
+    const parsedLocation = parseDoctorLocation(form);
+    if (parsedLocation.error) {
+      setFormError(parsedLocation.error);
+      return;
+    }
     if (editing) {
       const payload = {
         name: form.name,
         categoryId: form.categoryId,
         bio: form.bio || null,
         status: form.status,
+        ...parsedLocation.location,
       };
       if (form.imageFile) payload.imageFile = form.imageFile;
       updateMutation.mutate({ id: editing.id, payload });
@@ -188,6 +217,7 @@ export default function AdminDoctors() {
         name: form.name,
         categoryId: form.categoryId,
         bio: form.bio || null,
+        ...parsedLocation.location,
       };
       if (form.imageFile) payload.imageFile = form.imageFile;
       createMutation.mutate(payload);
@@ -266,27 +296,19 @@ export default function AdminDoctors() {
       ) : (
         <AdminDoctorsTable
           doctors={doctors}
-          onManage={(doctor) =>
-            navigate(`/admin/doctors/${doctor.id}`)
+          onManage={(doctor) => navigate(`/admin/doctors/${doctor.id}`)}
+          onDeactivate={(doctor) =>
+            setConfirm({
+              kind: "deactivate",
+              doctor,
+              error: "",
+            })
           }
-           onDeactivate={(doctor) =>
-             setConfirm({
-               kind: "deactivate",
-               doctor,
-               error: "",
-             })
-           }
-           onActivate={(doctor) =>
-             setConfirm({ kind: "activate", doctor })
-           }
+          onActivate={(doctor) => setConfirm({ kind: "activate", doctor })}
         />
       )}
 
-      <Pagination
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-      />
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <AdminDoctorEditModal
         open={formOpen}

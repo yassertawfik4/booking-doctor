@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
   BadgeCheckIcon,
@@ -8,7 +9,7 @@ import {
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 import { formatTime } from "../../../lib/format";
 
-export default function BookingsHero({ counts, nextBooking, onViewDetails }) {
+export default function BookingsHero({ counts, nextBooking }) {
   return (
     <section className="border-b border-line/20 bg-surface">
       <div className="relative mx-auto grid max-w-7xl gap-14 px-6 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
@@ -155,16 +156,15 @@ export default function BookingsHero({ counts, nextBooking, onViewDetails }) {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onViewDetails(nextBooking.id)}
+                <Link
+                  to={`/bookings/${nextBooking.id}`}
                   className="group col-span-2 flex min-h-12 items-center justify-between rounded-2xl bg-booking-hero-action px-5 text-sm font-extrabold text-booking-hero-action-text shadow-lg transition hover:bg-booking-hero-action-hover"
                 >
                   View appointment details
                   <span className="flex size-8 items-center justify-center rounded-full bg-brand-dark/10 dark:bg-black/15">
                     <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
                   </span>
-                </button>
+                </Link>
               </div>
             </div>
 

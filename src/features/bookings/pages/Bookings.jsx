@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { CalendarIcon } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
 import {
@@ -14,25 +10,13 @@ import {
 } from "../../../lib/format";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { listDoctors } from "../../doctors/api/doctorsApi";
-import {
-  cancelAppointment,
-  listMyAppointments,
-  reviewAppointment,
-} from "../api/bookingsApi";
+import { listMyAppointments } from "../api/bookingsApi";
 import BookingsHero from "../components/BookingsHero";
 import BookingsHistory from "../components/BookingsHistory";
-import ReviewModal from "../components/ReviewModal";
-import { getUserErrorMessage } from "../../../lib/notifications";
 
 function Bookings() {
-  const queryClient = useQueryClient();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [activeFilter, setActiveFilter] = useState("All");
-  const [expandedId, setExpandedId] = useState(null);
-  const [pendingCancelId, setPendingCancelId] = useState(null);
-  const [reviewingId, setReviewingId] = useState(null);
-  const [cancelError, setCancelError] = useState("");
-  const [reviewError, setReviewError] = useState("");
 
   const appointmentsQuery = useQuery({
     queryKey: ["my-appointments"],
@@ -45,65 +29,6 @@ function Bookings() {
     queryFn: () => listDoctors({ pageSize: 100 }),
     enabled: isAuthenticated,
     staleTime: 60_000,
-  });
-
-  const cancelMutation = useMutation({
-    mutationFn: cancelAppointment,
-    meta: {
-      successMessage: "Appointment cancelled.",
-      errorMessage: "We couldn't cancel the appointment. Please try again.",
-    },
-    onSuccess: () => {
-      setCancelError("");
-      setPendingCancelId(null);
-      queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
-      queryClient.invalidateQueries({ queryKey: ["doctor"] });
-    },
-    onError: (error) => {
-      setCancelError(
-        getUserErrorMessage(
-          error,
-          "We couldn't cancel the appointment. Please try again.",
-        ),
-      );
-    },
-  });
-
-  const reviewMutation = useMutation({
-    mutationFn: ({ id, payload }) => reviewAppointment(id, payload),
-    meta: {
-      successMessage: "Thank you. Your review was submitted.",
-      errorMessage: "We couldn't submit your review. Please try again.",
-    },
-    onSuccess: (review, variables) => {
-      queryClient.setQueryData(["my-appointments"], (current) => {
-        if (!current?.appointments) return current;
-        return {
-          ...current,
-          appointments: current.appointments.map((appointment) =>
-            appointment.id === variables.id
-              ? { ...appointment, hasReview: true }
-              : appointment,
-          ),
-        };
-      });
-      setReviewingId(null);
-      setReviewError("");
-      queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
-      if (review?.doctor?.id) {
-        queryClient.invalidateQueries({
-          queryKey: ["doctor", review.doctor.id, "reviews"],
-        });
-      }
-    },
-    onError: (error) => {
-      setReviewError(
-        getUserErrorMessage(
-          error,
-          "We couldn't submit your review. Please try again.",
-        ),
-      );
-    },
   });
 
   const doctorsById = useMemo(
@@ -200,67 +125,16 @@ function Bookings() {
     );
   }
 
-  const reviewingAppointment = appointments.find(
-    (appointment) => appointment.id === reviewingId,
-  );
-  const submittingReviewId = reviewMutation.isPending
-    ? reviewMutation.variables?.id
-    : null;
-
   return (
     <main className="min-h-[calc(100vh-5rem)] bg-page">
-      <BookingsHero
-        counts={counts}
-        nextBooking={nextBooking}
-        onViewDetails={setExpandedId}
-      />
+      <BookingsHero counts={counts} nextBooking={nextBooking} />
       <BookingsHistory
         bookings={visibleAppointments}
         counts={counts}
         activeFilter={activeFilter}
         error={appointmentsQuery.isError ? appointmentsQuery.error : null}
-        expandedId={expandedId}
-        pendingCancelId={pendingCancelId}
-        cancelError={cancelError}
-        cancelPending={cancelMutation.isPending}
         onFilterChange={setActiveFilter}
-        onToggle={setExpandedId}
-        onRequestCancel={(id) => {
-          setCancelError("");
-          setPendingCancelId(id);
-        }}
-        onKeep={() => setPendingCancelId(null)}
-        onCancel={(id) => {
-          setCancelError("");
-          cancelMutation.mutate(id);
-        }}
-        onReview={(id) => {
-          setReviewError("");
-          setReviewingId(id);
-        }}
       />
-
-      {reviewingAppointment ? (
-        <ReviewModal
-          appointment={reviewingAppointment}
-          onClose={() => {
-            setReviewingId(null);
-            setReviewError("");
-          }}
-          onSubmit={(payload) => {
-            setReviewError("");
-            reviewMutation.mutate({
-              id: reviewingAppointment.id,
-              payload: {
-                rating: payload.rating,
-                comment: payload.comment || undefined,
-              },
-            });
-          }}
-          isPending={submittingReviewId === reviewingAppointment.id}
-          error={reviewError}
-        />
-      ) : null}
     </main>
   );
 }

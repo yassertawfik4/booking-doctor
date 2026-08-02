@@ -13,16 +13,7 @@ export default function BookingsHistory({
   counts,
   activeFilter,
   error,
-  expandedId,
-  pendingCancelId,
-  cancelError,
-  cancelPending,
   onFilterChange,
-  onToggle,
-  onRequestCancel,
-  onKeep,
-  onCancel,
-  onReview,
 }) {
   return (
     <section className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
@@ -84,21 +75,7 @@ export default function BookingsHistory({
       {bookings.length > 0 ? (
         <div className="mt-8 grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {bookings.map((booking) => (
-            <BookingCard
-              key={booking.id}
-              booking={booking}
-              isExpanded={expandedId === booking.id}
-              isPendingCancel={pendingCancelId === booking.id}
-              cancelError={cancelError}
-              cancelPending={cancelPending}
-              onToggle={() =>
-                onToggle(expandedId === booking.id ? null : booking.id)
-              }
-              onRequestCancel={() => onRequestCancel(booking.id)}
-              onKeep={onKeep}
-              onCancel={() => onCancel(booking.id)}
-              onReview={() => onReview(booking.id)}
-            />
+            <BookingCard key={booking.id} booking={booking} />
           ))}
         </div>
       ) : (

@@ -104,8 +104,8 @@ export default function AdminUsers() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search by name or email…"
-          aria-label="Search users by name or email"
+          placeholder="Search by name, email, or phone…"
+          aria-label="Search users by name, email, or phone"
           className="min-w-0 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/10"
         />
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:overflow-visible md:pb-0">
@@ -152,6 +152,7 @@ export default function AdminUsers() {
               <thead className="bg-surface text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-3">User</th>
+                  <th className="px-4 py-3">Phone</th>
                   <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Joined</th>
@@ -167,6 +168,18 @@ export default function AdminUsers() {
                     <td className="px-4 py-3">
                       <p className="font-semibold text-ink">{u.name}</p>
                       <p className="text-[11px] text-muted">{u.email}</p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-body">
+                      {u.phoneNumber ? (
+                        <a
+                          href={`tel:${u.phoneNumber}`}
+                          className="font-medium transition hover:text-brand"
+                        >
+                          {u.phoneNumber}
+                        </a>
+                      ) : (
+                        <span className="text-muted">Not provided</span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <span

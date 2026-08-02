@@ -1,5 +1,6 @@
 import {
   EditIcon,
+  MapPinIcon,
   ShieldBanIcon,
   ShieldCheckIcon,
 } from "../../../components/icons";
@@ -20,6 +21,7 @@ export default function AdminDoctorsTable({
             <tr>
               <th className="px-4 py-3">Doctor</th>
               <th className="px-4 py-3">Category</th>
+              <th className="px-4 py-3">Location</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Services</th>
               <th className="px-4 py-3">Created</th>
@@ -49,6 +51,20 @@ export default function AdminDoctorsTable({
                 </td>
                 <td className="px-4 py-3 text-body">
                   {doctor.category?.name || "—"}
+                </td>
+                <td className="max-w-60 px-4 py-3 text-body">
+                  {doctor.location?.address ? (
+                    <span className="flex items-start gap-1.5">
+                      <MapPinIcon className="mt-0.5 size-3.5 shrink-0 text-brand" />
+                      <span className="line-clamp-2 text-xs leading-5">
+                        {doctor.location.address}
+                      </span>
+                    </span>
+                  ) : doctor.location?.googleMapsUrl ? (
+                    <span className="text-xs text-brand">Map pin added</span>
+                  ) : (
+                    <span className="text-xs text-muted">Not added</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <span

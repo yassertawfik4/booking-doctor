@@ -14,7 +14,9 @@ export async function listAdminDoctors(params = {}) {
 }
 
 export async function getAdminDoctor(id) {
-  const { data } = await api.get(`/api/admin/doctors/${encodeURIComponent(id)}`);
+  const { data } = await api.get(
+    `/api/admin/doctors/${encodeURIComponent(id)}`,
+  );
   return data?.doctor;
 }
 
@@ -23,6 +25,13 @@ export async function createAdminDoctor(payload) {
   fd.append("name", payload.name);
   fd.append("categoryId", payload.categoryId);
   if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.address !== undefined) fd.append("address", payload.address);
+  if (payload.latitude !== null && payload.latitude !== undefined) {
+    fd.append("latitude", String(payload.latitude));
+  }
+  if (payload.longitude !== null && payload.longitude !== undefined) {
+    fd.append("longitude", String(payload.longitude));
+  }
   if (payload.imageFile) fd.append("image", payload.imageFile);
   const { data } = await api.post("/api/admin/doctors", fd, {
     headers: { "Content-Type": "multipart/form-data" },
@@ -35,6 +44,19 @@ export async function updateAdminDoctor(id, payload) {
   fd.append("name", payload.name);
   fd.append("categoryId", payload.categoryId);
   if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.address !== undefined) fd.append("address", payload.address);
+  if (Object.hasOwn(payload, "latitude")) {
+    fd.append(
+      "latitude",
+      payload.latitude === null ? "" : String(payload.latitude),
+    );
+  }
+  if (Object.hasOwn(payload, "longitude")) {
+    fd.append(
+      "longitude",
+      payload.longitude === null ? "" : String(payload.longitude),
+    );
+  }
   if (payload.status) fd.append("status", payload.status);
   if (payload.imageFile) fd.append("image", payload.imageFile);
   const { data } = await api.patch(
