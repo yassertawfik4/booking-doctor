@@ -1,8 +1,14 @@
 import { FlaskIcon } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
+import { getUserErrorMessage } from "../../../lib/notifications";
 import LaboratoryDirectoryCard from "./LaboratoryDirectoryCard";
 
-export default function LaboratoryDirectoryResults({ laboratories, isLoading }) {
+export default function LaboratoryDirectoryResults({
+  laboratories,
+  total,
+  isLoading,
+  error,
+}) {
   return (
     <section className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
       <div className="flex items-end justify-between gap-4 border-b border-line/20 pb-6">
@@ -13,13 +19,22 @@ export default function LaboratoryDirectoryResults({ laboratories, isLoading }) 
           <h2 className="mt-2 text-2xl font-bold text-ink">
             {isLoading
               ? "Finding laboratories…"
-              : `${laboratories.length} laborator${laboratories.length === 1 ? "y" : "ies"} found`}
+              : `${total} laborator${total === 1 ? "y" : "ies"} found`}
           </h2>
         </div>
-        <p className="hidden text-sm text-body sm:block">Open every day, 1:00–8:00 PM</p>
+        <p className="hidden text-sm text-body sm:block">
+          Reserve online with instant queue confirmation
+        </p>
       </div>
 
-      {isLoading ? (
+      {error ? (
+        <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {getUserErrorMessage(
+            error,
+            "We couldn't load the laboratories. Please try again.",
+          )}
+        </div>
+      ) : isLoading ? (
         <Loader />
       ) : laboratories.length > 0 ? (
         <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">

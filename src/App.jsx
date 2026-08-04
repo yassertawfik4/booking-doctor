@@ -17,6 +17,7 @@ import Laboratories from "./features/laboratories/pages/Laboratories";
 import LaboratoryDetails from "./features/laboratories/pages/LaboratoryDetails";
 import Bookings from "./features/bookings/pages/Bookings";
 import BookingDetails from "./features/bookings/pages/BookingDetails";
+import LaboratoryBookingDetails from "./features/bookings/pages/LaboratoryBookingDetails";
 import Profile from "./features/profile/pages/Profile";
 import { Login } from "./features/auth/pages/Login";
 import { Register } from "./features/auth/pages/Register";
@@ -37,6 +38,9 @@ import AdminAppointments from "./features/dashboard/pages/AdminAppointments";
 import AdminUsers from "./features/dashboard/pages/AdminUsers";
 import AdminReviews from "./features/dashboard/pages/AdminReviews";
 import AdminMedicalRecord from "./features/dashboard/pages/AdminMedicalRecord";
+import AdminLaboratories from "./features/dashboard/pages/AdminLaboratories";
+import AdminLaboratoryDetails from "./features/dashboard/pages/AdminLaboratoryDetails";
+import AdminLaboratoryMedicalRecord from "./features/dashboard/pages/AdminLaboratoryMedicalRecord";
 
 function AppRoutes() {
   const location = useLocation();
@@ -78,6 +82,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/bookings/laboratories/:laboratoryBookingId"
+          element={
+            <ProtectedRoute>
+              <LaboratoryBookingDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/bookings/:appointmentId"
           element={
             <ProtectedRoute>
@@ -97,6 +109,8 @@ function AppRoutes() {
 
       <Route path="/admin" element={<ProtectedRoute requireAdmin><DashboardHome /></ProtectedRoute>} />
       <Route path="/admin/doctors" element={<ProtectedRoute requireAdmin><AdminDoctors /></ProtectedRoute>} />
+      <Route path="/admin/laboratories" element={<ProtectedRoute requireAdmin><AdminLaboratories /></ProtectedRoute>} />
+      <Route path="/admin/laboratories/:laboratoryId" element={<ProtectedRoute requireAdmin><AdminLaboratoryDetails /></ProtectedRoute>} />
       <Route
         path="/admin/doctors/:doctorId"
         element={<ProtectedRoute requireAdmin><AdminDoctorDetails /></ProtectedRoute>}
@@ -107,6 +121,10 @@ function AppRoutes() {
       <Route
         path="/admin/appointments/:appointmentId/record"
         element={<ProtectedRoute requireAdmin><AdminMedicalRecord /></ProtectedRoute>}
+      />
+      <Route
+        path="/admin/laboratory-bookings/:laboratoryBookingId/record"
+        element={<ProtectedRoute requireAdmin><AdminLaboratoryMedicalRecord /></ProtectedRoute>}
       />
       <Route path="/admin/users" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
       <Route path="/admin/reviews" element={<ProtectedRoute requireAdmin><AdminReviews /></ProtectedRoute>} />

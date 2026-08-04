@@ -57,3 +57,44 @@ export async function reviewAppointment(id, { rating, comment }) {
   );
   return data?.review;
 }
+
+export async function listMyLaboratoryBookings(params = {}) {
+  const { data } = await api.get("/api/laboratories/bookings/me", {
+    params: cleanParams(params),
+  });
+  return {
+    bookings: data?.bookings ?? [],
+    total: data?.total ?? 0,
+    page: data?.page ?? 1,
+    pageSize: data?.pageSize ?? 20,
+  };
+}
+
+export async function getMyLaboratoryBooking(id) {
+  const { data } = await api.get(
+    `/api/laboratories/bookings/me/${encodeURIComponent(id)}`,
+  );
+  return data?.booking;
+}
+
+export async function getLaboratoryBookingMedicalRecord(id) {
+  const { data } = await api.get(
+    `/api/laboratories/bookings/me/${encodeURIComponent(id)}/medical-record`,
+  );
+  return data?.medicalRecord;
+}
+
+export async function cancelMyLaboratoryBooking(id) {
+  const { data } = await api.patch(
+    `/api/laboratories/bookings/me/${encodeURIComponent(id)}/cancel`,
+  );
+  return data?.booking;
+}
+
+export async function reviewLaboratoryBooking(id, { rating, comment }) {
+  const { data } = await api.post(
+    `/api/laboratories/bookings/me/${encodeURIComponent(id)}/review`,
+    { rating, comment: comment || undefined },
+  );
+  return data?.review;
+}

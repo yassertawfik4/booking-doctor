@@ -8,8 +8,11 @@ import {
   StarFillIcon,
 } from "../../../components/icons";
 import LaboratoryMark from "./LaboratoryMark";
+import { formatLaboratorySchedule } from "../lib/bookingHours";
+import { getLaboratoryMapsUrl } from "../lib/laboratoryLocation";
 
 export default function LaboratoryProfileHero({ laboratory }) {
+  const mapsUrl = getLaboratoryMapsUrl(laboratory.location);
   return (
     <section className="border-b border-line/20 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-8 lg:py-12">
@@ -35,9 +38,9 @@ export default function LaboratoryProfileHero({ laboratory }) {
               </div>
               <div className="rounded-2xl bg-surface p-4">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-brand">
-                  <ClockIcon /> Daily
+                  <ClockIcon /> Working hours
                 </p>
-                <p className="mt-1 text-[11px] text-muted">1:00–8:00 PM</p>
+                <p className="mt-1 text-[11px] leading-4 text-muted">{formatLaboratorySchedule(laboratory)}</p>
               </div>
             </div>
           </div>
@@ -55,10 +58,22 @@ export default function LaboratoryProfileHero({ laboratory }) {
             </p>
 
             <div className="mt-7 grid gap-3 text-sm text-body sm:grid-cols-2">
-              <p className="flex items-start gap-2.5 rounded-2xl border border-line/20 bg-card p-4">
+              <div className="flex items-start justify-between gap-3 rounded-2xl border border-line/20 bg-card p-4">
+                <div className="flex min-w-0 items-start gap-2.5">
                 <MapPinIcon className="mt-0.5 size-5 shrink-0 text-brand" />
-                <span>{laboratory.address}</span>
-              </p>
+                  <span>{laboratory.location?.address || laboratory.address}</span>
+                </div>
+                {mapsUrl ? (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 text-xs font-bold text-brand hover:underline"
+                  >
+                    Map
+                  </a>
+                ) : null}
+              </div>
               <a
                 href={`tel:${laboratory.phone.replace(/\s/g, "")}`}
                 className="flex items-center gap-2.5 rounded-2xl border border-line/20 bg-card p-4 transition hover:border-brand/30 hover:text-brand"

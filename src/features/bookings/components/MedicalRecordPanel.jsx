@@ -6,6 +6,9 @@ import {
 } from "../../../components/icons";
 import { formatDateLong, formatTime } from "../../../lib/format";
 import { getUserErrorMessage } from "../../../lib/notifications";
+import { api, resolveImageUrl } from "../../../lib/api";
+import { useState } from "react";
+import Modal from "../../dashboard/components/Modal";
 
 function FileIcon() {
   return (
@@ -54,6 +57,15 @@ function attachmentName(url, index) {
   }
 }
 
+function isImageAttachment(url) {
+  return /\.(?:avif|gif|jpe?g|png|webp)(?:[?#].*)?$/i.test(url);
+}
+
+function imageDownloadName(url, index) {
+  const extension = url.match(/\.([a-z0-9]+)(?:[?#].*)?$/i)?.[1] || "webp";
+  return `medical-attachment-${index + 1}.${extension}`;
+}
+
 function EmptyRecord({ status }) {
   const content =
     status === "COMPLETED"
@@ -86,6 +98,37 @@ function EmptyRecord({ status }) {
 
 export default function MedicalRecordPanel({ appointment, recordQuery }) {
   const record = recordQuery.data;
+  const [preview, setPreview] = useState(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+
+  const closePreview = () => {
+    setPreview(null);
+    setDownloadError("");
+  };
+  const downloadImage = async () => {
+    if (!preview || isDownloading) return;
+
+    setIsDownloading(true);
+    setDownloadError("");
+    try {
+      const { data: image } = await api.get(preview.url, {
+        responseType: "blob",
+      });
+      const objectUrl = URL.createObjectURL(image);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = imageDownloadName(preview.url, preview.index);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    } catch {
+      setDownloadError("We couldn't download this image. Please try again.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <section aria-labelledby="medical-record-title">
@@ -175,31 +218,58 @@ export default function MedicalRecordPanel({ appointment, recordQuery }) {
 
               {record.attachmentUrls?.length ? (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {record.attachmentUrls.map((url, index) => (
-                    <a
-                      key={`${url}-${index}`}
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-line/30 bg-surface/55 p-3.5 transition hover:border-brand/35 hover:bg-brand/5"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-brand shadow-sm dark:text-brand-accent">
-                        <FileIcon />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-ink">
-                          {attachmentName(url, index)}
+                  {record.attachmentUrls.map((url, index) => {
+                    const isImage = isImageAttachment(url);
+                    const content = (
+                      <>
+                        {isImage ? (
+                          <img
+                            src={resolveImageUrl(url)}
+                            alt="Medical record attachment"
+                            className="size-10 shrink-0 rounded-xl border border-line/20 bg-card object-cover"
+                          />
+                        ) : (
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-brand shadow-sm dark:text-brand-accent">
+                            <FileIcon />
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1 text-left">
+                          <span className="block truncate text-sm font-bold text-ink">
+                            {attachmentName(url, index)}
+                          </span>
+                          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
+                            <LinkIcon className="size-3" />
+                            {isImage ? "View image" : "Open attachment"}
+                          </span>
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-                          <LinkIcon className="size-3" />
-                          Open attachment
+                        <span className="shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand">
+                          <ExternalLinkIcon />
                         </span>
-                      </span>
-                      <span className="shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand">
-                        <ExternalLinkIcon />
-                      </span>
-                    </a>
-                  ))}
+                      </>
+                    );
+
+                    const className = "group flex min-w-0 items-center gap-3 rounded-xl border border-line/30 bg-surface/55 p-3.5 transition hover:border-brand/35 hover:bg-brand/5";
+                    return isImage ? (
+                      <button
+                        key={`${url}-${index}`}
+                        type="button"
+                        onClick={() => setPreview({ url, index })}
+                        className={className}
+                      >
+                        {content}
+                      </button>
+                    ) : (
+                      <a
+                        key={`${url}-${index}`}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={className}
+                      >
+                        {content}
+                      </a>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="mt-3 rounded-xl border border-dashed border-line/40 bg-surface/35 px-4 py-3 text-sm text-muted">
@@ -210,6 +280,36 @@ export default function MedicalRecordPanel({ appointment, recordQuery }) {
           </div>
         </article>
       )}
+      <Modal
+        open={Boolean(preview)}
+        onClose={closePreview}
+        title="Medical attachment"
+        size="xl"
+        closeLabel="Cancel"
+        footer={
+          preview ? (
+            <button
+              type="button"
+              onClick={downloadImage}
+              disabled={isDownloading}
+              className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark"
+            >
+              {isDownloading ? "Preparing download…" : "Download image"}
+            </button>
+          ) : null
+        }
+      >
+        {preview ? (
+          <img
+            src={resolveImageUrl(preview.url)}
+            alt={`Medical attachment ${preview.index + 1}`}
+            className="max-h-[62vh] w-full rounded-xl bg-surface object-contain"
+          />
+        ) : null}
+        {downloadError ? (
+          <p className="mt-3 text-sm text-red-600">{downloadError}</p>
+        ) : null}
+      </Modal>
     </section>
   );
 }

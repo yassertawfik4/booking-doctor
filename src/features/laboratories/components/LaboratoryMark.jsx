@@ -1,4 +1,5 @@
 import { FlaskIcon } from "../../../components/icons";
+import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 
 const TONES = {
   emerald: "from-[#004f40] via-brand to-[#3be2ba]",
@@ -25,6 +26,17 @@ export default function LaboratoryMark({
     <div
       className={`relative overflow-hidden bg-gradient-to-br ${tone} ${sizeClass}`}
     >
+      {laboratory.imageUrl ? (
+        <ImageOrFallback
+          src={laboratory.imageUrl}
+          name={laboratory.name}
+          alt={laboratory.name}
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : null}
+      {laboratory.imageUrl ? (
+        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
+      ) : null}
       <span className="absolute -top-8 -right-8 size-28 rounded-full border-[18px] border-white/10" />
       <span className="absolute -bottom-10 -left-5 size-28 rounded-full bg-white/10 blur-xl" />
       <span

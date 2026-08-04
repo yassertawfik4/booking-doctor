@@ -16,7 +16,10 @@ const Home = () => {
 
   const featuredLaboratoriesQuery = useQuery({
     queryKey: ["laboratories", "featured"],
-    queryFn: async () => (await listLaboratories()).slice(0, 4),
+    queryFn: async () => {
+      const { laboratories } = await listLaboratories({ page: 1, pageSize: 4 });
+      return laboratories;
+    },
     staleTime: Infinity,
   });
 

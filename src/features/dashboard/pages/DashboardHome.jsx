@@ -9,6 +9,7 @@ import {
   ArrowRightIcon,
   BadgeCheckIcon,
   ClockIcon,
+  FlaskIcon,
   StethoscopeIcon,
   UserIcon,
 } from "../../../components/icons";
@@ -54,7 +55,7 @@ export default function DashboardHome() {
       {!stats && statsQuery.isLoading ? (
         <Loader />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <StatCard
             label="Total users"
             value={stats?.users?.total ?? 0}
@@ -70,11 +71,18 @@ export default function DashboardHome() {
             tone="emerald"
           />
           <StatCard
+            label="Laboratories"
+            value={stats?.laboratories?.total ?? 0}
+            hint={`${stats?.laboratories?.byStatus?.ACTIVE ?? 0} active`}
+            icon={FlaskIcon}
+            tone="sky"
+          />
+          <StatCard
             label="Categories"
             value={stats?.categories?.total ?? 0}
             hint={`${stats?.categories?.byStatus?.ACTIVE ?? 0} active`}
             icon={BadgeCheckIcon}
-            tone="sky"
+            tone="brand"
           />
           <StatCard
             label="Reviews"

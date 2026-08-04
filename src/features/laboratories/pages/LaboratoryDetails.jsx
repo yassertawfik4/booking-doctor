@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BadgeCheckIcon,
   ShieldCheckIcon,
 } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
+import { getUserErrorMessage } from "../../../lib/notifications";
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
   bookLaboratoryService,
@@ -16,21 +17,15 @@ import LaboratoryBookingPanel from "../components/LaboratoryBookingPanel";
 import LaboratoryProfileHero from "../components/LaboratoryProfileHero";
 import LaboratoryReviews from "../components/LaboratoryReviews";
 import LaboratoryServices from "../components/LaboratoryServices";
-import {
-  LAB_OPENING_TIME,
-  getLaboratoryDateRange,
-  isWithinLaboratoryHours,
-} from "../lib/bookingHours";
+import { getLaboratoryAvailableDates } from "../lib/bookingHours";
 
 export default function LaboratoryDetails() {
   const { laboratoryId } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
   const [selectedServiceId, setSelectedServiceId] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(
-    () => getLaboratoryDateRange().min,
-  );
-  const [selectedTime, setSelectedTime] = useState(LAB_OPENING_TIME);
+  const [selectedDate, setSelectedDate] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [booking, setBooking] = useState(null);
@@ -39,14 +34,14 @@ export default function LaboratoryDetails() {
     queryKey: ["laboratory", laboratoryId],
     queryFn: () => getLaboratory(laboratoryId),
     enabled: Boolean(laboratoryId),
-    staleTime: Infinity,
+    staleTime: 5 * 60 * 1000,
   });
 
   const reviewsQuery = useQuery({
     queryKey: ["laboratory", laboratoryId, "reviews"],
     queryFn: () => listLaboratoryReviews(laboratoryId),
     enabled: Boolean(laboratoryId),
-    staleTime: Infinity,
+    staleTime: 5 * 60 * 1000,
   });
 
   const bookMutation = useMutation({
@@ -58,13 +53,36 @@ export default function LaboratoryDetails() {
     onSuccess: (confirmedBooking) => {
       setBooking(confirmedBooking);
       setError("");
+      queryClient.invalidateQueries({ queryKey: ["my-laboratory-bookings"] });
+    },
+    onError: (requestError) => {
+      setError(
+        getUserErrorMessage(
+          requestError,
+          "We couldn't confirm your laboratory visit. Please try again.",
+        ),
+      );
     },
   });
 
   if (laboratoryQuery.isLoading) return <Loader />;
-  if (!laboratoryQuery.data) return <Navigate to="/laboratories" replace />;
+  if (laboratoryQuery.isError) {
+    if (laboratoryQuery.error?.isNotFound()) {
+      return <Navigate to="/laboratories" replace />;
+    }
+    return (
+      <main className="min-h-screen bg-page px-6 py-20 text-center">
+        <h1 className="text-2xl font-bold text-ink">Laboratory unavailable</h1>
+        <p className="mt-2 text-sm text-body">
+          We couldn't load this laboratory. Please try again shortly.
+        </p>
+      </main>
+    );
+  }
 
   const laboratory = laboratoryQuery.data;
+  const availableDates = getLaboratoryAvailableDates(laboratory.workingDays);
+  const effectiveSelectedDate = selectedDate || availableDates[0]?.value || "";
   const selectedService =
     laboratory.services.find((service) => service.id === selectedServiceId) ?? null;
 
@@ -79,10 +97,6 @@ export default function LaboratoryDetails() {
       setError("Please select a laboratory service first.");
       return;
     }
-    if (!isWithinLaboratoryHours(selectedTime)) {
-      setError("Please choose a time between 1:00 PM and 8:00 PM.");
-      return;
-    }
     if (!isAuthenticated) {
       navigate("/login", { state: { from: `/laboratories/${laboratoryId}` } });
       return;
@@ -91,14 +105,9 @@ export default function LaboratoryDetails() {
     setError("");
     bookMutation.mutate({
       laboratoryId: laboratory.id,
-      laboratoryName: laboratory.name,
       serviceId: selectedService.id,
-      serviceName: selectedService.name,
-      price: selectedService.price,
-      date: selectedDate,
-      time: selectedTime,
+      date: effectiveSelectedDate,
       notes: notes.trim(),
-      userId: user?.id ?? null,
     });
   };
 
@@ -135,8 +144,8 @@ export default function LaboratoryDetails() {
 
           <div className="flex items-center gap-3 rounded-2xl border border-brand/15 bg-brand/5 p-5 text-sm text-body">
             <span className="shrink-0 text-brand"><ShieldCheckIcon /></span>
-            Booking information is stored locally for this dummy-data experience.
-            No clinical or payment information is transmitted.
+            Your reservation is saved securely to your account. The laboratory
+            will assign a queue number when the booking is confirmed.
           </div>
 
           <LaboratoryReviews
@@ -150,8 +159,9 @@ export default function LaboratoryDetails() {
 
         <LaboratoryBookingPanel
           selectedService={selectedService}
-          selectedDate={selectedDate}
-          selectedTime={selectedTime}
+          selectedDate={effectiveSelectedDate}
+          availableDates={availableDates}
+          laboratory={laboratory}
           notes={notes}
           error={error}
           booking={booking}
@@ -160,11 +170,6 @@ export default function LaboratoryDetails() {
           onDateChange={(date) => {
             setSelectedDate(date);
             setBooking(null);
-          }}
-          onTimeChange={(time) => {
-            setSelectedTime(time);
-            setBooking(null);
-            setError("");
           }}
           onNotesChange={setNotes}
           onRemoveService={() => selectService(null)}

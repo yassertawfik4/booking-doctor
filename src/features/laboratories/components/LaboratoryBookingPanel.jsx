@@ -3,41 +3,35 @@ import {
   ArrowRightIcon,
   BadgeCheckIcon,
   CalendarIcon,
-  ClockIcon,
   InfoIcon,
+  ClockIcon,
 } from "../../../components/icons";
-import { formatPrice } from "../../../lib/format";
-import {
-  LAB_CLOSING_TIME,
-  LAB_OPENING_TIME,
-  formatSelectedBooking,
-  getLaboratoryDateRange,
-} from "../lib/bookingHours";
+import { formatDateLong, formatPrice } from "../../../lib/format";
+import { formatLaboratorySchedule } from "../lib/bookingHours";
 
 export default function LaboratoryBookingPanel({
   selectedService,
   selectedDate,
-  selectedTime,
+  availableDates,
+  laboratory,
   notes,
   error,
   booking,
   isAuthenticated,
   isPending,
   onDateChange,
-  onTimeChange,
   onNotesChange,
   onRemoveService,
   onConfirm,
 }) {
-  const dateRange = getLaboratoryDateRange();
-  const canBook = selectedService && selectedDate && selectedTime;
+  const canBook = selectedService && selectedDate;
 
   return (
     <aside className="rounded-3xl border border-line/25 bg-card p-6 shadow-[0_18px_45px_-20px_rgba(0,107,86,0.28)] lg:sticky lg:top-28">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
-            Open every day
+            Daily reservations
           </p>
           <h2 className="mt-1 text-2xl font-bold text-ink">Book a lab visit</h2>
         </div>
@@ -47,8 +41,13 @@ export default function LaboratoryBookingPanel({
       </div>
 
       <div className="mt-4 flex items-center gap-2 rounded-xl bg-brand/5 px-3 py-2.5 text-xs font-semibold text-brand">
-        <ClockIcon />
-        Choose any time from 1:00 PM to 8:00 PM
+        <InfoIcon />
+        Select a date and receive your queue number instantly
+      </div>
+
+      <div className="mt-3 flex items-center gap-2 rounded-xl border border-line/25 px-3 py-2.5 text-xs text-body">
+        <span className="shrink-0 text-brand"><ClockIcon /></span>
+        <span><strong className="text-ink">Open:</strong> {formatLaboratorySchedule(laboratory)}</span>
       </div>
 
       {selectedService ? (
@@ -58,7 +57,11 @@ export default function LaboratoryBookingPanel({
               Selected service
             </p>
             <p className="mt-1 truncate text-sm font-bold text-ink">{selectedService.name}</p>
-            <p className="mt-1 text-xs text-body">{formatPrice(selectedService.price, { whole: true })}</p>
+            <p className="mt-1 text-xs text-body">
+              {selectedService.price === null || selectedService.price === undefined
+                ? "Price on request"
+                : formatPrice(selectedService.price, { whole: true })}
+            </p>
           </div>
           <button
             type="button"
@@ -74,29 +77,21 @@ export default function LaboratoryBookingPanel({
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-6">
         <label className="flex flex-col gap-2">
           <span className="text-xs font-semibold tracking-[0.05em] text-body uppercase">Date</span>
-          <input
-            type="date"
-            min={dateRange.min}
-            max={dateRange.max}
+          <select
             value={selectedDate}
             onChange={(event) => onDateChange(event.target.value)}
             className="min-w-0 rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
-          />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-xs font-semibold tracking-[0.05em] text-body uppercase">Time</span>
-          <input
-            type="time"
-            min={LAB_OPENING_TIME}
-            max={LAB_CLOSING_TIME}
-            step="900"
-            value={selectedTime}
-            onChange={(event) => onTimeChange(event.target.value)}
-            className="min-w-0 rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
-          />
+          >
+            {availableDates.map((date) => (
+              <option key={date.value} value={date.value}>
+                {date.label}
+              </option>
+            ))}
+          </select>
+          <span className="text-[11px] text-muted">Only the laboratory&apos;s working days are available.</span>
         </label>
       </div>
 
@@ -126,14 +121,17 @@ export default function LaboratoryBookingPanel({
             <BadgeCheckIcon /> Visit confirmed
           </p>
           <p className="mt-2 text-xs leading-5 text-body">
-            {formatSelectedBooking(booking.date, booking.time)}
+            {formatDateLong(booking.reservationDate || selectedDate)}
           </p>
           <p className="mt-1 text-xs font-semibold text-brand">{booking.serviceName}</p>
+          <p className="mt-2 text-sm font-extrabold text-ink">
+            Queue number #{booking.queueNumber}
+          </p>
           <Link
-            to="/laboratories"
+            to={`/bookings/laboratories/${booking.id}`}
             className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
           >
-            Browse more laboratories <ArrowRightIcon />
+            View reservation details <ArrowRightIcon />
           </Link>
         </div>
       ) : (

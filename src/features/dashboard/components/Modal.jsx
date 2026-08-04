@@ -1,7 +1,15 @@
 import { useEffect } from "react";
 import { CloseIcon } from "../../../components/icons";
 
-export default function Modal({ open, onClose, title, children, footer, size = "md" }) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  size = "md",
+  closeLabel = "Close",
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -19,7 +27,13 @@ export default function Modal({ open, onClose, title, children, footer, size = "
   if (!open) return null;
 
   const sizeClass =
-    size === "lg" ? "max-w-2xl" : size === "sm" ? "max-w-sm" : "max-w-md";
+    size === "xl"
+      ? "max-w-4xl"
+      : size === "lg"
+        ? "max-w-2xl"
+        : size === "sm"
+          ? "max-w-sm"
+          : "max-w-md";
 
   return (
     <div
@@ -40,11 +54,11 @@ export default function Modal({ open, onClose, title, children, footer, size = "
           <h3 className="text-base font-bold text-ink">{title}</h3>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={closeLabel}
             onClick={onClose}
-            className="text-muted transition hover:text-ink"
+            className="rounded-lg px-2 py-1 text-sm font-semibold text-muted transition hover:bg-surface hover:text-ink"
           >
-            <CloseIcon />
+            {closeLabel === "Close" ? <CloseIcon /> : closeLabel}
           </button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>

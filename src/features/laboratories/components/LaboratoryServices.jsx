@@ -3,7 +3,7 @@ import {
   BadgeCheckIcon,
   FlaskIcon,
 } from "../../../components/icons";
-import { formatPrice } from "../../../lib/format";
+import { discountLabel, formatPrice } from "../../../lib/format";
 import ServiceSlider from "../../../components/ui/ServiceSlider";
 
 export default function LaboratoryServices({
@@ -42,9 +42,9 @@ export default function LaboratoryServices({
                   : "border-line/25 bg-page hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-lg")
               }
             >
-              {service.popular ? (
-                <span className="absolute top-4 right-4 rounded-full bg-brand/10 px-2.5 py-1 text-[9px] font-extrabold tracking-[0.07em] text-brand uppercase">
-                  Popular
+              {discountLabel(service.discountPercent) ? (
+                <span className="absolute top-4 right-4 rounded-full bg-amber-100 px-2.5 py-1 text-[9px] font-extrabold tracking-[0.07em] text-amber-800 uppercase">
+                  {discountLabel(service.discountPercent)}
                 </span>
               ) : null}
               <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
@@ -66,7 +66,9 @@ export default function LaboratoryServices({
 
               <div className="mt-auto flex items-end justify-between gap-4 pt-5">
                 <p className="text-lg font-extrabold text-brand">
-                  {formatPrice(service.price, { whole: true })}
+                  {service.price === null || service.price === undefined
+                    ? "Price on request"
+                    : formatPrice(service.price, { whole: true })}
                 </p>
                 <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
                   {isSelected ? "Selected" : "Select test"}

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 export default function ReviewModal({
   appointment,
+  providerName,
   onClose,
   onSubmit,
   isPending,
@@ -25,7 +26,7 @@ export default function ReviewModal({
           Leave a review
         </h3>
         <p className="mt-1 text-sm text-body">
-          How was your visit with {appointment?.doctor?.name}?
+          How was your visit with {providerName || appointment?.doctor?.name || "your care provider"}?
         </p>
 
         <div

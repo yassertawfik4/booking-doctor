@@ -25,6 +25,8 @@ export async function createAdminDoctor(payload) {
   fd.append("name", payload.name);
   fd.append("categoryId", payload.categoryId);
   if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.city !== undefined) fd.append("city", payload.city);
+  if (payload.area !== undefined) fd.append("area", payload.area);
   if (payload.address !== undefined) fd.append("address", payload.address);
   if (payload.latitude !== null && payload.latitude !== undefined) {
     fd.append("latitude", String(payload.latitude));
@@ -44,6 +46,8 @@ export async function updateAdminDoctor(id, payload) {
   fd.append("name", payload.name);
   fd.append("categoryId", payload.categoryId);
   if (payload.bio) fd.append("bio", payload.bio);
+  if (payload.city !== undefined) fd.append("city", payload.city);
+  if (payload.area !== undefined) fd.append("area", payload.area);
   if (payload.address !== undefined) fd.append("address", payload.address);
   if (Object.hasOwn(payload, "latitude")) {
     fd.append(

@@ -1,62 +1,94 @@
-import { laboratories } from "../data/laboratories";
-import { laboratoryReviews } from "../data/laboratoryReviews";
+import { api } from "../../../lib/api";
+import { DEFAULT_LABORATORY_WORKING_DAYS } from "../lib/bookingHours";
 
-export async function listLaboratories({ search, city } = {}) {
-  const normalizedSearch = search?.trim().toLocaleLowerCase() ?? "";
+function cleanParams(params = {}) {
+  return Object.fromEntries(
+    Object.entries(params).filter(
+      ([, value]) => value !== "" && value !== null && value !== undefined,
+    ),
+  );
+}
 
-  return laboratories.filter((laboratory) => {
-    const matchesCity = !city || laboratory.city === city;
-    const searchableText = [
-      laboratory.name,
-      laboratory.area,
-      laboratory.address,
-      ...laboratory.services.map((service) => service.name),
-    ]
-      .join(" ")
-      .toLocaleLowerCase();
+function normalizeService(service) {
+  return {
+    ...service,
+    price: service?.price == null ? null : Number(service.price),
+    discountPercent:
+      service?.discountPercent == null ? null : Number(service.discountPercent),
+  };
+}
 
-    return matchesCity && (!normalizedSearch || searchableText.includes(normalizedSearch));
+function normalizeLaboratory(laboratory) {
+  if (!laboratory) return null;
+  return {
+    ...laboratory,
+    rating: Number(laboratory.rating ?? 0),
+    reviewCount: Number(laboratory.reviewCount ?? 0),
+    workingDays:
+      Array.isArray(laboratory.workingDays) && laboratory.workingDays.length
+        ? laboratory.workingDays
+        : DEFAULT_LABORATORY_WORKING_DAYS,
+    opensAt: laboratory.opensAt || "10:00",
+    closesAt: laboratory.closesAt || "20:00",
+    facilities: Array.isArray(laboratory.facilities)
+      ? laboratory.facilities
+      : [],
+    services: Array.isArray(laboratory.services)
+      ? laboratory.services.map(normalizeService)
+      : [],
+  };
+}
+
+export async function listLaboratories(params = {}) {
+  const { data } = await api.get("/api/laboratories", {
+    params: cleanParams(params),
   });
+  return {
+    laboratories: (data?.laboratories ?? []).map(normalizeLaboratory),
+    total: data?.total ?? 0,
+    page: data?.page ?? 1,
+    pageSize: data?.pageSize ?? 20,
+  };
+}
+
+export async function listLaboratoryCities() {
+  const result = await listLaboratories({ page: 1, pageSize: 100 });
+  return [...new Set(result.laboratories.map((item) => item.city).filter(Boolean))]
+    .toSorted((left, right) => left.localeCompare(right));
 }
 
 export async function getLaboratory(laboratoryId) {
-  return laboratories.find((laboratory) => laboratory.id === laboratoryId) ?? null;
+  const { data } = await api.get(
+    `/api/laboratories/${encodeURIComponent(laboratoryId)}`,
+  );
+  return normalizeLaboratory(data);
 }
 
 export async function listLaboratoryReviews(laboratoryId) {
-  const laboratory = laboratories.find((item) => item.id === laboratoryId);
-
-  return {
-    reviews: laboratoryReviews[laboratoryId] ?? [],
-    averageRating: laboratory?.rating ?? null,
-    total: laboratory?.reviewCount ?? 0,
-  };
+  const { data } = await api.get(
+    `/api/laboratories/${encodeURIComponent(laboratoryId)}/reviews`,
+  );
+  const reviews = data?.reviews ?? [];
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) /
+      reviews.length
+    : null;
+  return { reviews, averageRating, total: reviews.length };
 }
 
-export async function bookLaboratoryService(payload) {
-  const booking = {
-    ...payload,
-    id: `lab-${Date.now()}`,
-    status: "CONFIRMED",
-    createdAt: new Date().toISOString(),
-  };
-
-  const storageKey = "mokamel-laboratory-bookings";
-  let currentBookings;
-
-  try {
-    const storedBookings = JSON.parse(
-      window.localStorage.getItem(storageKey) || "[]",
-    );
-    currentBookings = Array.isArray(storedBookings) ? storedBookings : [];
-  } catch {
-    currentBookings = [];
-  }
-
-  window.localStorage.setItem(
-    storageKey,
-    JSON.stringify([booking, ...currentBookings]),
+export async function bookLaboratoryService({
+  laboratoryId,
+  serviceId,
+  date,
+  notes,
+}) {
+  const { data } = await api.post(
+    `/api/laboratories/${encodeURIComponent(laboratoryId)}/bookings`,
+    {
+      serviceId,
+      date,
+      ...(notes ? { notes } : {}),
+    },
   );
-
-  return booking;
+  return data?.booking;
 }

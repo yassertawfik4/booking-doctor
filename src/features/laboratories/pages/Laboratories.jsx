@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { listLaboratories } from "../api/laboratoriesApi";
-import { laboratoryCities } from "../data/laboratories";
+import {
+  listLaboratories,
+  listLaboratoryCities,
+} from "../api/laboratoriesApi";
 import LaboratoriesSearchHero from "../components/LaboratoriesSearchHero";
 import LaboratoryDirectoryResults from "../components/LaboratoryDirectoryResults";
 
@@ -24,8 +26,14 @@ export default function Laboratories() {
 
   const laboratoriesQuery = useQuery({
     queryKey: ["laboratories", { search, city }],
-    queryFn: () => listLaboratories({ search, city }),
-    staleTime: Infinity,
+    queryFn: () => listLaboratories({ search, city, pageSize: 100 }),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const citiesQuery = useQuery({
+    queryKey: ["laboratories", "cities"],
+    queryFn: listLaboratoryCities,
+    staleTime: 10 * 60 * 1000,
   });
 
   return (
@@ -33,13 +41,15 @@ export default function Laboratories() {
       <LaboratoriesSearchHero
         search={search}
         city={city}
-        cities={laboratoryCities}
+        cities={citiesQuery.data ?? []}
         onSearchChange={setSearch}
         onCityChange={setCity}
       />
       <LaboratoryDirectoryResults
-        laboratories={laboratoriesQuery.data ?? []}
+        laboratories={laboratoriesQuery.data?.laboratories ?? []}
+        total={laboratoriesQuery.data?.total ?? 0}
         isLoading={laboratoriesQuery.isLoading}
+        error={laboratoriesQuery.error}
       />
     </main>
   );

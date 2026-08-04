@@ -47,6 +47,7 @@ export default function DoctorLocationMapPicker({
   longitude,
   onPick,
   onClear,
+  locationName = "clinic",
 }) {
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -87,7 +88,7 @@ export default function DoctorLocationMapPicker({
       <div className="flex flex-col gap-3 border-b border-line/20 bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-bold text-ink">
-            Place the clinic pin
+            Place the {locationName} pin
             <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[9px] font-bold tracking-[0.06em] text-muted uppercase">
               Optional
             </span>
@@ -133,7 +134,7 @@ export default function DoctorLocationMapPicker({
         </MapContainer>
         {!hasPosition ? (
           <div className="pointer-events-none absolute inset-x-4 bottom-4 z-[500] mx-auto max-w-xs rounded-xl border border-white/70 bg-white/90 px-3 py-2 text-center text-xs font-semibold text-slate-700 shadow-lg backdrop-blur">
-            Click the map to drop the clinic pin
+            Click the map to drop the {locationName} pin
           </div>
         ) : null}
       </div>
@@ -142,7 +143,7 @@ export default function DoctorLocationMapPicker({
         {hasPosition ? (
           <>
             <span className="font-semibold text-brand">
-              Clinic pin selected
+              {locationName[0].toUpperCase() + locationName.slice(1)} pin selected
             </span>
             <span className="font-mono text-muted">
               {parsedLatitude.toFixed(6)}, {parsedLongitude.toFixed(6)}

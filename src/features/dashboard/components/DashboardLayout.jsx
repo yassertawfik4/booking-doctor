@@ -7,6 +7,7 @@ import {
   BookingsIcon,
   CalendarIcon,
   CloseIcon,
+  FlaskIcon,
   HomeIcon,
   LogoutIcon,
   ProfileIcon,
@@ -19,6 +20,7 @@ import {
 const navItems = [
   { to: "/admin", label: "Overview", Icon: HomeIcon, end: true },
   { to: "/admin/doctors", label: "Doctors", Icon: StethoscopeIcon },
+  { to: "/admin/laboratories", label: "Laboratories", Icon: FlaskIcon },
   { to: "/admin/categories", label: "Categories", Icon: BadgeCheckIcon },
   { to: "/admin/slots", label: "Slots", Icon: CalendarIcon },
   { to: "/admin/appointments", label: "Appointments", Icon: BookingsIcon },

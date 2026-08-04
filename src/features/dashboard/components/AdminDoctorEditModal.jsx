@@ -155,39 +155,65 @@ export default function AdminDoctorEditModal({
         </div>
         <div className="sm:col-span-2 mt-1 border-t border-line/20 pt-5">
           <div className="mb-4">
-            <h4 className="text-sm font-bold text-ink">Clinic location</h4>
+            <h4 className="text-sm font-bold text-ink">Location</h4>
             <p className="mt-1 text-xs leading-5 text-muted">
-              Enter the public clinic address. Adding a precise map pin is
-              optional.
+              Add the public clinic location. Adding a precise map pin is optional.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-4">
-            <Field
-              label="Clinic address"
-              hint="This readable address appears on doctor cards and details."
-              required
-            >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="City" required>
               <TextInput
                 required
-                value={form.address}
+                maxLength={100}
+                value={form.city}
                 onChange={(event) =>
-                  onChange((current) => ({
-                    ...current,
-                    address: event.target.value,
-                  }))
+                  onChange((current) => ({ ...current, city: event.target.value }))
                 }
-                placeholder="15 Tahrir Square, Cairo, Egypt"
-                autoComplete="street-address"
+                placeholder="Cairo"
+                autoComplete="address-level1"
               />
             </Field>
-            <Suspense
+            <Field label="Area" required>
+              <TextInput
+                required
+                maxLength={160}
+                value={form.area}
+                onChange={(event) =>
+                  onChange((current) => ({ ...current, area: event.target.value }))
+                }
+                placeholder="Nasr City"
+                autoComplete="address-level2"
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field
+                label="Full address"
+                hint="This address appears in the public doctor profile."
+                required
+              >
+                <TextInput
+                  required
+                  value={form.address}
+                  onChange={(event) =>
+                    onChange((current) => ({
+                      ...current,
+                      address: event.target.value,
+                    }))
+                  }
+                  placeholder="15 Tahrir Square, Cairo, Egypt"
+                  autoComplete="street-address"
+                />
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Suspense
               fallback={
                 <div className="flex h-72 items-center justify-center rounded-2xl border border-line/30 bg-surface">
                   <Loader />
                 </div>
               }
-            >
-              <DoctorLocationMapPicker
+              >
+                <DoctorLocationMapPicker
                 latitude={form.latitude}
                 longitude={form.longitude}
                 onPick={(latitude, longitude) =>
@@ -204,8 +230,9 @@ export default function AdminDoctorEditModal({
                     longitude: "",
                   }))
                 }
-              />
-            </Suspense>
+                />
+              </Suspense>
+            </div>
           </div>
         </div>
         {error ? (

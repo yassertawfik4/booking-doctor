@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarIcon } from "../../../components/icons";
+import { CalendarIcon, FlaskIcon, StethoscopeIcon } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
 import {
   formatBookingDate,
@@ -10,13 +10,19 @@ import {
 } from "../../../lib/format";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { listDoctors } from "../../doctors/api/doctorsApi";
-import { listMyAppointments } from "../api/bookingsApi";
+import {
+  listMyAppointments,
+  listMyLaboratoryBookings,
+} from "../api/bookingsApi";
 import BookingsHero from "../components/BookingsHero";
 import BookingsHistory from "../components/BookingsHistory";
+import LaboratoryBookingsHistory from "../components/LaboratoryBookingsHistory";
 
 function Bookings() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [activeFilter, setActiveFilter] = useState("All");
+  const [bookingType, setBookingType] = useState("doctors");
+  const [laboratoryFilter, setLaboratoryFilter] = useState("ALL");
 
   const appointmentsQuery = useQuery({
     queryKey: ["my-appointments"],
@@ -29,6 +35,12 @@ function Bookings() {
     queryFn: () => listDoctors({ pageSize: 100 }),
     enabled: isAuthenticated,
     staleTime: 60_000,
+  });
+
+  const laboratoryBookingsQuery = useQuery({
+    queryKey: ["my-laboratory-bookings"],
+    queryFn: () => listMyLaboratoryBookings({ pageSize: 100 }),
+    enabled: isAuthenticated,
   });
 
   const doctorsById = useMemo(
@@ -87,7 +99,27 @@ function Bookings() {
     isUpcomingStatus(appointment.rawStatus),
   );
 
-  if (authLoading || (isAuthenticated && appointmentsQuery.isLoading)) {
+  const laboratoryBookings = laboratoryBookingsQuery.data?.bookings ?? [];
+  const visibleLaboratoryBookings =
+    laboratoryFilter === "ALL"
+      ? laboratoryBookings
+      : laboratoryBookings.filter(
+          (booking) => booking.status === laboratoryFilter,
+        );
+  const laboratoryCounts = laboratoryBookings.reduce(
+    (current, booking) => {
+      current.ALL += 1;
+      current[booking.status] = (current[booking.status] || 0) + 1;
+      return current;
+    },
+    { ALL: 0, CONFIRMED: 0, COMPLETED: 0, CANCELLED: 0 },
+  );
+
+  if (
+    authLoading ||
+    (isAuthenticated &&
+      (appointmentsQuery.isLoading || laboratoryBookingsQuery.isLoading))
+  ) {
     return <Loader />;
   }
 
@@ -128,13 +160,62 @@ function Bookings() {
   return (
     <main className="min-h-[calc(100vh-5rem)] bg-page">
       <BookingsHero counts={counts} nextBooking={nextBooking} />
-      <BookingsHistory
-        bookings={visibleAppointments}
-        counts={counts}
-        activeFilter={activeFilter}
-        error={appointmentsQuery.isError ? appointmentsQuery.error : null}
-        onFilterChange={setActiveFilter}
-      />
+      <div className="mx-auto max-w-7xl px-6 pt-8">
+        <div className="grid gap-2 rounded-2xl border border-line/25 bg-card p-1.5 shadow-sm sm:inline-grid sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={bookingType === "doctors"}
+            onClick={() => setBookingType("doctors")}
+            className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
+              bookingType === "doctors"
+                ? "bg-brand text-white shadow-md shadow-brand/15"
+                : "text-body hover:bg-surface hover:text-brand"
+            }`}
+          >
+            <StethoscopeIcon /> Doctor appointments
+            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px]">
+              {counts.All}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={bookingType === "laboratories"}
+            onClick={() => setBookingType("laboratories")}
+            className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
+              bookingType === "laboratories"
+                ? "bg-brand text-white shadow-md shadow-brand/15"
+                : "text-body hover:bg-surface hover:text-brand"
+            }`}
+          >
+            <FlaskIcon /> Laboratory visits
+            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px]">
+              {laboratoryCounts.ALL}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {bookingType === "doctors" ? (
+        <BookingsHistory
+          bookings={visibleAppointments}
+          counts={counts}
+          activeFilter={activeFilter}
+          error={appointmentsQuery.isError ? appointmentsQuery.error : null}
+          onFilterChange={setActiveFilter}
+        />
+      ) : (
+        <LaboratoryBookingsHistory
+          bookings={visibleLaboratoryBookings}
+          counts={laboratoryCounts}
+          activeFilter={laboratoryFilter}
+          error={
+            laboratoryBookingsQuery.isError
+              ? laboratoryBookingsQuery.error
+              : null
+          }
+          onFilterChange={setLaboratoryFilter}
+        />
+      )}
     </main>
   );
 }

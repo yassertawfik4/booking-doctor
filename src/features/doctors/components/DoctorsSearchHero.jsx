@@ -1,13 +1,16 @@
-import { SearchIcon, StethoscopeIcon } from "../../../components/icons";
+import { MapPinIcon, SearchIcon, StethoscopeIcon } from "../../../components/icons";
 import Select from "../../../components/ui/Select";
 
 export default function DoctorsSearchHero({
   search,
   categoryId,
+  city,
   categories,
+  cities,
   categoriesLoading,
   onSearchChange,
   onCategoryChange,
+  onCityChange,
   onSearch,
 }) {
   return (
@@ -48,7 +51,7 @@ export default function DoctorsSearchHero({
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] md:grid-cols-[1fr_18rem_auto] md:items-end">
+        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end">
           <div className="flex flex-col gap-2">
             <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
               Doctor or location
@@ -64,6 +67,29 @@ export default function DoctorsSearchHero({
                 onChange={(event) => onSearchChange(event.target.value)}
                 className="h-14 w-full rounded-2xl border border-line bg-card pr-4 pl-12 text-sm text-ink placeholder-gray-500 outline-none focus:border-brand"
               />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
+              City
+            </label>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-500">
+                <MapPinIcon className="size-5" />
+              </span>
+              <Select
+                className="h-14 rounded-2xl pr-10 pl-12"
+                value={city}
+                onChange={(event) => onCityChange(event.target.value)}
+              >
+                <option value="">All cities</option>
+                {cities.map((cityOption) => (
+                  <option key={cityOption} value={cityOption}>
+                    {cityOption}
+                  </option>
+                ))}
+              </Select>
             </div>
           </div>
 

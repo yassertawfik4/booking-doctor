@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { listCategories } from "../../categories/api/categoriesApi";
-import { listDoctors } from "../api/doctorsApi";
+import { listDoctorCities, listDoctors } from "../api/doctorsApi";
 import DoctorDirectoryBenefits from "../components/DoctorDirectoryBenefits";
 import DoctorDirectoryResults from "../components/DoctorDirectoryResults";
 import DoctorsSearchHero from "../components/DoctorsSearchHero";
@@ -17,6 +17,7 @@ const Doctors = () => {
   const [categoryId, setCategoryId] = useState(
     searchParams.get("categoryId") || "",
   );
+  const [city, setCity] = useState(searchParams.get("city") || "");
   const [page, setPage] = useState(
     Number(searchParams.get("page") || 1),
   );
@@ -25,12 +26,13 @@ const Doctors = () => {
     const handle = setTimeout(() => {
       const next = new URLSearchParams();
       if (categoryId) next.set("categoryId", categoryId);
+      if (city) next.set("city", city);
       if (searchInput) next.set("search", searchInput);
       if (page > 1) next.set("page", String(page));
       setSearchParams(next, { replace: true });
     }, 300);
     return () => clearTimeout(handle);
-  }, [categoryId, searchInput, page, setSearchParams]);
+  }, [categoryId, city, searchInput, page, setSearchParams]);
 
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
@@ -39,15 +41,22 @@ const Doctors = () => {
   });
 
   const doctorsQuery = useQuery({
-    queryKey: ["doctors", { categoryId, search: searchInput, page }],
+    queryKey: ["doctors", { categoryId, city, search: searchInput, page }],
     queryFn: () =>
       listDoctors({
         categoryId: categoryId || undefined,
+        city: city || undefined,
         search: searchInput || undefined,
         page,
         pageSize: PAGE_SIZE,
       }),
     placeholderData: (previous) => previous,
+  });
+
+  const citiesQuery = useQuery({
+    queryKey: ["doctors", "cities"],
+    queryFn: listDoctorCities,
+    staleTime: 10 * 60 * 1000,
   });
 
   const doctors = doctorsQuery.data?.doctors ?? [];
@@ -65,15 +74,23 @@ const Doctors = () => {
     setPage(1);
   };
 
+  const handleCityChange = (value) => {
+    setCity(value);
+    setPage(1);
+  };
+
   return (
     <>
       <DoctorsSearchHero
         search={searchInput}
         categoryId={categoryId}
+        city={city}
         categories={categories}
+        cities={citiesQuery.data ?? []}
         categoriesLoading={categoriesQuery.isLoading}
         onSearchChange={handleSearchChange}
         onCategoryChange={handleCategoryChange}
+        onCityChange={handleCityChange}
         onSearch={() => {
           setSearchInput((current) => current);
           setPage(1);

@@ -17,6 +17,8 @@ export default function MedicalRecordForm({
   onUpdateUrl,
   onRemoveUrl,
   onAddUrl,
+  onUploadImage,
+  isUploadingImage = false,
   onCancel,
   onSubmit,
 }) {
@@ -54,7 +56,11 @@ export default function MedicalRecordForm({
                 <LinkIcon className="size-4" />
               </span>
               <input
-                type="url"
+                // Uploaded files use an application-relative path (for example,
+                // /uploads/laboratory-records/<id>.webp), which is valid for the
+                // API but rejected by the browser's native URL input validation.
+                type="text"
+                inputMode="url"
                 disabled={readOnly}
                 value={url}
                 onChange={(event) => onUpdateUrl(index, event.target.value)}
@@ -74,14 +80,32 @@ export default function MedicalRecordForm({
             </div>
           ))}
           {!readOnly ? (
-            <button
-              type="button"
-              onClick={onAddUrl}
-              className="inline-flex items-center gap-1 rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-gray-50"
-            >
-              <PlusIcon />
-              Add URL
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onAddUrl}
+                className="inline-flex items-center gap-1 rounded-lg border border-line/30 bg-card px-3 py-1.5 text-xs font-semibold text-body transition hover:bg-gray-50"
+              >
+                <PlusIcon />
+                Add URL
+              </button>
+              {onUploadImage ? (
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand/25 bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand/10">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    className="sr-only"
+                    disabled={isUploadingImage}
+                    onChange={(event) => {
+                      const [file] = event.target.files || [];
+                      if (file) onUploadImage(file);
+                      event.target.value = "";
+                    }}
+                  />
+                  {isUploadingImage ? "Uploading image…" : "Upload image"}
+                </label>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>

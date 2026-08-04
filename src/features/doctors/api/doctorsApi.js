@@ -21,6 +21,15 @@ export async function listDoctors(params = {}) {
   };
 }
 
+export async function listDoctorCities() {
+  const result = await listDoctors({ page: 1, pageSize: 100 });
+  return [
+    ...new Set(
+      result.doctors.map((doctor) => doctor.location?.city).filter(Boolean),
+    ),
+  ].toSorted((left, right) => left.localeCompare(right));
+}
+
 export async function getDoctor(id) {
   const { data } = await api.get(`/api/doctors/${encodeURIComponent(id)}`);
   return data?.doctor;

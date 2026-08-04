@@ -1,4 +1,6 @@
 export const EMPTY_DOCTOR_LOCATION_FIELDS = {
+  city: "",
+  area: "",
   address: "",
   latitude: "",
   longitude: "",
@@ -6,6 +8,8 @@ export const EMPTY_DOCTOR_LOCATION_FIELDS = {
 
 export function doctorLocationFields(doctor) {
   return {
+    city: doctor?.location?.city || "",
+    area: doctor?.location?.area || "",
     address: doctor?.location?.address || "",
     latitude: doctor?.location?.latitude ?? "",
     longitude: doctor?.location?.longitude ?? "",
@@ -13,11 +17,27 @@ export function doctorLocationFields(doctor) {
 }
 
 export function parseDoctorLocation(form) {
+  const city = form.city?.trim() || "";
+  const area = form.area?.trim() || "";
   const address = form.address?.trim() || "";
   const latitudeInput = String(form.latitude ?? "").trim();
   const longitudeInput = String(form.longitude ?? "").trim();
   const hasLatitude = latitudeInput !== "";
   const hasLongitude = longitudeInput !== "";
+
+  if (!city) {
+    return {
+      error: "Clinic city is required.",
+      location: null,
+    };
+  }
+
+  if (!area) {
+    return {
+      error: "Clinic area is required.",
+      location: null,
+    };
+  }
 
   if (!address) {
     return {
@@ -36,7 +56,7 @@ export function parseDoctorLocation(form) {
   if (!hasLatitude) {
     return {
       error: "",
-      location: { address, latitude: null, longitude: null },
+      location: { city, area, address, latitude: null, longitude: null },
     };
   }
 
@@ -57,6 +77,6 @@ export function parseDoctorLocation(form) {
 
   return {
     error: "",
-    location: { address, latitude, longitude },
+    location: { city, area, address, latitude, longitude },
   };
 }
