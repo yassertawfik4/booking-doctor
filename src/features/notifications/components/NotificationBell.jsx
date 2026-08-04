@@ -5,6 +5,7 @@ import {
   BellIcon,
   CheckIcon,
   CloseIcon,
+  FlaskIcon,
   InfoIcon,
 } from "../../../components/icons";
 import {
@@ -18,8 +19,19 @@ import { notifyInfo } from "../../../lib/notifications";
 
 const MEDICAL_RECORD_CREATED_KIND = "medical.record.created";
 
+function isLaboratoryBookingNotification(metadata) {
+  const kind = metadata?.kind;
+  return (
+    typeof kind === "string" &&
+    (kind.startsWith("laboratory") || kind.startsWith("lab."))
+  );
+}
+
 function notificationIcon(metadata) {
   const kind = metadata?.kind;
+  if (isLaboratoryBookingNotification(metadata)) {
+    return <FlaskIcon className="size-4 text-brand" />;
+  }
   if (typeof kind === "string" && kind.startsWith("appointment")) {
     return <InfoIcon className="size-4 text-brand" />;
   }
@@ -59,19 +71,20 @@ export default function NotificationBell() {
       return;
     }
 
-    const newRecordNotification = currentNotifications.find(
+    const newBookingNotification = currentNotifications.find(
       (notification) =>
         !seenNotificationIdsRef.current.has(notification.id) &&
-        notification.metadata?.kind === MEDICAL_RECORD_CREATED_KIND,
+        (notification.metadata?.kind === MEDICAL_RECORD_CREATED_KIND ||
+          isLaboratoryBookingNotification(notification.metadata)),
     );
 
     seenNotificationIdsRef.current = new Set(
       currentNotifications.map((notification) => notification.id),
     );
 
-    if (newRecordNotification) {
+    if (newBookingNotification) {
       notifyInfo(
-        [newRecordNotification.title, newRecordNotification.body]
+        [newBookingNotification.title, newBookingNotification.body]
           .filter(Boolean)
           .join(" — "),
         {

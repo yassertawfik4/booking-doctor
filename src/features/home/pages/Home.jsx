@@ -5,6 +5,7 @@ import CommunityCallout from "../components/CommunityCallout";
 import FeaturedDoctors from "../components/FeaturedDoctors";
 import FeaturedLaboratories from "../components/FeaturedLaboratories";
 import HomeHero from "../components/HomeHero";
+import OurServices from "../components/OurServices";
 import TrustStats from "../components/TrustStats";
 
 const Home = () => {
@@ -30,6 +31,7 @@ const Home = () => {
     <>
       <HomeHero />
       <TrustStats />
+      <OurServices />
       <FeaturedDoctors doctors={doctors} />
       <FeaturedLaboratories laboratories={laboratories} />
       <CommunityCallout />

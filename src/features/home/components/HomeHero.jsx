@@ -71,26 +71,26 @@ export default function HomeHero() {
             medical history with absolute precision.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2 sm:gap-4">
+          <div className="flex w-full max-w-sm flex-nowrap items-center gap-2.5 pt-2 sm:w-auto sm:max-w-none sm:gap-4">
             <Link
               to="/doctors"
-              className="group flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 sm:h-12 sm:px-5 sm:text-sm"
+              className="group flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-2 text-sm font-extrabold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 active:scale-[0.98] sm:flex-none sm:px-5"
             >
               Book Now
               <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <a
               href="tel:+201000000000"
-              className="group flex h-10 shrink-0 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 transition-all duration-300 hover:border-brand/30 hover:bg-surface sm:h-12 sm:gap-2.5 sm:px-4"
+              className="group flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line/50 bg-card px-3 shadow-sm transition-all duration-300 hover:border-brand/30 hover:bg-surface active:scale-[0.98] sm:flex-none sm:gap-2.5 sm:px-4"
             >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-110 sm:size-8">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-transform duration-300 group-hover:scale-110">
                 <PhoneIcon />
               </span>
-              <span className="flex flex-col text-left">
+              <span className="flex min-w-0 flex-col text-left">
                 <span className="text-[10px] font-medium text-body sm:text-[11px]">
                   24/7 Support
                 </span>
-                <span className="text-xs font-bold tracking-[0.02em] whitespace-nowrap text-ink sm:text-sm">
+                <span className="truncate text-xs font-bold tracking-[0.02em] whitespace-nowrap text-ink sm:text-sm">
                   +20 100 000 0000
                 </span>
               </span>

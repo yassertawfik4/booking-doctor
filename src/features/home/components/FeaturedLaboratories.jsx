@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import sectionTitleUnderline from "../../../assets/underline-BulfA0bs.svg";
 import { MapPinIcon } from "../../../components/icons";
 import DoctorRating from "../../doctors/components/DoctorRating";
 import LaboratoryMark from "../../laboratories/components/LaboratoryMark";
@@ -14,6 +15,11 @@ export default function FeaturedLaboratories({ laboratories }) {
           <h2 className="text-3xl font-semibold tracking-tight text-ink">
             Featured Labs
           </h2>
+          <img
+            src={sectionTitleUnderline}
+            alt=""
+            className="mt-2 h-3 w-auto [filter:hue-rotate(132deg)_saturate(.82)_brightness(.93)]"
+          />
           <p className="mt-4 text-base text-body">
             Explore trusted medical laboratories with transparent pricing,
             convenient locations, and dependable diagnostic services.

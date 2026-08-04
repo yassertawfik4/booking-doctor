@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import {
+  ArrowRightIcon,
   BadgeCheckIcon,
-  CalendarIcon,
   MapPinIcon,
+  StarFillIcon,
   StethoscopeIcon,
 } from "../../../components/icons";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
@@ -10,74 +11,97 @@ import {
   getDoctorLocationLabel,
   getDoctorMapsUrl,
 } from "../lib/doctorLocation";
-import DoctorRating from "./DoctorRating";
 
 export default function DoctorDirectoryCard({ doctor }) {
   const mapsUrl = getDoctorMapsUrl(doctor.location);
   const locationLabel = getDoctorLocationLabel(doctor.location);
+  const numericRating = Number(doctor.averageRating);
+  const hasReviews =
+    doctor.reviewCount > 0 &&
+    Number.isFinite(numericRating) &&
+    numericRating > 0;
 
   return (
-    <article className="group/card relative flex flex-col rounded-2xl border border-line/20 bg-card p-8 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl hover:shadow-brand/10">
+    <article className="group flex flex-col overflow-hidden rounded-3xl border border-line/20 bg-card p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl hover:shadow-brand/10">
       <Link
         to={`/doctors/${doctor.id}`}
-        className="flex flex-col items-center text-center"
+        className="relative h-60 overflow-hidden rounded-[1.35rem] bg-brand"
+        aria-label={`View ${doctor.name}'s profile`}
       >
-        <div className="relative">
-          <div className="size-24 overflow-hidden rounded-full border-2 border-brand/10 bg-surface p-0.5 shadow-sm">
-            <ImageOrFallback
-              src={doctor.imageUrl}
-              name={doctor.name}
-              alt={doctor.name}
-              className="size-full rounded-full object-cover"
-              fallbackClassName="size-full rounded-full"
-            />
+        <ImageOrFallback
+          src={doctor.imageUrl}
+          name={doctor.name}
+          alt={doctor.name}
+          className="absolute inset-0 size-full object-cover object-[center_30%] transition duration-500 group-hover:scale-105"
+          fallbackClassName="absolute inset-0 size-full text-4xl"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        <span className="absolute top-4 left-4 flex size-11 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white shadow-xl backdrop-blur-sm">
+          <StethoscopeIcon className="size-5" />
+        </span>
+        <span className="absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
+          <BadgeCheckIcon />
+          Verified doctor
+        </span>
+      </Link>
+
+      <div className="flex flex-1 flex-col px-5 pt-5 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="truncate text-xl font-bold text-ink transition group-hover:text-brand">
+              {doctor.name}
+            </h2>
+            {mapsUrl ? (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 flex items-start gap-1.5 text-sm leading-5 text-body transition hover:text-brand"
+                aria-label={`Open ${doctor.name}'s clinic location in Google Maps`}
+              >
+                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" />
+                <span className="line-clamp-2">{locationLabel}</span>
+              </a>
+            ) : (
+              <p className="mt-1 flex items-start gap-1.5 text-sm leading-5 text-body">
+                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" />
+                <span className="line-clamp-2">
+                  {locationLabel || "Location not listed"}
+                </span>
+              </p>
+            )}
           </div>
-          <span className="absolute right-0 bottom-0 flex size-7 items-center justify-center rounded-full border border-line/20 bg-card text-brand shadow-sm">
+          {hasReviews ? (
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
+              <StarFillIcon className="size-3.5" />
+              {numericRating.toFixed(1)}
+            </span>
+          ) : (
+            <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-muted">
+              No reviews
+            </span>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-2.5 border-y border-line/20 py-4 text-xs text-body">
+          <span className="flex items-center gap-2">
+            <StethoscopeIcon />
+            <span>{doctor.category?.name || "Specialist"}</span>
+          </span>
+          <span className="flex items-center gap-2">
             <BadgeCheckIcon />
+            {doctor.reviewCount > 0
+              ? `${doctor.reviewCount} patient review${doctor.reviewCount === 1 ? "" : "s"}`
+              : "New to our platform"}
           </span>
         </div>
 
-        <h3 className="mt-4 text-2xl font-semibold text-ink transition-colors group-hover/card:text-brand">
-          {doctor.name}
-        </h3>
-        <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-brand">
-          <StethoscopeIcon />
-          {doctor.category?.name || "Specialist"}
-        </p>
-        <DoctorRating
-          averageRating={doctor.averageRating}
-          reviewCount={doctor.reviewCount}
-          className="mt-3"
-        />
-      </Link>
-
-      {locationLabel ? (
-        mapsUrl ? (
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-4 flex min-h-11 items-start justify-center gap-1.5 rounded-xl bg-brand/5 px-3 py-2.5 text-center text-sm leading-5 text-body transition hover:bg-brand/10 hover:text-brand"
-            aria-label={`Open ${doctor.name}'s clinic location in Google Maps`}
-          >
-            <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" />
-            <span className="line-clamp-2 font-medium">{locationLabel}</span>
-          </a>
-        ) : (
-          <p className="mt-4 flex min-h-11 items-start justify-center gap-1.5 rounded-xl bg-brand/5 px-3 py-2.5 text-center text-sm leading-5 text-body">
-            <MapPinIcon className="mt-0.5 size-4 shrink-0 text-brand" />
-            <span className="line-clamp-2 font-medium">{locationLabel}</span>
-          </p>
-        )
-      ) : null}
-
-      <div className="mt-auto pt-6">
         <Link
           to={`/doctors/${doctor.id}`}
-          className="mx-auto flex w-4/5 max-w-56 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-md transition group-hover/card:bg-brand-dark"
+          className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
         >
-          View Profile
-          <CalendarIcon />
+          View profile &amp; book
+          <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
     </article>

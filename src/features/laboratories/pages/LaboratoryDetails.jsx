@@ -47,13 +47,19 @@ export default function LaboratoryDetails() {
   const bookMutation = useMutation({
     mutationFn: bookLaboratoryService,
     meta: {
-      successMessage: "Laboratory visit booked successfully.",
+      successMessage: (confirmedBooking) =>
+        `Laboratory visit confirmed${
+          confirmedBooking?.queueNumber
+            ? ` — your queue number is #${confirmedBooking.queueNumber}`
+            : ""
+        }.`,
       errorMessage: "We couldn't confirm your laboratory visit.",
     },
     onSuccess: (confirmedBooking) => {
       setBooking(confirmedBooking);
       setError("");
       queryClient.invalidateQueries({ queryKey: ["my-laboratory-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
     onError: (requestError) => {
       setError(

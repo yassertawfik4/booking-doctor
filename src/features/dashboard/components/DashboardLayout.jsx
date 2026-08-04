@@ -16,6 +16,7 @@ import {
   UserIcon,
   LogoIcon,
 } from "../../../components/icons";
+import NotificationBell from "../../notifications/components/NotificationBell";
 
 const navItems = [
   { to: "/admin", label: "Overview", Icon: HomeIcon, end: true },
@@ -223,6 +224,7 @@ export default function DashboardLayout({ children, title, subtitle, action }) {
               </div>
               <div className="flex shrink-0 items-center gap-3">
                 {action}
+                <NotificationBell />
                 <AdminUserMenu />
               </div>
             </div>

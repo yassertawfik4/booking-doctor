@@ -126,8 +126,24 @@ summary {
   animation: booking-float 5s ease-in-out infinite;
 }
 
+@keyframes services-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.services-marquee-track {
+  animation: services-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.services-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .booking-hero-card {
+  .booking-hero-card,
+  .services-marquee-track {
     animation: none;
   }
 }
