@@ -10,13 +10,13 @@ export default function LaboratoryDirectoryResults({
   error,
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
+    <section id="laboratory-directory" aria-labelledby="laboratory-results-heading" className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
       <div className="flex items-end justify-between gap-4 border-b border-line/20 pb-6">
         <div>
           <p className="text-xs font-bold tracking-[0.1em] text-brand uppercase">
             Nearby diagnostics
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-ink">
+          <h2 id="laboratory-results-heading" aria-live="polite" className="mt-2 text-2xl font-bold text-ink">
             {isLoading
               ? "Finding laboratories…"
               : `${total} laborator${total === 1 ? "y" : "ies"} found`}

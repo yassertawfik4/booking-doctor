@@ -33,7 +33,7 @@ const features = [
 
 export default function DoctorDirectoryBenefits() {
   return (
-    <section className="relative overflow-hidden bg-surface px-6 py-20 lg:py-28">
+    <section id="doctor-booking-benefits" aria-labelledby="doctor-benefits-heading" className="relative overflow-hidden bg-surface px-6 py-20 lg:py-28">
       <div
         className="pointer-events-none absolute -top-32 -left-32 size-[500px] rounded-full opacity-40 blur-3xl"
         style={{
@@ -53,9 +53,9 @@ export default function DoctorDirectoryBenefits() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-4 py-2 text-xs font-semibold tracking-[0.05em] text-brand uppercase backdrop-blur-sm">
             <BadgeCheckIcon />
-            Why AppointMed
+            Why Mokamel
           </span>
-          <h2 className="mt-6 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+          <h2 id="doctor-benefits-heading" className="mt-6 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
             Healthcare that puts{" "}
             <span className="bg-gradient-to-r from-brand to-brand-accent bg-clip-text text-transparent">
               you first

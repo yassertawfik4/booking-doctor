@@ -28,13 +28,13 @@ export default function DoctorBookingPanel({
   onConfirm,
 }) {
   return (
-    <aside className="rounded-3xl border border-line/25 bg-card p-6 shadow-[0_18px_45px_-20px_rgba(0,107,86,0.28)] lg:sticky lg:top-28">
+    <aside id="book-doctor" aria-labelledby="book-doctor-heading" className="rounded-3xl border border-line/25 bg-card p-6 shadow-[0_18px_45px_-20px_rgba(0,107,86,0.28)] lg:sticky lg:top-28">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
             Available slots
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-ink">Book a visit</h2>
+          <h2 id="book-doctor-heading" className="mt-1 text-2xl font-bold text-ink">Book a visit</h2>
         </div>
         <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/20">
           <CalendarIcon />

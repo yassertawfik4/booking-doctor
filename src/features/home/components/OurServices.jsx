@@ -83,7 +83,11 @@ function ServiceCard({ service, isDuplicate = false }) {
 
 export default function OurServices() {
   return (
-    <section className="relative overflow-hidden border-y border-line/15 bg-page">
+    <section
+      id="services"
+      aria-labelledby="services-heading"
+      className="relative overflow-hidden border-y border-line/15 bg-page"
+    >
       <span className="pointer-events-none absolute -top-40 -right-32 size-96 rounded-full bg-brand-accent/15 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-6 py-16 lg:py-24">
@@ -92,7 +96,7 @@ export default function OurServices() {
             <p className="text-xs font-extrabold tracking-[0.14em] text-brand uppercase">
               How we help
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            <h2 id="services-heading" className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               Everything you need for a clearer care journey.
             </h2>
           </div>

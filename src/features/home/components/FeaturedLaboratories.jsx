@@ -8,11 +8,12 @@ export default function FeaturedLaboratories({ laboratories }) {
   return (
     <section
       id="featured-laboratories"
+      aria-labelledby="featured-laboratories-heading"
       className="mx-auto max-w-7xl px-6 py-16 lg:py-24"
     >
       <div className="mb-12 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
         <div className="max-w-xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink">
+          <h2 id="featured-laboratories-heading" className="text-3xl font-semibold tracking-tight text-ink">
             Featured Labs
           </h2>
           <img

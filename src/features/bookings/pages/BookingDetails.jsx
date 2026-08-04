@@ -98,7 +98,7 @@ export default function BookingDetails() {
   if (appointmentQuery.isError) {
     const notFound = appointmentQuery.error?.isNotFound();
     return (
-      <main className="flex min-h-[65vh] items-center justify-center bg-page px-6 py-16">
+      <main id="main-content" className="flex min-h-[65vh] items-center justify-center bg-page px-6 py-16">
         <div className="w-full max-w-lg rounded-3xl border border-line/30 bg-card p-8 text-center shadow-sm">
           <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
             <CalendarIcon className="size-6" />
@@ -128,7 +128,7 @@ export default function BookingDetails() {
   const appointment = appointmentQuery.data;
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-page">
+    <main id="main-content" className="min-h-[calc(100vh-5rem)] bg-page">
       <BookingDetailHero appointment={appointment} />
 
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-9 lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-12">

@@ -110,7 +110,7 @@ function Profile() {
 
   if (!user) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-page px-6">
+      <main id="main-content" className="flex min-h-[60vh] items-center justify-center bg-page px-6">
         <div className="rounded-2xl border border-line/30 bg-card p-8 text-center text-sm text-body">
           Loading your profile…
         </div>
@@ -119,7 +119,7 @@ function Profile() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-page">
+    <main id="main-content" className="min-h-[calc(100vh-5rem)] bg-page">
       <section className="border-b border-line/20 bg-surface">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 lg:grid-cols-[18rem_1fr] lg:py-16">
           <ProfileSidebar user={user} onSignOut={signOut} />

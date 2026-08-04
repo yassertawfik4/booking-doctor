@@ -12,7 +12,7 @@ export default function DoctorServices({
   onSelect,
 }) {
   return (
-    <article className="min-w-0 overflow-hidden rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
+    <article id="doctor-services" aria-labelledby="doctor-services-heading" className="min-w-0 overflow-hidden rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-3">
         <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
           <StethoscopeIcon />
@@ -21,7 +21,7 @@ export default function DoctorServices({
           <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
             Clinic services
           </p>
-          <h2 className="mt-1 text-xl font-bold text-ink">
+          <h2 id="doctor-services-heading" className="mt-1 text-xl font-bold text-ink">
             Services &amp; Offers
           </h2>
         </div>

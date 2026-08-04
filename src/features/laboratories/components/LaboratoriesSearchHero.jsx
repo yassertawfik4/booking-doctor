@@ -13,7 +13,7 @@ export default function LaboratoriesSearchHero({
   onCityChange,
 }) {
   return (
-    <section className="relative overflow-hidden bg-surface">
+    <section id="laboratory-search" aria-labelledby="laboratory-directory-heading" className="relative overflow-hidden bg-surface">
       <div className="pointer-events-none absolute top-12 right-[8%] size-52 rounded-full border-[34px] border-brand/5" />
       <div className="pointer-events-none absolute -bottom-24 left-[12%] size-64 rounded-full bg-brand-accent/10 blur-3xl" />
 
@@ -23,7 +23,7 @@ export default function LaboratoriesSearchHero({
             <FlaskIcon />
             Medical laboratories
           </span>
-          <h1 className="mt-6 text-5xl font-extrabold tracking-tight text-ink sm:text-6xl lg:text-7xl">
+          <h1 id="laboratory-directory-heading" className="mt-6 text-5xl font-extrabold tracking-tight text-ink sm:text-6xl lg:text-7xl">
             Clear answers,{" "}
             <span className="animate-shine bg-gradient-to-r from-brand via-brand-accent to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
               close to home.
@@ -45,6 +45,8 @@ export default function LaboratoriesSearchHero({
                 <SearchIcon />
               </span>
               <input
+                id="laboratory-search-input"
+                aria-label="Search by laboratory or test"
                 type="search"
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
@@ -63,6 +65,8 @@ export default function LaboratoriesSearchHero({
                 <MapPinIcon className="size-5" />
               </span>
               <Select
+                id="laboratory-city-filter"
+                aria-label="Filter laboratories by city"
                 className="h-14 rounded-2xl pr-10 pl-12"
                 value={city}
                 onChange={(event) => onCityChange(event.target.value)}

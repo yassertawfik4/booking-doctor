@@ -184,6 +184,12 @@ export default function DashboardLayout({ children, title, subtitle, action }) {
 
   return (
     <div className="min-h-screen bg-page">
+      <a
+        href="#main-content"
+        className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
+      >
+        Skip to main content
+      </a>
       <div className="flex min-h-screen">
         <aside className="hidden w-64 shrink-0 border-r border-line/20 bg-card lg:sticky lg:top-0 lg:block lg:h-screen">
           <SidebarContent />
@@ -230,7 +236,7 @@ export default function DashboardLayout({ children, title, subtitle, action }) {
             </div>
           </header>
 
-          <main className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+          <main id="main-content" className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
             {children}
           </main>
         </div>

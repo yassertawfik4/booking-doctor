@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheckIcon } from "../../../components/icons";
+import Seo from "../../../components/seo/Seo";
+import { getAbsoluteUrl } from "../../../components/seo/siteMetadata";
 import Loader from "../../../components/ui/Loader";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { bookAppointment } from "../../bookings/api/bookingsApi";
@@ -111,7 +113,12 @@ function DoctorDetails() {
   });
 
   if (doctorQuery.isLoading || slotsQuery.isLoading) {
-    return <Loader />;
+    return (
+      <>
+        <Seo title="Doctor Profile" path={`/doctors/${doctorId}`} />
+        <Loader />
+      </>
+    );
   }
 
   if (doctorQuery.isError) {
@@ -119,7 +126,12 @@ function DoctorDetails() {
       return <Navigate to="/doctors" replace />;
     }
     return (
-      <main className="flex min-h-screen items-center justify-center bg-page px-6">
+      <main id="main-content" className="flex min-h-screen items-center justify-center bg-page px-6">
+        <Seo
+          title="Doctor Unavailable"
+          path={`/doctors/${doctorId}`}
+          noIndex
+        />
         <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {getUserErrorMessage(
             doctorQuery.error,
@@ -135,6 +147,66 @@ function DoctorDetails() {
   const reviews = reviewsQuery.data?.reviews ?? [];
   const averageRating = reviewsQuery.data?.averageRating ?? null;
   const reviewCount = reviewsQuery.data?.total ?? 0;
+  const specialty = doctor.category?.name || "Medical specialist";
+  const description = doctor.bio
+    ? `${doctor.bio}`.slice(0, 155)
+    : `View ${doctor.name}'s profile, services, reviews, and available appointment times on Mokamel.`;
+  const doctorUrl = getAbsoluteUrl(`/doctors/${doctorId}`);
+  const ratingValue = Number(averageRating);
+  const physicianSchema = {
+    "@context": "https://schema.org",
+    "@type": "Physician",
+    "@id": `${doctorUrl}#physician`,
+    name: doctor.name,
+    url: doctorUrl,
+    description,
+    ...(doctor.imageUrl ? { image: getAbsoluteUrl(doctor.imageUrl) } : {}),
+    ...(doctor.location?.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: doctor.location.address,
+            addressCountry: "EG",
+          },
+        }
+      : {}),
+    ...(reviewCount > 0 && Number.isFinite(ratingValue)
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue,
+            ratingCount: reviewCount,
+            bestRating: 5,
+          },
+        }
+      : {}),
+    ...(services.length
+      ? {
+          availableService: services.map((service) => ({
+            "@type": "MedicalProcedure",
+            name: service.name,
+          })),
+        }
+      : {}),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Doctors",
+        item: getAbsoluteUrl("/doctors"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: doctor.name,
+        item: doctorUrl,
+      },
+    ],
+  };
 
   const chooseSlot = (slot) => {
     setSelectedSlotId(slot.id);
@@ -174,10 +246,22 @@ function DoctorDetails() {
   };
 
   return (
-    <main className="min-h-screen bg-page">
+    <main id="main-content" className="min-h-screen bg-page">
+      <Seo
+        title={`${doctor.name} – ${specialty}`}
+        description={description}
+        path={`/doctors/${doctorId}`}
+        image={doctor.imageUrl || undefined}
+        type="profile"
+        structuredData={[physicianSchema, breadcrumbSchema]}
+      />
       <DoctorProfileHero doctor={doctor} averageRating={averageRating} />
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_25rem] lg:items-start lg:py-14">
+      <section
+        id="doctor-appointment-details"
+        aria-label={`Services, reviews, and booking for ${doctor.name}`}
+        className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_25rem] lg:items-start lg:py-14"
+      >
         <div className="grid min-w-0 gap-6">
           <DoctorServices
             services={services}

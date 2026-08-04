@@ -15,7 +15,7 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
   const hasLocation = location?.address || mapsUrl;
 
   return (
-    <section className="border-b border-line/20 bg-surface">
+    <section id="doctor-profile" aria-labelledby="doctor-profile-heading" className="border-b border-line/20 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-8 lg:py-12">
         <Link
           to="/doctors"
@@ -31,6 +31,8 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
               src={doctor.imageUrl}
               name={doctor.name}
               alt={doctor.name}
+              loading="eager"
+              fetchPriority="high"
               className="absolute inset-0 size-full object-cover object-top"
               fallbackClassName="absolute inset-0 size-full"
             />
@@ -60,7 +62,7 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
               <StethoscopeIcon />
               {doctor.category?.name || "Specialist"}
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            <h1 id="doctor-profile-heading" className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
               {doctor.name}
             </h1>
 
@@ -93,12 +95,12 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
               </div>
             ) : null}
 
-            <div className="mt-7">
-              <h2 className="text-lg font-bold text-ink">About Doctor</h2>
+            <section id="doctor-about" aria-labelledby="doctor-about-heading" className="mt-7">
+              <h2 id="doctor-about-heading" className="text-lg font-bold text-ink">About Doctor</h2>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-body">
                 {doctor.bio || "This specialist has not added a bio yet."}
               </p>
-            </div>
+            </section>
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMe } from "../api/meApi";
-import { signOut as signOutRequest } from "../api/authApi";
 import { AuthContext } from "./authContextValue";
 import { notifySuccess } from "../../../lib/notifications";
 
@@ -40,7 +39,8 @@ export function AuthProvider({ children }) {
 
   const handleSignOut = useCallback(async () => {
     try {
-      await signOutRequest();
+      const { signOut } = await import("../api/authApi");
+      await signOut();
     } catch {
       // ignore — sign out is best-effort; we clear local state either way
     } finally {

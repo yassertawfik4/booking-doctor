@@ -14,7 +14,7 @@ import { getLaboratoryMapsUrl } from "../lib/laboratoryLocation";
 export default function LaboratoryProfileHero({ laboratory }) {
   const mapsUrl = getLaboratoryMapsUrl(laboratory.location);
   return (
-    <section className="border-b border-line/20 bg-surface">
+    <section id="laboratory-profile" aria-labelledby="laboratory-profile-heading" className="border-b border-line/20 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-8 lg:py-12">
         <Link
           to="/laboratories"
@@ -50,7 +50,7 @@ export default function LaboratoryProfileHero({ laboratory }) {
               <BadgeCheckIcon />
               {laboratory.accreditation}
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            <h1 id="laboratory-profile-heading" className="mt-5 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
               {laboratory.name}
             </h1>
             <p className="mt-5 max-w-3xl text-sm leading-7 text-body">

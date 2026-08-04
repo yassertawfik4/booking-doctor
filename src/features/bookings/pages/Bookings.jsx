@@ -125,7 +125,7 @@ function Bookings() {
 
   if (!isAuthenticated) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-page px-6">
+      <main id="main-content" className="flex min-h-[60vh] items-center justify-center bg-page px-6">
         <div className="w-full max-w-md rounded-2xl border border-line/30 bg-card p-8 text-center shadow-sm">
           <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <CalendarIcon className="size-6" />
@@ -158,7 +158,7 @@ function Bookings() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-page">
+    <main id="main-content" className="min-h-[calc(100vh-5rem)] bg-page">
       <BookingsHero counts={counts} nextBooking={nextBooking} />
       <div className="mx-auto max-w-7xl px-6 pt-8">
         <div className="grid gap-2 rounded-2xl border border-line/25 bg-card p-1.5 shadow-sm sm:inline-grid sm:grid-cols-2">

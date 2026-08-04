@@ -6,6 +6,8 @@ import {
   ShieldCheckIcon,
 } from "../../../components/icons";
 import Loader from "../../../components/ui/Loader";
+import Seo from "../../../components/seo/Seo";
+import { getAbsoluteUrl } from "../../../components/seo/siteMetadata";
 import { getUserErrorMessage } from "../../../lib/notifications";
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
@@ -71,13 +73,25 @@ export default function LaboratoryDetails() {
     },
   });
 
-  if (laboratoryQuery.isLoading) return <Loader />;
+  if (laboratoryQuery.isLoading) {
+    return (
+      <>
+        <Seo title="Laboratory Profile" path={`/laboratories/${laboratoryId}`} />
+        <Loader />
+      </>
+    );
+  }
   if (laboratoryQuery.isError) {
     if (laboratoryQuery.error?.isNotFound()) {
       return <Navigate to="/laboratories" replace />;
     }
     return (
-      <main className="min-h-screen bg-page px-6 py-20 text-center">
+      <main id="main-content" className="min-h-screen bg-page px-6 py-20 text-center">
+        <Seo
+          title="Laboratory Unavailable"
+          path={`/laboratories/${laboratoryId}`}
+          noIndex
+        />
         <h1 className="text-2xl font-bold text-ink">Laboratory unavailable</h1>
         <p className="mt-2 text-sm text-body">
           We couldn't load this laboratory. Please try again shortly.
@@ -91,6 +105,87 @@ export default function LaboratoryDetails() {
   const effectiveSelectedDate = selectedDate || availableDates[0]?.value || "";
   const selectedService =
     laboratory.services.find((service) => service.id === selectedServiceId) ?? null;
+  const description = laboratory.about
+    ? `${laboratory.about}`.slice(0, 155)
+    : `View tests, health packages, facilities, and booking information for ${laboratory.name} on Mokamel.`;
+  const laboratoryUrl = getAbsoluteUrl(`/laboratories/${laboratoryId}`);
+  const ratingValue = Number(
+    reviewsQuery.data?.averageRating ?? laboratory.rating,
+  );
+  const reviewCount = reviewsQuery.data?.total ?? laboratory.reviewCount;
+  const latitude = Number(laboratory.location?.latitude);
+  const longitude = Number(laboratory.location?.longitude);
+  const laboratorySchema = {
+    "@context": "https://schema.org",
+    "@type": "DiagnosticLab",
+    "@id": `${laboratoryUrl}#laboratory`,
+    name: laboratory.name,
+    url: laboratoryUrl,
+    description,
+    telephone: laboratory.phone,
+    ...(laboratory.imageUrl
+      ? { image: getAbsoluteUrl(laboratory.imageUrl) }
+      : {}),
+    ...(laboratory.location?.address || laboratory.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress:
+              laboratory.location?.address || laboratory.address,
+            addressLocality: laboratory.city,
+            addressCountry: "EG",
+          },
+        }
+      : {}),
+    ...(laboratory.location?.latitude != null &&
+    laboratory.location?.longitude != null &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude)
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude,
+            longitude,
+          },
+        }
+      : {}),
+    ...(reviewCount > 0 && Number.isFinite(ratingValue)
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue,
+            ratingCount: reviewCount,
+            bestRating: 5,
+          },
+        }
+      : {}),
+    ...(laboratory.services.length
+      ? {
+          availableTest: laboratory.services.map((service) => ({
+            "@type": "MedicalTest",
+            name: service.name,
+          })),
+        }
+      : {}),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Laboratories",
+        item: getAbsoluteUrl("/laboratories"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: laboratory.name,
+        item: laboratoryUrl,
+      },
+    ],
+  };
 
   const selectService = (service) => {
     setSelectedServiceId(service?.id ?? null);
@@ -118,10 +213,21 @@ export default function LaboratoryDetails() {
   };
 
   return (
-    <main className="min-h-screen bg-page">
+    <main id="main-content" className="min-h-screen bg-page">
+      <Seo
+        title={`${laboratory.name} – Lab Tests & Booking`}
+        description={description}
+        path={`/laboratories/${laboratoryId}`}
+        image={laboratory.imageUrl || undefined}
+        structuredData={[laboratorySchema, breadcrumbSchema]}
+      />
       <LaboratoryProfileHero laboratory={laboratory} />
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_25rem] lg:items-start lg:py-14">
+      <section
+        id="laboratory-booking-details"
+        aria-label={`Services, facilities, reviews, and booking for ${laboratory.name}`}
+        className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_25rem] lg:items-start lg:py-14"
+      >
         <div className="grid min-w-0 gap-6">
           <LaboratoryServices
             services={laboratory.services}
@@ -129,14 +235,14 @@ export default function LaboratoryDetails() {
             onSelect={selectService}
           />
 
-          <article className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
+          <article id="laboratory-facilities" aria-labelledby="laboratory-facilities-heading" className="rounded-3xl border border-line/25 bg-card p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-brand/10 text-brand">
                 <BadgeCheckIcon />
               </span>
               <div>
                 <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">Patient comfort</p>
-                <h2 className="mt-1 text-xl font-bold text-ink">Available facilities</h2>
+                <h2 id="laboratory-facilities-heading" className="mt-1 text-xl font-bold text-ink">Available facilities</h2>
               </div>
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">

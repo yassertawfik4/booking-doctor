@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { listCategories } from "../../categories/api/categoriesApi";
-import { listDoctorCities, listDoctors } from "../api/doctorsApi";
-import DoctorDirectoryBenefits from "../components/DoctorDirectoryBenefits";
-import DoctorDirectoryResults from "../components/DoctorDirectoryResults";
 import DoctorsSearchHero from "../components/DoctorsSearchHero";
+
+const DoctorDirectoryResults = lazy(
+  () => import("../components/DoctorDirectoryResults"),
+);
+const DoctorDirectoryBenefits = lazy(
+  () => import("../components/DoctorDirectoryBenefits"),
+);
 
 const PAGE_SIZE = 12;
 
@@ -36,26 +39,36 @@ const Doctors = () => {
 
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
-    queryFn: listCategories,
+    queryFn: async () => {
+      const { listCategories } = await import(
+        "../../categories/api/categoriesApi"
+      );
+      return listCategories();
+    },
     staleTime: 5 * 60 * 1000,
   });
 
   const doctorsQuery = useQuery({
     queryKey: ["doctors", { categoryId, city, search: searchInput, page }],
-    queryFn: () =>
-      listDoctors({
+    queryFn: async () => {
+      const { listDoctors } = await import("../api/doctorsApi");
+      return listDoctors({
         categoryId: categoryId || undefined,
         city: city || undefined,
         search: searchInput || undefined,
         page,
         pageSize: PAGE_SIZE,
-      }),
+      });
+    },
     placeholderData: (previous) => previous,
   });
 
   const citiesQuery = useQuery({
     queryKey: ["doctors", "cities"],
-    queryFn: listDoctorCities,
+    queryFn: async () => {
+      const { listDoctorCities } = await import("../api/doctorsApi");
+      return listDoctorCities();
+    },
     staleTime: 10 * 60 * 1000,
   });
 
@@ -80,7 +93,7 @@ const Doctors = () => {
   };
 
   return (
-    <>
+    <main id="main-content" className="min-h-screen bg-page">
       <DoctorsSearchHero
         search={searchInput}
         categoryId={categoryId}
@@ -96,17 +109,28 @@ const Doctors = () => {
           setPage(1);
         }}
       />
-      <DoctorDirectoryResults
-        doctors={doctors}
-        total={total}
-        page={page}
-        totalPages={totalPages}
-        isLoading={doctorsQuery.isLoading}
-        error={doctorsQuery.isError ? doctorsQuery.error : null}
-        onPageChange={setPage}
-      />
-      <DoctorDirectoryBenefits />
-    </>
+      <Suspense
+        fallback={
+          <section
+            aria-label="Loading doctor results"
+            className="mx-auto min-h-72 max-w-7xl px-6 py-12"
+          />
+        }
+      >
+        <DoctorDirectoryResults
+          doctors={doctors}
+          total={total}
+          page={page}
+          totalPages={totalPages}
+          isLoading={doctorsQuery.isLoading}
+          error={doctorsQuery.isError ? doctorsQuery.error : null}
+          onPageChange={setPage}
+        />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DoctorDirectoryBenefits />
+      </Suspense>
+    </main>
   );
 };
 

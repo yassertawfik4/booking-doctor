@@ -17,9 +17,9 @@ export default function DoctorDirectoryResults({
 }) {
   return (
     <>
-      <section className="mx-auto max-w-7xl px-6">
+      <section id="doctor-results-summary" aria-label="Doctor search summary" className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col items-start justify-between gap-4 border-b border-line/20 py-6 sm:flex-row sm:items-center">
-          <p className="text-base text-body">
+          <p aria-live="polite" className="text-base text-body">
             {isLoading ? (
               "Searching…"
             ) : (
@@ -32,7 +32,8 @@ export default function DoctorDirectoryResults({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section id="doctor-directory" aria-labelledby="doctor-results-heading" className="mx-auto max-w-7xl px-6 py-12">
+        <h2 id="doctor-results-heading" className="sr-only">Doctor search results</h2>
         {error ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {getUserErrorMessage(

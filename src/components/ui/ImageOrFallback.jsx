@@ -28,6 +28,9 @@ export function ImageOrFallback({
   alt = "",
   className = "",
   fallbackClassName = "",
+  loading = "lazy",
+  decoding = "async",
+  fetchPriority,
 }) {
   const [failedSrc, setFailedSrc] = useState(null);
 
@@ -37,6 +40,9 @@ export function ImageOrFallback({
         src={resolveImageUrl(src)}
         alt={alt}
         className={className}
+        loading={loading}
+        decoding={decoding}
+        fetchPriority={fetchPriority}
         onError={() => setFailedSrc(src)}
       />
     );

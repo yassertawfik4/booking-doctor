@@ -12,7 +12,7 @@ export default function DoctorReviews({
   isError,
 }) {
   return (
-    <article className="overflow-hidden rounded-3xl border border-line/25 bg-card shadow-sm">
+    <article id="doctor-reviews" aria-labelledby="doctor-reviews-heading" className="overflow-hidden rounded-3xl border border-line/25 bg-card shadow-sm">
       <div className="flex flex-col gap-5 border-b border-line/20 bg-brand/5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div className="flex items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/15">
@@ -22,7 +22,7 @@ export default function DoctorReviews({
             <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
               Patient reviews
             </p>
-            <h2 className="mt-1 text-xl font-bold text-ink">
+            <h2 id="doctor-reviews-heading" className="mt-1 text-xl font-bold text-ink">
               What patients say
             </h2>
           </div>

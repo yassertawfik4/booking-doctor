@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import {
-  listLaboratories,
-  listLaboratoryCities,
-} from "../api/laboratoriesApi";
 import LaboratoriesSearchHero from "../components/LaboratoriesSearchHero";
-import LaboratoryDirectoryResults from "../components/LaboratoryDirectoryResults";
+
+const LaboratoryDirectoryResults = lazy(
+  () => import("../components/LaboratoryDirectoryResults"),
+);
 
 export default function Laboratories() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -26,18 +25,26 @@ export default function Laboratories() {
 
   const laboratoriesQuery = useQuery({
     queryKey: ["laboratories", { search, city }],
-    queryFn: () => listLaboratories({ search, city, pageSize: 100 }),
+    queryFn: async () => {
+      const { listLaboratories } = await import("../api/laboratoriesApi");
+      return listLaboratories({ search, city, pageSize: 100 });
+    },
     staleTime: 5 * 60 * 1000,
   });
 
   const citiesQuery = useQuery({
     queryKey: ["laboratories", "cities"],
-    queryFn: listLaboratoryCities,
+    queryFn: async () => {
+      const { listLaboratoryCities } = await import(
+        "../api/laboratoriesApi"
+      );
+      return listLaboratoryCities();
+    },
     staleTime: 10 * 60 * 1000,
   });
 
   return (
-    <main className="min-h-screen bg-page">
+    <main id="main-content" className="min-h-screen bg-page">
       <LaboratoriesSearchHero
         search={search}
         city={city}
@@ -45,12 +52,21 @@ export default function Laboratories() {
         onSearchChange={setSearch}
         onCityChange={setCity}
       />
-      <LaboratoryDirectoryResults
-        laboratories={laboratoriesQuery.data?.laboratories ?? []}
-        total={laboratoriesQuery.data?.total ?? 0}
-        isLoading={laboratoriesQuery.isLoading}
-        error={laboratoriesQuery.error}
-      />
+      <Suspense
+        fallback={
+          <section
+            aria-label="Loading laboratory results"
+            className="mx-auto min-h-72 max-w-7xl px-6 py-12"
+          />
+        }
+      >
+        <LaboratoryDirectoryResults
+          laboratories={laboratoriesQuery.data?.laboratories ?? []}
+          total={laboratoriesQuery.data?.total ?? 0}
+          isLoading={laboratoriesQuery.isLoading}
+          error={laboratoriesQuery.error}
+        />
+      </Suspense>
     </main>
   );
 }

@@ -14,10 +14,14 @@ export default function DoctorsSearchHero({
   onSearch,
 }) {
   return (
-    <section className="bg-surface">
+    <section
+      id="doctor-search"
+      aria-labelledby="doctor-directory-heading"
+      className="bg-surface"
+    >
       <div className="mx-auto max-w-7xl px-6 py-16 lg:py-24">
         <div className="max-w-3xl">
-          <h1 className="text-5xl font-bold tracking-tight text-ink sm:text-6xl lg:text-7xl">
+          <h1 id="doctor-directory-heading" className="text-5xl font-bold tracking-tight text-ink sm:text-6xl lg:text-7xl">
             Find the right{" "}
             <span className="relative inline-block">
               <span className="animate-shine bg-gradient-to-r from-brand via-brand-accent to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
@@ -51,9 +55,17 @@ export default function DoctorsSearchHero({
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end">
+        <form
+          role="search"
+          aria-label="Search doctors"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSearch();
+          }}
+          className="mt-10 grid grid-cols-1 gap-4 rounded-3xl bg-card p-6 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] lg:items-end"
+        >
           <div className="flex flex-col gap-2">
-            <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
+            <label htmlFor="doctor-search-input" className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
               Doctor or location
             </label>
             <div className="relative">
@@ -61,6 +73,7 @@ export default function DoctorsSearchHero({
                 <SearchIcon />
               </span>
               <input
+                id="doctor-search-input"
                 type="text"
                 placeholder="Doctor name, clinic address, or area..."
                 value={search}
@@ -71,7 +84,7 @@ export default function DoctorsSearchHero({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
+            <label htmlFor="doctor-city-filter" className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
               City
             </label>
             <div className="relative">
@@ -79,6 +92,7 @@ export default function DoctorsSearchHero({
                 <MapPinIcon className="size-5" />
               </span>
               <Select
+                id="doctor-city-filter"
                 className="h-14 rounded-2xl pr-10 pl-12"
                 value={city}
                 onChange={(event) => onCityChange(event.target.value)}
@@ -94,7 +108,7 @@ export default function DoctorsSearchHero({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
+            <label htmlFor="doctor-specialty-filter" className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
               Specialty
             </label>
             <div className="relative">
@@ -102,6 +116,7 @@ export default function DoctorsSearchHero({
                 <StethoscopeIcon />
               </span>
               <Select
+                id="doctor-specialty-filter"
                 className="h-14 rounded-2xl pr-10 pl-12"
                 value={categoryId}
                 onChange={(event) => onCategoryChange(event.target.value)}
@@ -122,14 +137,13 @@ export default function DoctorsSearchHero({
           </div>
 
           <button
-            type="button"
-            onClick={onSearch}
+            type="submit"
             className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand px-10 text-sm font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
           >
             Search
             <SearchIcon />
           </button>
-        </div>
+        </form>
       </div>
     </section>
   );

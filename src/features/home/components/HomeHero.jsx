@@ -11,7 +11,11 @@ import heroConsultation from "../../../assets/home/hero-consultation.png";
 
 export default function HomeHero() {
   return (
-    <section className="relative overflow-hidden bg-page">
+    <section
+      id="home-hero"
+      aria-labelledby="home-hero-heading"
+      className="relative overflow-hidden bg-page"
+    >
       <div
         className="pointer-events-none absolute -top-24 -right-24 size-[600px] rounded-tl-[360px] rounded-tr-[120px] rounded-br-[390px] rounded-bl-[210px] opacity-40 blur-3xl"
         style={{
@@ -34,7 +38,7 @@ export default function HomeHero() {
             Top-rated Medical Network
           </span>
 
-          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight text-ink sm:text-6xl">
+          <h1 id="home-hero-heading" className="text-5xl leading-[1.05] font-extrabold tracking-tight text-ink sm:text-6xl">
             Healthcare
             <br />
             made{" "}
@@ -125,6 +129,10 @@ export default function HomeHero() {
             <img
               src={heroConsultation}
               alt="Doctor consulting with a patient"
+              width="896"
+              height="1200"
+              fetchPriority="high"
+              decoding="async"
               className="size-full object-cover"
             />
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LogoIcon,
@@ -12,7 +12,10 @@ import {
 } from "../icons";
 import ThemeToggle from "../theme/ThemeToggle";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
-import NotificationBell from "../../features/notifications/components/NotificationBell";
+
+const NotificationBell = lazy(
+  () => import("../../features/notifications/components/NotificationBell"),
+);
 
 const navItems = [
   { label: "Home", to: "/", Icon: HomeIcon },
@@ -150,7 +153,7 @@ function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
             {navItems.map((item) => {
               const isActive =
                 item.to === "/"
@@ -178,7 +181,9 @@ function Navbar() {
             <ThemeToggle />
             {isAuthenticated ? (
               <>
-                <NotificationBell />
+                <Suspense fallback={null}>
+                  <NotificationBell />
+                </Suspense>
                 <UserMenu />
               </>
             ) : isLoading ? null : (
@@ -201,7 +206,7 @@ function Navbar() {
         </div>
       </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-line/20 bg-card/95 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-1px_2px_0_rgba(0,0,0,0.05)] backdrop-blur-md md:hidden">
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-line/20 bg-card/95 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-1px_2px_0_rgba(0,0,0,0.05)] backdrop-blur-md md:hidden">
         {navItems.map((item) => {
           const isActive =
             item.to === "/"

@@ -119,7 +119,7 @@ export default function LaboratoryBookingDetails() {
 
   if (bookingQuery.isError) {
     return (
-      <main className="flex min-h-[65vh] items-center justify-center bg-page px-6 py-16">
+      <main id="main-content" className="flex min-h-[65vh] items-center justify-center bg-page px-6 py-16">
         <div className="w-full max-w-lg rounded-3xl border border-line/30 bg-card p-8 text-center shadow-sm">
           <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
             <FlaskIcon className="size-6" />
@@ -146,7 +146,7 @@ export default function LaboratoryBookingDetails() {
   const service = booking.service;
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-page">
+    <main id="main-content" className="min-h-[calc(100vh-5rem)] bg-page">
       <section className="border-b border-line/20 bg-surface">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:py-10">
           <Link
