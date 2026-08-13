@@ -12,6 +12,7 @@ import {
   LogoutIcon,
   ProfileIcon,
   SearchIcon,
+  ShieldCheckIcon,
   StethoscopeIcon,
   UserIcon,
   LogoIcon,
@@ -26,6 +27,7 @@ const navItems = [
   { to: "/admin/slots", label: "Slots", Icon: CalendarIcon },
   { to: "/admin/appointments", label: "Appointments", Icon: BookingsIcon },
   { to: "/admin/users", label: "Users", Icon: UserIcon },
+  { to: "/admin/allowed-names", label: "Allowed names", Icon: ShieldCheckIcon },
   { to: "/admin/reviews", label: "Reviews", Icon: SearchIcon },
 ];
 

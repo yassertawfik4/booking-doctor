@@ -4,18 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { registerSchema } from "../schemas/registerSchema";
-import { signUp, startSocialOAuth } from "../api/authApi";
+import { NAME_PARTS, joinFullName } from "../../../lib/fullName";
+import { signUp } from "../api/authApi";
 import AuthTabs from "./AuthTabs";
 import { getUserErrorMessage } from "../../../lib/notifications";
 import {
-  UserIcon,
   MailIcon,
   PhoneIcon,
   LockIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
-  FacebookIcon,
   StarBadgeIcon,
   DoctorsBadgeIcon,
   CalendarBadgeIcon,
@@ -43,7 +41,10 @@ const RegisterForm = () => {
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: "",
+      firstName: "",
+      fatherName: "",
+      grandfatherName: "",
+      familyName: "",
       email: "",
       mobile: "",
       password: "",
@@ -72,19 +73,20 @@ const RegisterForm = () => {
     },
   });
 
-  const socialMutation = useMutation({
-    mutationFn: startSocialOAuth,
-    meta: {
-      errorMessage:
-        "We couldn't continue with this social account. Please try again.",
-    },
-  });
-
   const onSubmit = (values) => {
     setServerError("");
-    const { confirmPassword: _cp, ...payload } = values;
-    void _cp;
-    mutation.mutate(payload);
+    const {
+      confirmPassword: _cp,
+      firstName: _f,
+      fatherName: _fa,
+      grandfatherName: _g,
+      familyName: _fam,
+      ...rest
+    } = values;
+    void [_cp, _f, _fa, _g, _fam];
+    // The API takes one `name`; the four inputs exist so the four-part shape
+    // is guaranteed rather than typed freehand.
+    mutation.mutate({ ...rest, name: joinFullName(values) });
   };
 
   return (
@@ -107,28 +109,41 @@ const RegisterForm = () => {
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-body">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-[1.0625rem] flex items-center text-muted">
-                    <UserIcon />
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="Ahmed Mohamed"
-                    aria-invalid={errors.name ? "true" : "false"}
-                    className={`w-full rounded-xl border bg-card py-[0.9375rem] pl-11 pr-4 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
-                      errors.name
-                        ? "border-red-400 focus:ring-red-100"
-                        : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
-                    }`}
-                    {...register("name")}
-                  />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {NAME_PARTS.map(({ field, label, placeholder }) => (
+                    <div key={field} className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor={`register-${field}`}
+                        className="text-xs font-medium text-muted"
+                      >
+                        {label}
+                        <span aria-hidden="true" className="ml-0.5 text-red-500">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id={`register-${field}`}
+                        type="text"
+                        placeholder={placeholder}
+                        aria-invalid={errors[field] ? "true" : "false"}
+                        className={`w-full rounded-xl border bg-card px-4 py-[0.8125rem] text-sm text-ink outline-none placeholder:text-muted focus:ring-2 ${
+                          errors[field]
+                            ? "border-red-400 focus:ring-red-100"
+                            : "border-line focus:border-brand-accent focus:ring-brand-accent/20"
+                        }`}
+                        {...register(field)}
+                      />
+                      {errors[field] ? (
+                        <p className="text-xs text-red-500">
+                          {errors[field].message}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
                 </div>
-                {errors.name && (
-                  <p className="text-xs text-red-500">{errors.name.message}</p>
-                )}
+                <p className="text-xs text-muted">
+                  Enter your name exactly as registered with the clinic.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -281,42 +296,12 @@ const RegisterForm = () => {
             </button>
           </form>
 
-          <div className="relative flex items-center py-4">
-            <div className="h-px flex-1 border-t border-line" />
-            <span className="bg-surface px-4 text-sm text-body">OR</span>
-            <div className="h-px flex-1 border-t border-line" />
-          </div>
+          {/* No Google/Facebook buttons here: an account can only be created
+              for a name the admin has allowlisted, and a provider-supplied
+              name would almost never match. Social sign-in stays available on
+              the login screen for accounts that already exist. */}
 
-          <div className="flex gap-4">
-            <button
-              type="button"
-              onClick={() =>
-                socialMutation.mutate({
-                  provider: "google",
-                  callbackURL: "/doctors",
-                })
-              }
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-surface"
-            >
-              <GoogleIcon />
-              Google
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                socialMutation.mutate({
-                  provider: "facebook",
-                  callbackURL: "/doctors",
-                })
-              }
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-surface"
-            >
-              <FacebookIcon />
-              Facebook
-            </button>
-          </div>
-
-          <p className="text-center text-sm text-body">
+          <p className="mt-4 text-center text-sm text-body">
             {"Already have an account? "}
             <Link
               to="/login"

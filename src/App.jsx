@@ -85,6 +85,9 @@ const AdminDoctorDetails = lazy(
 const AdminCategories = lazy(
   () => import("./features/dashboard/pages/AdminCategories"),
 );
+const AdminAllowedNames = lazy(
+  () => import("./features/dashboard/pages/AdminAllowedNames"),
+);
 const AdminSlots = lazy(
   () => import("./features/dashboard/pages/AdminSlots"),
 );
@@ -206,6 +209,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute requireAdmin>
                 <AdminCategories />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/allowed-names"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminAllowedNames />
               </ProtectedRoute>
             }
           />

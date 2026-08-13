@@ -14,6 +14,10 @@ const ERROR_MESSAGES_BY_CODE = {
     "The email or password you entered is incorrect.",
   invalid_otp:
     "That verification code is incorrect or has expired. Please try again.",
+  name_not_allowed:
+    "This name is not allowed to sign up. Please contact the admin.",
+  name_word_count:
+    "Enter the full four-part name — exactly 4 words.",
   network_error:
     "We couldn't connect. Check your internet connection and try again.",
   slot_already_booked:
