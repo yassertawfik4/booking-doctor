@@ -25,7 +25,7 @@ export default function LaboratoryProfileHero({ laboratory }) {
         </Link>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-stretch">
-          <div className="relative overflow-hidden rounded-[2rem] border border-line/15 bg-card p-3 shadow-[0_20px_45px_-18px_rgba(0,107,86,0.24)]">
+          <div className="relative overflow-hidden rounded-[2rem] border border-line/15 bg-card p-3 shadow-[0_20px_45px_-18px_rgba(47,52,56,0.24)]">
             <LaboratoryMark laboratory={laboratory} />
             <div className="grid grid-cols-2 gap-2 p-3 pt-5">
               <div className="rounded-2xl bg-surface p-4">

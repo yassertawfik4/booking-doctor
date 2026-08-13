@@ -31,7 +31,7 @@ export default function AdminLaboratoryServiceModal({
           <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm font-semibold text-body transition hover:bg-surface">
             Cancel
           </button>
-          <button type="submit" form="laboratory-service-form" disabled={isPending} className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60">
+          <button type="submit" form="laboratory-service-form" disabled={isPending} className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-on-brand transition hover:bg-brand-dark disabled:opacity-60">
             {isPending ? "Saving…" : editing ? "Save" : "Add service"}
           </button>
         </>

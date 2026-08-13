@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import HomeHero from "../components/HomeHero";
-import TrustStats from "../components/TrustStats";
 
+const SpecialtiesSlider = lazy(() => import("../components/SpecialtiesSlider"));
 const OurServices = lazy(() => import("../components/OurServices"));
 const FeaturedDoctors = lazy(() => import("../components/FeaturedDoctors"));
 const FeaturedLaboratories = lazy(
@@ -34,13 +34,30 @@ const Home = () => {
     staleTime: Infinity,
   });
 
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => {
+      const { listCategories } = await import(
+        "../../categories/api/categoriesApi"
+      );
+      return listCategories();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const doctors = featuredQuery.data?.doctors ?? [];
   const laboratories = featuredLaboratoriesQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
 
   return (
     <main id="main-content">
       <HomeHero />
-      <TrustStats />
+      <Suspense fallback={null}>
+        <SpecialtiesSlider
+          categories={categories}
+          isLoading={categoriesQuery.isLoading}
+        />
+      </Suspense>
       <Suspense fallback={null}>
         <OurServices />
       </Suspense>

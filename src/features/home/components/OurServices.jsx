@@ -63,7 +63,7 @@ function ServiceCard({ service, isDuplicate = false }) {
       <span className="absolute top-5 right-6 text-xs font-extrabold tracking-[0.12em] text-brand/35 transition group-hover:text-brand/70">
         {number}
       </span>
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand/10 text-brand transition duration-300 group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand/10 text-brand transition duration-300 group-hover:scale-110 group-hover:bg-brand group-hover:text-on-brand">
         <Icon className="size-6" />
       </span>
 

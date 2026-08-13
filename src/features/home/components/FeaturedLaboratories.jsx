@@ -19,7 +19,7 @@ export default function FeaturedLaboratories({ laboratories }) {
           <img
             src={sectionTitleUnderline}
             alt=""
-            className="mt-2 h-3 w-auto [filter:hue-rotate(132deg)_saturate(.82)_brightness(.93)]"
+            className="mt-2 h-3 w-auto"
           />
           <p className="mt-4 text-base text-body">
             Explore trusted medical laboratories with transparent pricing,

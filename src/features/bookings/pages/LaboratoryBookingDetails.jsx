@@ -132,7 +132,7 @@ export default function LaboratoryBookingDetails() {
           </p>
           <Link
             to="/bookings"
-            className="mt-6 inline-flex rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-6 inline-flex rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Back to my bookings
           </Link>
@@ -156,7 +156,7 @@ export default function LaboratoryBookingDetails() {
             <ArrowLeftIcon /> Back to my bookings
           </Link>
 
-          <div className="mt-6 overflow-hidden rounded-[2rem] border border-line/25 bg-card shadow-[0_16px_40px_-24px_rgba(0,107,86,0.35)]">
+          <div className="mt-6 overflow-hidden rounded-[2rem] border border-line/25 bg-card shadow-[0_16px_40px_-24px_rgba(47,52,56,0.35)]">
             <div className="h-2 bg-gradient-to-r from-brand via-brand-accent to-brand-mint" />
             <div className="grid gap-7 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-center">
               <div className="flex min-w-0 items-center gap-5">
@@ -185,7 +185,7 @@ export default function LaboratoryBookingDetails() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-brand px-4 py-5 text-white">
+                <div className="rounded-2xl bg-brand px-4 py-5 text-on-brand">
                   <p className="text-[10px] font-bold tracking-[0.1em] text-white/65 uppercase">
                     Queue number
                   </p>
@@ -332,7 +332,7 @@ export default function LaboratoryBookingDetails() {
                   setReviewError("");
                   setReviewing(true);
                 }}
-                className="mt-5 w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+                className="mt-5 w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
               >
                 Leave a review
               </button>

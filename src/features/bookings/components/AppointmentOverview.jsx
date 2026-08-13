@@ -47,7 +47,7 @@ export default function AppointmentOverview({
 
   return (
     <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-      <section className="rounded-2xl border border-line/30 bg-card p-5 shadow-[0_10px_28px_-22px_rgba(0,107,86,0.4)]">
+      <section className="rounded-2xl border border-line/30 bg-card p-5 shadow-[0_10px_28px_-22px_rgba(47,52,56,0.4)]">
         <p className="text-xs font-bold tracking-[0.12em] text-brand uppercase">
           Visit overview
         </p>
@@ -127,7 +127,7 @@ export default function AppointmentOverview({
           <button
             type="button"
             onClick={onReview}
-            className="mt-5 w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-5 w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Leave a review
           </button>

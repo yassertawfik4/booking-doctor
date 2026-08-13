@@ -69,7 +69,7 @@ export default function DoctorsSearchHero({
               Doctor or location
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">
+              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted">
                 <SearchIcon />
               </span>
               <input
@@ -78,7 +78,7 @@ export default function DoctorsSearchHero({
                 placeholder="Doctor name, clinic address, or area..."
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
-                className="h-14 w-full rounded-2xl border border-line bg-card pr-4 pl-12 text-sm text-ink placeholder-gray-500 outline-none focus:border-brand"
+                className="h-14 w-full rounded-2xl border border-line bg-card pr-4 pl-12 text-sm text-ink placeholder-muted outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function DoctorsSearchHero({
               City
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-gray-500">
+              <span className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-muted">
                 <MapPinIcon className="size-5" />
               </span>
               <Select
@@ -112,7 +112,7 @@ export default function DoctorsSearchHero({
               Specialty
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">
+              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted">
                 <StethoscopeIcon />
               </span>
               <Select
@@ -138,7 +138,7 @@ export default function DoctorsSearchHero({
 
           <button
             type="submit"
-            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand px-10 text-sm font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
+            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand px-10 text-sm font-bold text-on-brand shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
           >
             Search
             <SearchIcon />

@@ -45,11 +45,9 @@ function SidebarContent({ onNavigate }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-6 py-6">
-        <span className="size-8">
-          <LogoIcon />
-        </span>
-        <span className="text-lg font-extrabold tracking-tight text-ink">
+      <div className="flex flex-col items-center gap-1 px-6 py-6">
+        <LogoIcon className="h-8 w-auto" />
+        <span className="text-base leading-none font-extrabold tracking-tight text-ink">
           Mokamel <span className="text-brand">Admin</span>
         </span>
       </div>
@@ -68,7 +66,7 @@ function SidebarContent({ onNavigate }) {
                 className={({ isActive }) =>
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition " +
                   (isActive
-                    ? "bg-brand text-white shadow-sm shadow-brand/20"
+                    ? "bg-brand text-on-brand shadow-sm shadow-brand/20"
                     : "text-body hover:bg-surface hover:text-ink")
                 }
               >
@@ -144,7 +142,7 @@ function AdminUserMenu() {
           Administrator
         </p>
       </div>
-      <span className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-sm font-bold text-white">
+      <span className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-sm font-bold text-on-brand">
         {initials}
       </span>
     </div>
@@ -186,7 +184,7 @@ export default function DashboardLayout({ children, title, subtitle, action }) {
     <div className="min-h-screen bg-page">
       <a
         href="#main-content"
-        className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
+        className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-on-brand shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
       >
         Skip to main content
       </a>

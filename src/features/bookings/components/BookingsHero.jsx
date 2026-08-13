@@ -87,7 +87,7 @@ export default function BookingsHero({ counts, nextBooking }) {
             <div className="absolute inset-5 -rotate-3 rounded-[2rem] border border-brand/15 bg-brand-mint/45 dark:bg-brand/10" />
             <div className="absolute inset-5 rotate-3 rounded-[2rem] border border-brand-accent/25 bg-card/75 shadow-xl backdrop-blur-sm" />
 
-            <div className="booking-hero-card relative overflow-hidden rounded-[2rem] bg-booking-hero text-white shadow-[0_28px_60px_-20px_rgba(0,107,86,0.55)] dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)]">
+            <div className="booking-hero-card relative overflow-hidden rounded-[2rem] bg-booking-hero text-white shadow-[0_28px_60px_-20px_rgba(47,52,56,0.55)] dark:shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)]">
               <div className="pointer-events-none absolute -top-20 -right-16 size-52 rounded-full border-[32px] border-white/5" />
               <div className="pointer-events-none absolute right-20 -bottom-24 size-44 rounded-full bg-brand-accent/15 blur-2xl" />
 

@@ -20,7 +20,7 @@ export default function BookingCard({ booking }) {
   return (
     <article
       id={booking.id}
-      className="group scroll-mt-24 overflow-hidden rounded-[22px] border border-booking-line bg-booking text-booking-text shadow-[0_12px_32px_rgba(0,107,86,0.08)] transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_rgba(0,107,86,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.22)] dark:hover:border-brand-accent/35 dark:hover:shadow-[0_22px_44px_rgba(0,107,86,0.2)]"
+      className="group scroll-mt-24 overflow-hidden rounded-[22px] border border-booking-line bg-booking text-booking-text shadow-[0_12px_32px_rgba(47,52,56,0.08)] transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_rgba(47,52,56,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.22)] dark:hover:border-brand-accent/35 dark:hover:shadow-[0_22px_44px_rgba(47,52,56,0.2)]"
     >
       <div className="compact-booking-body">
         <div className="flex gap-3">

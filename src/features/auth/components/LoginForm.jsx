@@ -206,7 +206,7 @@ const LoginForm = () => {
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-white shadow-[0rem_0.25rem_0.4375rem_rgba(52,223,183,0.39)] transition hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full cursor-pointer rounded-xl bg-brand-accent py-[1.0625rem] text-base font-semibold text-on-accent shadow-[0rem_0.25rem_0.4375rem_rgba(192,144,44,0.39)] transition hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {mutation.isPending ? "Signing in..." : "Sign In"}
             </button>
@@ -227,7 +227,7 @@ const LoginForm = () => {
                   callbackURL: "/doctors",
                 })
               }
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-surface"
             >
               <GoogleIcon />
               Google
@@ -240,7 +240,7 @@ const LoginForm = () => {
                   callbackURL: "/doctors",
                 })
               }
-              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card py-[0.8125rem] text-base text-ink transition hover:bg-surface"
             >
               <FacebookIcon />
               Facebook

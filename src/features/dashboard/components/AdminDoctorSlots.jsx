@@ -37,7 +37,7 @@ export default function AdminDoctorSlots({
           <button
             type="button"
             onClick={onCreate}
-            className="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-on-brand"
           >
             <PlusIcon />
             Add slot

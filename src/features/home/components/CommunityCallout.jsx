@@ -14,7 +14,7 @@ export default function CommunityCallout() {
       aria-labelledby="get-started-heading"
       className="mx-auto max-w-7xl px-6 pb-16 lg:pb-24"
     >
-      <div className="relative overflow-hidden rounded-[40px] bg-brand p-10 lg:p-16 dark:bg-brand-dark">
+      <div className="relative overflow-hidden rounded-[40px] bg-panel p-10 lg:p-16">
         <span className="pointer-events-none absolute -top-36 -right-28 size-[32rem] rounded-full border-[52px] border-white/10" />
         <span className="pointer-events-none absolute -bottom-44 left-1/3 size-96 rounded-full bg-brand-accent/20 blur-3xl" />
 
@@ -53,7 +53,7 @@ export default function CommunityCallout() {
             <div className="mt-5 grid gap-3">
               <Link
                 to="/doctors"
-                className="group flex items-center justify-between rounded-2xl bg-white px-5 py-4 text-sm font-bold text-brand shadow-lg transition hover:-translate-y-0.5 hover:bg-brand-mint"
+                className="group flex items-center justify-between rounded-2xl bg-brand-accent px-5 py-4 text-sm font-bold text-on-accent shadow-lg transition hover:-translate-y-0.5 hover:bg-brand-accent-dark"
               >
                 <span className="flex items-center gap-3">
                   <StethoscopeIcon className="size-5" /> Find a doctor

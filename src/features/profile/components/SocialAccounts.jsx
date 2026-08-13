@@ -62,7 +62,7 @@ export default function SocialAccounts({
                 <button
                   type="button"
                   onClick={() => onLink(id)}
-                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-dark"
+                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-on-brand transition hover:bg-brand-dark"
                 >
                   Link
                 </button>

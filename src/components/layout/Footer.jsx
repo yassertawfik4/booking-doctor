@@ -102,7 +102,7 @@ function FooterShareMenu() {
           type="button"
           aria-label="Close share menu"
           onClick={(event) => event.currentTarget.blur()}
-          className="fab-main-action btn btn-lg btn-circle !size-10 !min-h-10 !border-0 !bg-brand !text-white shadow-lg shadow-brand/25 hover:!bg-brand-dark"
+          className="fab-main-action btn btn-lg btn-circle !size-10 !min-h-10 !border-0 !bg-brand !text-on-brand shadow-lg shadow-brand/25 hover:!bg-brand-dark"
         >
           <CloseIcon />
         </button>
@@ -152,11 +152,9 @@ function Footer() {
   return (
     <footer className="w-full border-t border-line/20 bg-page py-6">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="size-[25px]">
-            <LogoIcon />
-          </span>
-          <span className="text-lg font-extrabold text-brand">
+        <Link to="/" className="flex flex-col items-center gap-1">
+          <LogoIcon className="h-7 w-auto" />
+          <span className="text-sm leading-none font-extrabold tracking-tight text-brand">
             Mokamel
           </span>
         </Link>

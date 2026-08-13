@@ -145,7 +145,7 @@ export default function AdminLaboratoryMedicalRecord() {
       title={isNew ? "New laboratory record" : "Laboratory medical record"}
       subtitle={`Laboratory visit ${laboratoryBookingId}`}
       action={record && !editing ? (
-        <button type="button" onClick={() => setEditing(true)} className="rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white">Edit</button>
+        <button type="button" onClick={() => setEditing(true)} className="rounded-xl bg-brand px-3 py-2 text-xs font-bold text-on-brand">Edit</button>
       ) : null}
     >
       <Link to="/admin/appointments" className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-body transition hover:text-brand">

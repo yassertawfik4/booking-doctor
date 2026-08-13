@@ -26,7 +26,7 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
         </Link>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-stretch">
-          <div className="relative min-h-[24rem] overflow-hidden rounded-[2rem] bg-card shadow-[0_20px_45px_-18px_rgba(0,107,86,0.24)]">
+          <div className="relative min-h-[24rem] overflow-hidden rounded-[2rem] bg-card shadow-[0_20px_45px_-18px_rgba(47,52,56,0.24)]">
             <ImageOrFallback
               src={doctor.imageUrl}
               name={doctor.name}
@@ -87,7 +87,7 @@ export default function DoctorProfileHero({ doctor, averageRating }) {
                     href={mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-brand/20 px-4 py-2.5 text-sm font-bold text-brand transition hover:border-brand hover:bg-brand hover:text-white"
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl border border-brand/20 px-4 py-2.5 text-sm font-bold text-brand transition hover:border-brand hover:bg-brand hover:text-on-brand"
                   >
                     Open in Google Maps
                   </a>

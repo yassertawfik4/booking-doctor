@@ -141,13 +141,13 @@ function Bookings() {
             <Link
               to="/login"
               state={{ from: "/bookings" }}
-              className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+              className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
             >
               Sign in
             </Link>
             <Link
               to="/register"
-              className="rounded-xl border border-line bg-card px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gray-50"
+              className="rounded-xl border border-line bg-card px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface"
             >
               Create account
             </Link>
@@ -168,7 +168,7 @@ function Bookings() {
             onClick={() => setBookingType("doctors")}
             className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
               bookingType === "doctors"
-                ? "bg-brand text-white shadow-md shadow-brand/15"
+                ? "bg-brand text-on-brand shadow-md shadow-brand/15"
                 : "text-body hover:bg-surface hover:text-brand"
             }`}
           >
@@ -183,7 +183,7 @@ function Bookings() {
             onClick={() => setBookingType("laboratories")}
             className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${
               bookingType === "laboratories"
-                ? "bg-brand text-white shadow-md shadow-brand/15"
+                ? "bg-brand text-on-brand shadow-md shadow-brand/15"
                 : "text-body hover:bg-surface hover:text-brand"
             }`}
           >

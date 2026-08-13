@@ -3,25 +3,25 @@
   <desc id="desc">Book trusted doctors and medical laboratories in Egypt.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#006b56"/>
-      <stop offset="1" stop-color="#004d40"/>
+      <stop offset="0" stop-color="#2f3438"/>
+      <stop offset="1" stop-color="#17191a"/>
     </linearGradient>
     <radialGradient id="glow" cx="75%" cy="20%" r="75%">
-      <stop offset="0" stop-color="#34dfb7" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#34dfb7" stop-opacity="0"/>
+      <stop offset="0" stop-color="#cfa445" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#cfa445" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1200" height="630" rx="56" fill="url(#background)"/>
   <rect width="1200" height="630" rx="56" fill="url(#glow)"/>
   <circle cx="1020" cy="500" r="230" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="54"/>
   <g transform="translate(86 92)">
-    <rect width="92" height="92" rx="28" fill="#34dfb7"/>
-    <path d="M29 31v15a17 17 0 0 0 34 0V31M38 29v13M54 29v13M46 63v10c0 8 6 14 14 14h3" fill="none" stroke="#004d40" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="69" cy="86" r="7" fill="#004d40"/>
+    <rect width="92" height="92" rx="28" fill="#cfa445"/>
+    <path d="M29 31v15a17 17 0 0 0 34 0V31M38 29v13M54 29v13M46 63v10c0 8 6 14 14 14h3" fill="none" stroke="#17191a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="69" cy="86" r="7" fill="#17191a"/>
   </g>
   <text x="205" y="160" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="64" font-weight="800">Mokamel</text>
   <text x="86" y="315" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="68" font-weight="800">Healthcare made simple.</text>
-  <text x="86" y="390" fill="#d9fff5" font-family="Inter,Arial,sans-serif" font-size="31">Doctors, laboratories, and bookings in one trusted place.</text>
-  <rect x="86" y="458" width="380" height="76" rx="22" fill="#34dfb7"/>
-  <text x="276" y="507" text-anchor="middle" fill="#004d40" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700">Find care in Egypt</text>
+  <text x="86" y="390" fill="#e6e3dc" font-family="Inter,Arial,sans-serif" font-size="31">Doctors, laboratories, and bookings in one trusted place.</text>
+  <rect x="86" y="458" width="380" height="76" rx="22" fill="#cfa445"/>
+  <text x="276" y="507" text-anchor="middle" fill="#17191a" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700">Find care in Egypt</text>
 </svg>

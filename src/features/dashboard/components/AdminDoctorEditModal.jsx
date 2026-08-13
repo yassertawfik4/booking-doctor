@@ -43,7 +43,7 @@ export default function AdminDoctorEditModal({
             type="submit"
             form={formId}
             disabled={isPending}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-on-brand transition hover:bg-brand-dark disabled:opacity-60"
           >
             {submitLabel}
           </button>

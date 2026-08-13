@@ -127,7 +127,7 @@ export default function AdminLaboratories() {
             setFormError("");
             setFormOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-on-brand shadow-sm transition hover:bg-brand-dark"
         >
           <PlusIcon /> New laboratory
         </button>

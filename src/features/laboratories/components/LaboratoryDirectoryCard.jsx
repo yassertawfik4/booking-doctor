@@ -63,7 +63,7 @@ export default function LaboratoryDirectoryCard({ laboratory }) {
 
         <Link
           to={`/laboratories/${laboratory.id}`}
-          className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+          className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
         >
           View tests &amp; book
           <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />

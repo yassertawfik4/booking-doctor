@@ -104,7 +104,7 @@ export default function ReviewModal({
             type="button"
             disabled={isPending || rating === 0}
             onClick={() => onSubmit({ rating, comment: comment.trim() })}
-            className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? "Submitting…" : "Submit review"}
           </button>

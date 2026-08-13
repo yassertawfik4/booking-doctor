@@ -58,7 +58,7 @@ export default function DoctorServices({
                     className={
                       "absolute top-4 right-4 rounded-full px-2.5 py-1 text-[9px] font-extrabold tracking-[0.06em] uppercase " +
                       (isSelected
-                        ? "bg-brand text-white"
+                        ? "bg-brand text-on-brand"
                         : "bg-brand/10 text-brand")
                     }
                   >

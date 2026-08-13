@@ -355,7 +355,7 @@ export default function AdminLaboratoryDetails() {
               <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">Catalog</p>
               <h2 className="mt-1 text-xl font-bold text-ink">Tests and packages</h2>
             </div>
-            <button type="button" onClick={() => openService()} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-dark">
+            <button type="button" onClick={() => openService()} className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-on-brand transition hover:bg-brand-dark">
               <PlusIcon /> Add service
             </button>
           </div>

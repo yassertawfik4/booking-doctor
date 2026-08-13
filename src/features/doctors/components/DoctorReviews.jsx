@@ -15,7 +15,7 @@ export default function DoctorReviews({
     <article id="doctor-reviews" aria-labelledby="doctor-reviews-heading" className="overflow-hidden rounded-3xl border border-line/25 bg-card shadow-sm">
       <div className="flex flex-col gap-5 border-b border-line/20 bg-brand/5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/15">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
             <StarFillIcon />
           </span>
           <div>

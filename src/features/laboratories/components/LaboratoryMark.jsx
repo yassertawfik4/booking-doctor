@@ -1,13 +1,16 @@
 import { FlaskIcon } from "../../../components/icons";
 import { ImageOrFallback } from "../../../components/ui/ImageOrFallback";
 
+/* Graphite-to-gold ramps. The keys are persisted on the laboratory records, so
+   they keep their original names; only the ramps changed. Each one stays dark
+   enough end-to-end for the white glyph and caption laid over it. */
 const TONES = {
-  emerald: "from-[#004f40] via-brand to-[#3be2ba]",
-  teal: "from-[#063b43] via-[#087c78] to-[#5de0c0]",
-  mint: "from-[#145c50] via-[#3a9d88] to-[#a6f0d8]",
-  ocean: "from-[#0b5364] via-[#16849a] to-[#79d9d3]",
-  sage: "from-[#3e5c50] via-[#6d9b83] to-[#c6e7d6]",
-  forest: "from-[#173e32] via-[#39745f] to-[#8fd5b6]",
+  emerald: "from-[#1b1f22] via-[#41464b] to-[#b8892b]",
+  teal: "from-[#1f2429] via-[#4b5259] to-[#c99b34]",
+  mint: "from-[#2a2620] via-[#5f5648] to-[#c0902c]",
+  ocean: "from-[#15181b] via-[#454b52] to-[#a87c22]",
+  sage: "from-[#2e2b26] via-[#6a6355] to-[#cfa445]",
+  forest: "from-[#101214] via-[#37332b] to-[#96701f]",
 };
 
 export default function LaboratoryMark({

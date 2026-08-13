@@ -33,7 +33,7 @@ function MapInteraction({ position, onPick }) {
       radius={9}
       pathOptions={{
         color: "#ffffff",
-        fillColor: "#007f68",
+        fillColor: "#a87c22",
         fillOpacity: 1,
         opacity: 1,
         weight: 4,
@@ -119,7 +119,7 @@ export default function DoctorLocationMapPicker({
         </div>
       </div>
 
-      <div className="relative isolate h-72 bg-[#e7eee9]">
+      <div className="relative isolate h-72 bg-[#e8e6e1]">
         <MapContainer
           center={position || DEFAULT_CENTER}
           zoom={position ? 15 : 11}

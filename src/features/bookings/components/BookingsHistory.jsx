@@ -91,7 +91,7 @@ export default function BookingsHistory({
           </p>
           <Link
             to="/doctors"
-            className="mt-5 flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-5 flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Find a doctor
             <ArrowRightIcon />
@@ -110,7 +110,7 @@ export default function BookingsHistory({
         </div>
         <Link
           to="/doctors"
-          className="group flex shrink-0 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand/15 transition hover:bg-brand-dark"
+          className="group flex shrink-0 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand shadow-md shadow-brand/15 transition hover:bg-brand-dark"
         >
           Browse doctors
           <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />

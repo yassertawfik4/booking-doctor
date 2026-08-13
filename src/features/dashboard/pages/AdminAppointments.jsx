@@ -215,7 +215,7 @@ export default function AdminAppointments() {
           }}
           className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition ${
             appointmentType === "doctors"
-              ? "bg-brand text-white shadow-sm"
+              ? "bg-brand text-on-brand shadow-sm"
               : "text-body hover:bg-surface hover:text-brand"
           }`}
         >
@@ -230,7 +230,7 @@ export default function AdminAppointments() {
           }}
           className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition ${
             appointmentType === "laboratories"
-              ? "bg-brand text-white shadow-sm"
+              ? "bg-brand text-on-brand shadow-sm"
               : "text-body hover:bg-surface hover:text-brand"
           }`}
         >

@@ -18,7 +18,7 @@ export default function LaboratoryBookingCard({ booking }) {
   const laboratory = booking.laboratory;
 
   return (
-    <article className="group overflow-hidden rounded-[22px] border border-booking-line bg-booking text-booking-text shadow-[0_12px_32px_rgba(0,107,86,0.08)] transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_rgba(0,107,86,0.14)]">
+    <article className="group overflow-hidden rounded-[22px] border border-booking-line bg-booking text-booking-text shadow-[0_12px_32px_rgba(47,52,56,0.08)] transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_rgba(47,52,56,0.14)]">
       <div className="h-1.5 bg-gradient-to-r from-brand via-brand-accent to-brand-mint" />
       <div className="p-5">
         <div className="flex items-start gap-3">

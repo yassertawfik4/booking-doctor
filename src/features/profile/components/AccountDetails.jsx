@@ -59,7 +59,7 @@ export default function AccountDetails({ user, onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate("/doctors")}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
         >
           Find a doctor
           <ArrowRightIcon />
@@ -67,7 +67,7 @@ export default function AccountDetails({ user, onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate("/bookings")}
-          className="inline-flex items-center gap-2 rounded-xl border border-line/30 bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-gray-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-line/30 bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:bg-surface"
         >
           My bookings
           <ArrowRightIcon />

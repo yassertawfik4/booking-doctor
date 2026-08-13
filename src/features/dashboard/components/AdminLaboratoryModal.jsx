@@ -52,7 +52,7 @@ export default function AdminLaboratoryModal({
             type="submit"
             form="laboratory-form"
             disabled={isPending}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-bold text-on-brand transition hover:bg-brand-dark disabled:opacity-60"
           >
             {isPending ? "Saving…" : editing ? "Save changes" : "Create laboratory"}
           </button>
@@ -200,7 +200,7 @@ export default function AdminLaboratoryModal({
                     onClick={() => toggleWorkingDay(day.value)}
                     className={`rounded-xl border px-2 py-2.5 text-xs font-bold transition ${
                       selected
-                        ? "border-brand bg-brand text-white shadow-sm"
+                        ? "border-brand bg-brand text-on-brand shadow-sm"
                         : "border-line/40 bg-card text-body hover:border-brand/35 hover:text-brand"
                     }`}
                   >

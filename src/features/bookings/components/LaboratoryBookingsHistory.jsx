@@ -76,7 +76,7 @@ export default function LaboratoryBookingsHistory({
           </p>
           <Link
             to="/laboratories"
-            className="mt-5 flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-5 flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Find a laboratory <ArrowRightIcon />
           </Link>

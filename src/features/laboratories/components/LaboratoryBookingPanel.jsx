@@ -27,7 +27,7 @@ export default function LaboratoryBookingPanel({
   const canBook = selectedService && selectedDate;
 
   return (
-    <aside id="book-laboratory" aria-labelledby="book-laboratory-heading" className="rounded-3xl border border-line/25 bg-card p-6 shadow-[0_18px_45px_-20px_rgba(0,107,86,0.28)] lg:sticky lg:top-28">
+    <aside id="book-laboratory" aria-labelledby="book-laboratory-heading" className="rounded-3xl border border-line/25 bg-card p-6 shadow-[0_18px_45px_-20px_rgba(47,52,56,0.28)] lg:sticky lg:top-28">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-[0.08em] text-brand uppercase">
@@ -35,7 +35,7 @@ export default function LaboratoryBookingPanel({
           </p>
           <h2 id="book-laboratory-heading" className="mt-1 text-2xl font-bold text-ink">Book a lab visit</h2>
         </div>
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/20">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/20">
           <CalendarIcon />
         </span>
       </div>
@@ -129,7 +129,7 @@ export default function LaboratoryBookingPanel({
           </p>
           <Link
             to={`/bookings/laboratories/${booking.id}`}
-            className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-4 flex items-center justify-between rounded-xl bg-brand px-4 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             View reservation details <ArrowRightIcon />
           </Link>
@@ -139,7 +139,7 @@ export default function LaboratoryBookingPanel({
           type="button"
           disabled={!canBook || isPending}
           onClick={onConfirm}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-4 text-sm font-bold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-45"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-4 text-sm font-bold text-on-brand shadow-lg shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-45"
         >
           {isPending
             ? "Confirming…"

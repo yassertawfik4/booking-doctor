@@ -35,7 +35,7 @@ export default function BookingDetailHero({ appointment }) {
           Back to my bookings
         </Link>
 
-        <div className="mt-6 overflow-hidden rounded-[2rem] border border-line/25 bg-card shadow-[0_16px_40px_-24px_rgba(0,107,86,0.35)]">
+        <div className="mt-6 overflow-hidden rounded-[2rem] border border-line/25 bg-card shadow-[0_16px_40px_-24px_rgba(47,52,56,0.35)]">
           <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-center">
             <div className="flex min-w-0 items-center gap-4 sm:gap-5">
               <div className="size-20 shrink-0 overflow-hidden rounded-2xl border border-line/30 bg-surface p-0.5 sm:size-24">

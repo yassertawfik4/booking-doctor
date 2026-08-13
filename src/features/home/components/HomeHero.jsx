@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
-  BadgeCheckIcon,
   CalendarCheckIcon,
   PhoneIcon,
   ShieldCheckIcon,
@@ -20,24 +19,19 @@ export default function HomeHero() {
         className="pointer-events-none absolute -top-24 -right-24 size-[600px] rounded-tl-[360px] rounded-tr-[120px] rounded-br-[390px] rounded-bl-[210px] opacity-40 blur-3xl"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, rgba(52,223,183,0.2) 0%, rgba(0,107,86,0.1) 100%)",
+            "linear-gradient(135deg, rgba(192,144,44,0.2) 0%, rgba(47,52,56,0.1) 100%)",
         }}
       />
       <div
         className="pointer-events-none absolute bottom-0 left-0 size-[400px] rounded-tl-[240px] rounded-tr-[80px] rounded-br-[260px] rounded-bl-[140px] opacity-20 blur-2xl"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, rgba(52,223,183,0.2) 0%, rgba(0,107,86,0.1) 100%)",
+            "linear-gradient(135deg, rgba(192,144,44,0.2) 0%, rgba(47,52,56,0.1) 100%)",
         }}
       />
 
       <div className="relative mx-auto flex max-w-7xl flex-col items-center gap-12 px-6 py-14 lg:flex-row lg:py-20">
         <div className="flex flex-1 flex-col items-start gap-8">
-          <span className="flex items-center gap-2 rounded-full border border-brand/20 bg-brand/10 px-4 py-2 text-xs font-semibold text-brand">
-            <BadgeCheckIcon />
-            Top-rated Medical Network
-          </span>
-
           <h1 id="home-hero-heading" className="text-5xl leading-[1.05] font-extrabold tracking-tight text-ink sm:text-6xl">
             Healthcare
             <br />
@@ -78,7 +72,7 @@ export default function HomeHero() {
           <div className="flex w-full max-w-sm flex-nowrap items-center gap-2.5 pt-2 sm:w-auto sm:max-w-none sm:gap-4">
             <Link
               to="/doctors"
-              className="group flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-2 text-sm font-extrabold tracking-[0.035em] whitespace-nowrap text-white shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 active:scale-[0.98] sm:flex-none sm:px-5"
+              className="group flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-2 text-sm font-extrabold tracking-[0.035em] whitespace-nowrap text-on-brand shadow-lg shadow-brand/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-xl hover:shadow-brand/30 active:scale-[0.98] sm:flex-none sm:px-5"
             >
               Book Now
               <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -149,10 +143,10 @@ export default function HomeHero() {
 
           <div className="absolute top-12 right-0 hidden flex-col gap-2 rounded-2xl border border-white/30 bg-card/70 p-4 shadow-xl backdrop-blur-md sm:-right-6 lg:flex">
             <div className="flex items-center">
-              <span className="size-8 rounded-full border-2 border-card bg-slate-200" />
-              <span className="-ml-3 size-8 rounded-full border-2 border-card bg-slate-300" />
-              <span className="-ml-3 size-8 rounded-full border-2 border-card bg-slate-400" />
-              <span className="-ml-3 flex size-8 items-center justify-center rounded-full border-2 border-card bg-brand text-[10px] text-white">
+              <span className="size-8 rounded-full border-2 border-card bg-line" />
+              <span className="-ml-3 size-8 rounded-full border-2 border-card bg-muted/50" />
+              <span className="-ml-3 size-8 rounded-full border-2 border-card bg-muted" />
+              <span className="-ml-3 flex size-8 items-center justify-center rounded-full border-2 border-card bg-brand text-[10px] text-on-brand">
                 +9
               </span>
             </div>

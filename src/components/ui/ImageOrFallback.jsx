@@ -7,13 +7,16 @@ function initialsOf(name) {
   return parts.map((p) => p[0]?.toUpperCase() || "").join("") || "?";
 }
 
+/* Initials plates. Tonal graphite-to-gold variants rather than six unrelated
+   hues, so a wall of avatars still reads as one palette. Every ramp stays dark
+   enough for the white initials sitting on top. */
 const COLORS = [
-  "from-brand to-brand-accent",
-  "from-sky-400 to-blue-600",
-  "from-emerald-400 to-teal-600",
-  "from-amber-400 to-orange-600",
-  "from-violet-400 to-purple-600",
-  "from-rose-400 to-pink-600",
+  "from-[#2f3438] to-[#8a6a1e]",
+  "from-[#3f4348] to-[#a87c22]",
+  "from-[#4a4238] to-[#96701f]",
+  "from-[#22262a] to-[#7d5f1c]",
+  "from-[#55504a] to-[#b8892b]",
+  "from-[#1b1f22] to-[#6f541a]",
 ];
 
 function hashStr(s) {

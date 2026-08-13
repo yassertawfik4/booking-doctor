@@ -142,7 +142,7 @@ export default function OtpVerification() {
           </p>
           <Link
             to="/register"
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Sign up
           </Link>
@@ -166,7 +166,7 @@ export default function OtpVerification() {
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Sign in
           </Link>

@@ -116,7 +116,7 @@ export default function BookingDetails() {
           </p>
           <Link
             to="/bookings"
-            className="mt-6 inline-flex rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
+            className="mt-6 inline-flex rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
           >
             Back to my bookings
           </Link>

@@ -38,14 +38,14 @@ export default function DoctorDirectoryBenefits() {
         className="pointer-events-none absolute -top-32 -left-32 size-[500px] rounded-full opacity-40 blur-3xl"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, rgba(52,223,183,0.25) 0%, rgba(0,107,86,0.08) 100%)",
+            "linear-gradient(135deg, rgba(192,144,44,0.25) 0%, rgba(47,52,56,0.08) 100%)",
         }}
       />
       <div
         className="pointer-events-none absolute -right-32 -bottom-32 size-[500px] rounded-full opacity-30 blur-3xl"
         style={{
           backgroundImage:
-            "linear-gradient(135deg, rgba(52,223,183,0.2) 0%, rgba(0,107,86,0.1) 100%)",
+            "linear-gradient(135deg, rgba(192,144,44,0.2) 0%, rgba(47,52,56,0.1) 100%)",
         }}
       />
 
@@ -74,7 +74,7 @@ export default function DoctorDirectoryBenefits() {
                 key={title}
                 className={`group relative overflow-hidden rounded-3xl p-8 transition-all duration-500 hover:-translate-y-2 md:p-9 ${
                   featured
-                    ? "bg-gradient-to-br from-brand to-brand-dark text-white shadow-2xl shadow-brand/30 md:-translate-y-4 md:scale-[1.03]"
+                    ? "bg-gradient-to-br from-panel to-panel-deep text-on-panel shadow-2xl shadow-brand/30 md:-translate-y-4 md:scale-[1.03]"
                     : "border border-white/60 bg-card/70 text-ink shadow-sm backdrop-blur-md hover:border-brand/20 hover:shadow-xl hover:shadow-brand/10"
                 }`}
               >
@@ -119,7 +119,7 @@ export default function DoctorDirectoryBenefits() {
                     className={`relative flex size-16 items-center justify-center rounded-2xl shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${
                       featured
                         ? "bg-white/20 text-white ring-1 ring-white/30 backdrop-blur-sm"
-                        : "bg-gradient-to-br from-brand to-brand-accent text-white shadow-brand/25"
+                        : "bg-gradient-to-br from-brand to-brand-accent text-on-brand shadow-brand/25"
                     }`}
                   >
                     <Icon />

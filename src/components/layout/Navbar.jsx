@@ -55,7 +55,7 @@ function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-full border border-line/30 bg-card py-1 pl-1 pr-2 text-sm font-semibold text-ink transition hover:border-brand/40"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-xs font-bold text-white">
+        <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-xs font-bold text-on-brand">
           {user.image ? (
             <img
               src={user.image}
@@ -144,11 +144,12 @@ function Navbar() {
     <>
       <header className="sticky top-0 z-50 w-full border-b border-line/20 bg-surface/80 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="size-[25px]">
-              <LogoIcon />
-            </span>
-            <span className="text-2xl font-extrabold text-brand">
+          {/* Stacked lockup: the mark sits above the wordmark, and the two are
+              sized so their widths roughly match — the proportion the supplied
+              logo uses. */}
+          <Link to="/" className="flex flex-col items-center gap-1">
+            <LogoIcon className="h-8 w-auto" />
+            <span className="text-base leading-none font-extrabold tracking-tight text-brand">
               Mokamel
             </span>
           </Link>
@@ -196,7 +197,7 @@ function Navbar() {
                 </Link>
                 <Link
                   to="/register"
-                  className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-brand-dark shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark sm:px-6 sm:py-2.5 sm:text-sm"
+                  className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-xs font-bold tracking-[0.035em] whitespace-nowrap text-on-accent shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition hover:bg-brand-accent-dark sm:px-6 sm:py-2.5 sm:text-sm"
                 >
                   Get Started
                 </Link>

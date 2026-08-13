@@ -82,7 +82,7 @@ export default function DoctorDirectoryResults({
                     onClick={() => onPageChange(pageNumber)}
                     className={`flex size-10 items-center justify-center rounded-lg text-base font-semibold transition ${
                       isActive
-                        ? "bg-brand text-white shadow-sm"
+                        ? "bg-brand text-on-brand shadow-sm"
                         : "text-body hover:bg-surface"
                     }`}
                   >

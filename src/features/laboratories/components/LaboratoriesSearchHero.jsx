@@ -35,7 +35,7 @@ export default function LaboratoriesSearchHero({
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-line/15 bg-card p-6 shadow-[0_20px_45px_-20px_rgba(0,107,86,0.25)] md:grid-cols-[1fr_18rem]">
+        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-line/15 bg-card p-6 shadow-[0_20px_45px_-20px_rgba(47,52,56,0.25)] md:grid-cols-[1fr_18rem]">
           <label className="flex flex-col gap-2">
             <span className="pl-1 text-xs font-semibold tracking-[0.05em] text-body uppercase">
               Laboratory or test

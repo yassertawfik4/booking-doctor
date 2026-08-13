@@ -2,8 +2,8 @@ export default function ConfirmDialog({ open, onCancel, onConfirm, title, messag
   if (!open) return null;
   const confirmClass =
     tone === "danger"
-      ? "bg-red-500 hover:bg-red-600"
-      : "bg-brand hover:bg-brand-dark";
+      ? "bg-red-500 text-white hover:bg-red-600"
+      : "bg-brand text-on-brand hover:bg-brand-dark";
   return (
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 px-4"
@@ -38,7 +38,7 @@ export default function ConfirmDialog({ open, onCancel, onConfirm, title, messag
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-bold text-white transition disabled:opacity-60 ${confirmClass}`}
+            className={`rounded-lg px-4 py-2 text-sm font-bold transition disabled:opacity-60 ${confirmClass}`}
           >
             {busy ? "Working…" : confirmLabel}
           </button>

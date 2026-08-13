@@ -169,7 +169,7 @@ export default function MedicalRecordPanel({ appointment, recordQuery }) {
       ) : !record ? (
         <EmptyRecord status={appointment.status} />
       ) : (
-        <article className="overflow-hidden rounded-2xl border border-line/30 bg-card shadow-[0_12px_30px_-24px_rgba(0,107,86,0.45)]">
+        <article className="overflow-hidden rounded-2xl border border-line/30 bg-card shadow-[0_12px_30px_-24px_rgba(47,52,56,0.45)]">
           <header className="flex flex-col gap-4 border-b border-line/25 bg-surface/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand dark:text-brand-accent">
@@ -292,7 +292,7 @@ export default function MedicalRecordPanel({ appointment, recordQuery }) {
               type="button"
               onClick={downloadImage}
               disabled={isDownloading}
-              className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark"
+              className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-on-brand transition hover:bg-brand-dark"
             >
               {isDownloading ? "Preparing download…" : "Download image"}
             </button>

@@ -9,7 +9,7 @@ function initialsOf(name) {
 export default function ProfileSidebar({ user, onSignOut }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="flex size-28 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-3xl font-extrabold text-white shadow-lg">
+      <div className="flex size-28 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-3xl font-extrabold text-on-brand shadow-lg">
         {user.image ? (
           <img
             src={user.image}
@@ -51,7 +51,7 @@ export default function ProfileSidebar({ user, onSignOut }) {
       <button
         type="button"
         onClick={onSignOut}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-gray-50"
+        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface"
       >
         <LogoutIcon />
         Sign out
